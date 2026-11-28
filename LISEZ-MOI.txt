@@ -1,3 +1,5 @@
+MISE À JOUR 0.10.26 Beta — largeur et en-tête communs aux onglets de l’espace équipe ; plateau homogène, bandeaux de pools arrondis rouge et bleu, grille interne des cartes uniformisée, slots PC agrandis. Halo central pulsant et contour doré scintillant renforcés sur les cartes recommandées, teintes de faction conservées. Favicon v0.10.25 conservé à l’identique. Moteur et Supabase inchangés. Cache actualisé.
+
 MISE À JOUR 0.10.25 Beta — slots attaquants/défenseurs PC agrandis jusqu’à 16 %, ratio 5:7 conservé, adaptation à la largeur disponible. Matrice, pools, mobile et moteur inchangés. Aucun SQL. Cache actualisé.
 
 MISE À JOUR 0.10.24 Beta — en-têtes de la matrice d’appariement homogènes (emblème, pseudo, code de faction), marges latérales symétriques du plateau central PC et cellules plus hautes. Disposition mobile et moteur inchangés. Aucun SQL. Cache actualisé.

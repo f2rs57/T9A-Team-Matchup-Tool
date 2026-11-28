@@ -124,13 +124,13 @@
 .p-board .p-matrix .person{min-width:0;min-height:0;white-space:normal;overflow-wrap:anywhere;}
 .p-board .p-matrix .person img{flex:none;}
 @media(min-width:851px){
- main:has(#pairingDialog:not([hidden])){padding-top:12px;}
- main:has(#pairingDialog:not([hidden]))>header{min-height:0;padding:4px 0 7px;margin-bottom:6px;}
- main:has(#pairingDialog:not([hidden])) .workspace-tabs{margin-bottom:8px;}
- main:has(#pairingDialog:not([hidden])) #contextSection{padding-top:4px;padding-bottom:4px;margin-bottom:4px;}
- main:has(#pairingDialog:not([hidden])) #roundIntro{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
- main:has(#pairingDialog:not([hidden])) #roundTitle{margin:0;}
- main:has(#pairingDialog:not([hidden])) .demo-banner{margin-bottom:6px;}
+ body.team-workspace main{padding-top:12px;}
+ body.team-workspace main>header{min-height:0;padding:4px 0 7px;margin-bottom:6px;}
+ body.team-workspace main .workspace-tabs{margin-bottom:8px;}
+ body.team-workspace main #contextSection{padding-top:4px;padding-bottom:4px;margin-bottom:4px;}
+ body.team-workspace main #roundIntro{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+ body.team-workspace main #roundTitle{margin:0;}
+ body.team-workspace main .demo-banner{margin-bottom:6px;}
  #pairingDialog:not([hidden]){gap:6px;}
  #pairingDialog .p-strategies label{min-height:62px;padding:5px 8px;}
  #pairingDialog .p-strategy-art,#pairingDialog .p-strategy-art .p-strategy-emblem{width:50px;height:50px;flex-basis:50px;}
@@ -198,9 +198,9 @@
  .p-board .p-matrix thead .person{font-size:9px;}
 }
 @media(min-width:851px) and (max-height:800px){
- main:has(#pairingDialog:not([hidden])){margin-top:5px;padding-top:5px;}
- main:has(#pairingDialog:not([hidden])) .demo-banner{padding:3px 10px;margin-bottom:3px;}
- main:has(#pairingDialog:not([hidden]))>header{padding-top:0;padding-bottom:3px;margin-bottom:3px;}
+ body.team-workspace main{margin-top:5px;padding-top:5px;}
+ body.team-workspace main .demo-banner{padding:3px 10px;margin-bottom:3px;}
+ body.team-workspace main>header{padding-top:0;padding-bottom:3px;margin-bottom:3px;}
  #pairingDialog .p-strategies label{gap:5px;min-height:48px;}
  #pairingDialog .p-strategy-copy{gap:1px;}
  #pairingDialog .p-strategy-detail{font-size:10px;line-height:1.15;}
@@ -309,7 +309,7 @@
 /* v0.10.21 — matrice de l’appariement agrandie sur ordinateur uniquement.
    Les pools restent centrés ; les cartes et leurs proportions ne changent pas. */
 @media(min-width:1001px){
- main:has(#pairingDialog:not([hidden])){max-width:1440px;}
+ body.team-workspace main{max-width:1440px;}
  #pairingDialog .p-board .p-layout{grid-template-columns:minmax(0,1fr) minmax(calc(3 * var(--p-card-w) + 72px),30%);gap:14px;}
  #pairingDialog .p-board .p-matrix{font-size:16px;}
  #pairingDialog .p-board .p-matrix .person{font-size:12px;line-height:1.12;}
@@ -454,3 +454,28 @@
  #pairingDialog .p-board .p-center .p-lane .p-card,
  #pairingDialog .p-board .p-center .p-lane .p-slot{font-size:12px;}
 }
+
+/* Aperçu : cadre commun des onglets et plateau homogène. */
+#pairingDialog .p-board .p-pool{border-radius:14px;padding:8px 10px;}
+#pairingDialog .p-board .p-pool.away{background:linear-gradient(180deg,#f1e0dc,#f4e9e5 70%,#f6efe8);}
+#pairingDialog .p-board .p-pool.own{background:linear-gradient(0deg,#e1eaef,#e9eff1 70%,#f2f2ed);}
+#pairingDialog .p-board .p-card{grid-template-rows:2.35em minmax(0,1fr) 1.15em;}
+#pairingDialog .p-board .p-card .p-name{max-height:2.35em;}
+@media(min-width:851px){
+ #pairingDialog .p-board{padding-inline:clamp(12px,2.4vw,36px);gap:10px;}
+ #pairingDialog .p-board .p-layout{margin-inline:0;}
+ #pairingDialog .p-board .p-center{--p-lane-target:calc(var(--p-card-w) * 1.28);}
+ #pairingDialog .p-board .p-center .p-lane{--p-card-h:calc(var(--p-card-w) * 1.4);}
+ #pairingDialog .p-board .p-matrix-panel{border-radius:12px;}
+ #pairingDialog .p-board .p-advice{border-radius:10px;}
+}
+@media(max-width:850px){#pairingDialog .p-board .p-pool{padding:7px 4px;}}
+
+/* Visibilite des recommandations : teinte de faction preservee. */
+#pairingDialog .p-board .p-card.recommended{border-color:#b98a30;box-shadow:0 0 0 1px #d5ab52,0 0 13px 2px #d5ab5299;}
+#pairingDialog .p-board .p-card.recommended .p-aura{grid-row:auto;inset:10% 1% 8%;background:radial-gradient(ellipse at center,#ffe19a 0%,#ffda78e8 28%,#edbb558c 47%,#e0ad3c30 64%,transparent 78%);animation:p-core-visible 1.8s ease-in-out infinite;}
+#pairingDialog .p-board .p-card.recommended::before{background:conic-gradient(from var(--angle),#c69a4b99,#fff9d1,#c69a4b99 30%,#c69a4b99 75%,#f0c86c,#c69a4b99) border-box;}
+@keyframes p-core-visible{0%,100%{opacity:1;transform:scale(1.05)}50%{opacity:.68;transform:scale(.94)}}
+@media(prefers-reduced-motion:reduce){#pairingDialog .p-board .p-card.recommended .p-aura{animation:none;opacity:.9;}}
+@media(any-hover:hover){#pairingDialog .p-board .p-card.recommended:hover{box-shadow:0 0 0 1px #d5ab52,0 0 13px 2px #d5ab5299;}}
+
