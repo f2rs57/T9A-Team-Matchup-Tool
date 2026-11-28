@@ -188,3 +188,6 @@ main>header .header-account{max-width:49%;flex-shrink:0}main>header #profileIden
 
 /* v0.10.17 : choix du nom de la démo avant création */
 .demo-create-row{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:8px 0}.demo-create-row label{flex:1 1 200px;max-width:360px;margin:0}.demo-create-row button{flex:0 0 auto}@media(max-width:480px){.demo-create-row label,.demo-create-row button{max-width:none;flex:1 1 100%}}
+
+/* v0.10.21 — drapeau de la signature : 9 × 6 px sur tous les écrans. */
+.brand-meta .lux-flag{width:9px;height:6px;filter:none;}

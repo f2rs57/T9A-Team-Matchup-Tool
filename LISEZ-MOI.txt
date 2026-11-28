@@ -1,3 +1,7 @@
+MISE À JOUR 0.10.22 Beta — survol des cartes plus perceptible : teinte de faction 10 % au survol, même si non sélectionnable ; emblème et contour renforcés sur souris, halo recommandé inchangé. Aucun changement de disposition, du moteur ni de Supabase. Cache actualisé.
+
+MISE À JOUR 0.10.21 Beta — drapeau luxembourgeois de la signature à 6 px de hauteur, matrice Appariement élargie et texte agrandi sur ordinateur. Cartes, halos, ordre des blocs mobile et moteur inchangés. Aucun SQL. Cache actualisé.
+
 MISE À JOUR 0.10.20 Beta — cartes d’appariement : voile de faction 5 % au repos (y compris les recommandations), 10 % au survol ou à la sélection sur le même fond neutre. WDG noir pur. Halo central doré pulsant renforcé, contour animé conservé ; halo statique en mode mouvement réduit. Aucun changement de disposition, du moteur ou de Supabase. Cache actualisé.
 
 MISE À JOUR 0.10.19 Beta — les cartes recommandées conservent exactement leur fond teinté de faction, y compris si sélectionnées. Contour animé et halo doré extérieur conservés ; suppression de la lueur interne qui altérait la teinte. Aucune modification du moteur, du layout ou de Supabase. Cache actualisé.

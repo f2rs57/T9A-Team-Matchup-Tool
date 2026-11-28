@@ -290,8 +290,8 @@
 }
 .p-board .p-card.selected:not(.recommended),
 .p-board .p-card.recommended.selected,
-.p-board .p-card:not(.selected):not(.recommended):hover:not(:disabled),
-.p-board .p-card.recommended:not(.selected):hover:not(:disabled){
+.p-board .p-card:not(.selected):not(.recommended):hover,
+.p-board .p-card.recommended:not(.selected):hover{
  background:color-mix(in srgb,#ede9df 90%,var(--faction-tint,#ede9df) 10%);
 }
 .p-board .p-card.recommended .p-aura{
@@ -305,3 +305,36 @@
  50%{opacity:.52;transform:scale(.88);}
 }
 @media(prefers-reduced-motion:reduce){.p-board .p-card.recommended .p-aura{animation:none;opacity:.85;}}
+
+/* v0.10.21 — matrice de l’appariement agrandie sur ordinateur uniquement.
+   Les pools restent centrés ; les cartes et leurs proportions ne changent pas. */
+@media(min-width:1001px){
+ main:has(#pairingDialog:not([hidden])){max-width:1440px;}
+ #pairingDialog .p-board .p-layout{grid-template-columns:minmax(0,1fr) minmax(calc(3 * var(--p-card-w) + 72px),30%);gap:14px;}
+ #pairingDialog .p-board .p-matrix{font-size:16px;}
+ #pairingDialog .p-board .p-matrix .person{font-size:12px;line-height:1.12;}
+ #pairingDialog .p-board .p-matrix .person small{font-size:9px;}
+ #pairingDialog .p-board .p-matrix-heading h3{font-size:20px;}
+ #pairingDialog .p-board .p-matrix thead th{height:46px;}
+}
+@media(min-width:1001px) and (min-height:901px){
+ #pairingDialog .p-board .p-matrix tbody td,#pairingDialog .p-board .p-matrix tbody th{height:39px;}
+}
+@media(min-width:1001px) and (max-height:800px){
+ #pairingDialog .p-board .p-matrix .person{font-size:11px;line-height:1.04;}
+ #pairingDialog .p-board .p-matrix .person small{font-size:8px;}
+ #pairingDialog .p-board .p-matrix thead th{height:40px;}
+ #pairingDialog .p-board .p-matrix-heading h3{font-size:18px;}
+ #pairingDialog .p-board .p-matrix tbody td,#pairingDialog .p-board .p-matrix tbody th{height:23px;}
+}
+
+/* v0.10.22 — survol souris perceptible, sans modifier la teinte ni le halo recommandé. */
+@media (any-hover:hover){
+ .p-board .p-card:hover{filter:none;}
+ .p-board .p-card:hover img{opacity:.95;}
+ .p-board .p-card:not(.recommended):not(.selected):hover{
+  border-color:color-mix(in srgb,#ad9872 45%,var(--faction-tint,#ad9872) 55%);
+  box-shadow:0 2px 6px #51442b32;
+ }
+ .p-board .p-card.ineligible:not(.selected):not(.recommended):hover{opacity:.82;}
+}
