@@ -1,3 +1,9 @@
+MISE À JOUR 0.10.25 Beta — slots attaquants/défenseurs PC agrandis jusqu’à 16 %, ratio 5:7 conservé, adaptation à la largeur disponible. Matrice, pools, mobile et moteur inchangés. Aucun SQL. Cache actualisé.
+
+MISE À JOUR 0.10.24 Beta — en-têtes de la matrice d’appariement homogènes (emblème, pseudo, code de faction), marges latérales symétriques du plateau central PC et cellules plus hautes. Disposition mobile et moteur inchangés. Aucun SQL. Cache actualisé.
+
+MISE À JOUR 0.10.23 Beta — notification 0-3 lors de la sélection du défenseur même hors recommandation ; scénario possible avant révélation des attaquants. Teintes des factions pastel renforcées, états 5/10 % et contour au survol homogènes. Matrice PC moins large et plus haute, alignement noms/emblèmes/codes des cartes. Moteur et Supabase inchangés. Cache actualisé.
+
 MISE À JOUR 0.10.22 Beta — survol des cartes plus perceptible : teinte de faction 10 % au survol, même si non sélectionnable ; emblème et contour renforcés sur souris, halo recommandé inchangé. Aucun changement de disposition, du moteur ni de Supabase. Cache actualisé.
 
 MISE À JOUR 0.10.21 Beta — drapeau luxembourgeois de la signature à 6 px de hauteur, matrice Appariement élargie et texte agrandi sur ordinateur. Cartes, halos, ordre des blocs mobile et moteur inchangés. Aucun SQL. Cache actualisé.
