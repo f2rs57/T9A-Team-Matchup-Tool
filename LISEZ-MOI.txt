@@ -1,3 +1,5 @@
+MISE À JOUR 0.11.8 : largeur stable des accordéons, diagnostic de requête Supabase sans identifiants ni paramètres, récupération de session admin expirée sur déconnexion explicite. Aucun SQL supplémentaire.
+
 MISE À JOUR 0.11.7 : bouton Assistant d’appariement Sceau doré, couronne, état actif doré, survol rouge avec libellé de désactivation. Aucun SQL supplémentaire ; migration v0.11.6 requise si non installée.
 
 MISE À JOUR 0.11.6 : activation de l’assistant par équipe réelle, désactivée par défaut. Les démonstrations restent ouvertes. Exécuter la migration cumulative v0.11.6 avant GitHub (elle inclut v0.11.5), puis actualiser TMT_SCHEMA_REFERENCE sans Run. Le moteur reste local au navigateur : hors ligne, le dernier état synchronisé est utilisé.

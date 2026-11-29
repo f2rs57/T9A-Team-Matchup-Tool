@@ -1219,3 +1219,12 @@ body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tourname
 #adminPanelLinks .access-action.access-pairing:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
 #adminPanelLinks .access-action.access-pairing:disabled{background:#efede7;border-color:#dfdcd4;color:#938f86;box-shadow:none;cursor:default;}
 @media(prefers-reduced-motion:reduce){#adminPanelLinks .access-action.access-pairing{transition:none;}}
+
+/* 0.11.8 — stable administrator geometry when the page starts scrolling. */
+html { scrollbar-gutter: stable both-edges; }
+@supports not (scrollbar-gutter: stable both-edges) { html { overflow-y: scroll; } }
+body.admin-workspace main { width:100%; min-width:0; }
+body.admin-workspace :is(#app,#admin,#adminPanelTournaments,#existingTournaments,#tournamentList) { width:100%; min-width:0; }
+body.admin-workspace #tournamentList { grid-template-columns:minmax(0,1fr); }
+body.admin-workspace #tournamentList > .tournament-accordion { width:100%; min-width:0; max-width:100%; }
+body.admin-workspace #adminPanelLinks { min-width:0; max-width:100%; }
