@@ -6,7 +6,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const name=p=>p?.nickname||p?.name||'—';
 const fresh=()=>({phase:'def',d:null,e:null,ours:[],theirs:[],x:null,y:null,matches:[]});
 function getContext(){const m=match(),w=who();if(!m||w?.role!=='captain')return null;const own=roster(context.team),away=roster(context.away);return {m,own,away,n:own.length,ownName:teams().find(t=>t.id===context.team)?.name||'Équipe',awayName:teams().find(t=>t.id===context.away)?.name||'Équipe adverse',key:prefix+'pairing09:'+session.user.id+':'+m.id};}
-function stop(){endInitialFraming();clearSelectionToast();serial++;worker?.terminate();worker=null;recKey='';decisionKey='';rec=null;loading=false;active=null;dlg.hidden=true;dlg.replaceChildren();}
+function stop(){clearSelectionToast();serial++;worker?.terminate();worker=null;recKey='';decisionKey='';rec=null;loading=false;active=null;dlg.hidden=true;dlg.replaceChildren();}
 function isOpen(){return !dlg.hidden&&!!active;}
 function close(){stop();if(inWorkspace()&&workspaceTab==='pairing')selectWorkspaceTab('summary');}
 function refresh(){const c=getContext(),workspace=inWorkspace();open.hidden=workspace||matrixMode||who()?.role!=='captain';open.disabled=!c;
@@ -17,7 +17,7 @@ function refresh(){const c=getContext(),workspace=inWorkspace();open.hidden=work
  if(!active||c.key!==active.key||JSON.stringify([c.own.map(p=>p.id),c.away.map(p=>p.id)])!==JSON.stringify([active.own.map(p=>p.id),active.away.map(p=>p.id)])){stop();if(wants)launch();return;}
  active.own=c.own;active.away=c.away;updateAdvice();}
 function persist(){try{write(active.key,{version:1,rosters:[active.own.map(p=>p.id),active.away.map(p=>p.id)],strategy:active.strategy,state:active.state,history:active.history});return true;}catch{active.storageError='Stockage local indisponible : les décisions ne sont pas sauvegardées.';return false;}}
-function launch(){const c=getContext();if(!c)return;warnedPlayers.clear();active={...c,strategy:'global',state:fresh(),history:[],storageError:''};let saved=read(c.key,null);if(saved?.version===1&&JSON.stringify(saved.rosters)===JSON.stringify([c.own.map(p=>p.id),c.away.map(p=>p.id)])&&['defensive','global','balanced','high'].includes(saved.strategy)&&['def','offer','accept','done'].includes(saved.state?.phase)&&Array.isArray(saved.history)){active.strategy=saved.strategy==='defensive'?'global':saved.strategy;active.state=saved.state;active.history=saved.history;}rec=null;recKey='';decisionKey='';recError='';confirming=false;dlg.hidden=false;render();settlingOnOpen=true;updateAdvice();scheduleBoardLayout(true);}
+function launch(){const c=getContext();if(!c)return;warnedPlayers.clear();active={...c,strategy:'global',state:fresh(),history:[],storageError:''};let saved=read(c.key,null);if(saved?.version===1&&JSON.stringify(saved.rosters)===JSON.stringify([c.own.map(p=>p.id),c.away.map(p=>p.id)])&&['defensive','global','balanced','high'].includes(saved.strategy)&&['def','offer','accept','done'].includes(saved.state?.phase)&&Array.isArray(saved.history)){active.strategy=saved.strategy==='defensive'?'global':saved.strategy;active.state=saved.state;active.history=saved.history;}rec=null;recKey='';decisionKey='';recError='';confirming=false;dlg.hidden=false;render();updateAdvice();scheduleBoardLayout();}
 function snapshot(){active.history.push(clone(active.state));}
 function previous(){if(!active.history.length)return;warnedPlayers.clear();clearSelectionToast();active.state=active.history.pop();persist();render();updateAdvice();}
 function remaining(side){return active[side].map((p,i)=>i).filter(i=>!active.state.matches.some(m=>m[side==='own'?0:1]===i));}
@@ -30,7 +30,7 @@ function updateAdvice(){if(!active||!isOpen())return;const s=active.state,mat=ma
  if(missing){rec=null;recError=missing+' estimation(s) manquante(s) ou hors fourchette dans les joueurs restants. Suivi manuel possible ; aucune recommandation calculée.';render();return;}
  // Cells for players already paired are never consulted by the solver.
  const complete=mat.map(r=>r.map(v=>v??10));loading=true;render();const id=serial;
- try{worker=new Worker('./pairing-engine.js?v=0.10.36');worker.onmessage=e=>{if(id!==serial||!isOpen())return;loading=false;rec=e.data.result?{...e.data.result,phase:s.phase}:null;recError=e.data.error||'';worker?.terminate();worker=null;render();finishInitialAdvice();};worker.onerror=()=>{if(id!==serial)return;loading=false;rec=null;recError='Calcul indisponible. Le suivi manuel reste possible.';render();finishInitialAdvice();worker?.terminate();worker=null;};worker.postMessage({id,matrix:complete,strategy:active.strategy,state:clone(s)});}catch{loading=false;rec=null;recError='Calcul indisponible. Le suivi manuel reste possible.';render();}}
+ try{worker=new Worker('./pairing-engine.js?v=0.10.37');worker.onmessage=e=>{if(id!==serial||!isOpen())return;loading=false;rec=e.data.result?{...e.data.result,phase:s.phase}:null;recError=e.data.error||'';worker?.terminate();worker=null;render();};worker.onerror=()=>{if(id!==serial)return;loading=false;rec=null;recError='Calcul indisponible. Le suivi manuel reste possible.';render();worker?.terminate();worker=null;};worker.postMessage({id,matrix:complete,strategy:active.strategy,state:clone(s)});}catch{loading=false;rec=null;recError='Calcul indisponible. Le suivi manuel reste possible.';render();}}
 function button(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b;}
 function select(side,i){const s=active.state,mine=side==='own';if(!eligible(side,i))return;let selected=false;
  if(s.phase==='def'){const k=mine?'d':'e';s[k]=s[k]===i?null:i;selected=s[k]===i;}
@@ -197,26 +197,16 @@ function confirmRound(){const s=active.state,add=PairingEngine.resolve(active.n,
 function validate(){if(!valid())return;clearSelectionToast();const s=active.state;if(s.phase==='accept'){confirmRound();return;}snapshot();delete s.truckNotice;delete s.basherNotice;s.phase=s.phase==='def'?'offer':'accept';persist();render();updateAdvice();}
 function results(){const s=active.state,box=el('details',null,'p-results');box.open=s.phase==='done';box.append(el('summary',s.matches.length+' / '+active.n+' matchs validés'));let lo=0,hi=0,known=0;for(const [i,j] of s.matches){const v=score(i,j),index=labels.indexOf(v),row=el('div',null,'p-result');if(index>=0){lo+=estimateBounds[index][0];hi+=estimateBounds[index][1];known++;}row.append(el('span',name(active.own[i])),el('span',name(active.away[j])),el('span',v||'…',color(v)));box.append(row);}if(s.matches.length)box.append(el('p',known===s.matches.length?'Somme des fourchettes : '+lo+'–'+hi+' / '+(20*active.n):'Total non calculable : estimation(s) manquante(s).','p-footnote'));return box;}
 function matrixPanel(){const panel=el('aside',null,'p-matrix-panel'),h=el('div',null,'p-matrix-heading');h.append(el('h3','Matrice de l’équipe'),el('span',localDemo?'Démonstration · données locales':online?'Synchronisation automatique':'Hors ligne · données locales','p-sync'));panel.dataset.size=String(active.n);panel.style.setProperty('--matrix-rows',String(active.own.length+1));panel.append(h,el('p',active.ownName+' / '+active.awayName,'p-footnote'));const wrap=el('div',null,'p-matrix-wrap matrix-scroll'),tbl=el('table',null,'p-matrix');wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Matrice des estimations, adversaires en colonnes');tbl.setAttribute('aria-label','Matrice de l’équipe — estimations');tbl.style.setProperty('--cols',active.away.length+1);const header=el('tr');header.append(el('th',''));const a=remaining('own'),b=remaining('away');for(let j=0;j<active.away.length;j++){const th=el('th');th.scope='col';th.append(person(active.away[j]));if(!b.includes(j))th.classList.add('p-paired');header.append(th)}const thead=el('thead');thead.append(header);tbl.append(thead);const body=el('tbody');for(let i=0;i<active.own.length;i++){const tr=el('tr'),th=el('th');th.scope='row';th.append(person(active.own[i]));if(!a.includes(i))th.classList.add('p-paired');tr.append(th);for(let j=0;j<active.away.length;j++){const v=score(i,j),needed=a.includes(i)&&b.includes(j),paired=active.state.matches.some(m=>m[0]===i&&m[1]===j);const td=el('td',v||'…',color(v)|| (v?'legacy':'empty'));if(!needed)td.classList.add('p-paired');if(needed&&!labels.includes(v))td.classList.add('p-missing');if(paired){td.classList.add('p-confirmed');td.append(el('span','✓','p-matrix-check'))}td.title=name(active.own[i])+' / '+name(active.away[j])+': '+(v||'à renseigner')+(v&&!labels.includes(v)?' (ancienne fourchette)':'');tr.append(td)}body.append(tr)}tbl.append(body);wrap.append(tbl);panel.append(wrap);panel.append(el('p','Contour rouge : estimation à actualiser. ✓ : match validé. Survole un pseudo pour lire sa liste d’armée, ou clique pour ouvrir la fiche.','p-footnote'));return panel;}
-// Frame the two team strips once on entry. Selections and background updates keep the user's position.
-let layoutRequest=0,frameOnEntry=false,settlingOnOpen=false;
-function endInitialFraming(){settlingOnOpen=false;frameOnEntry=false;}
-for(const event of ['pointerdown','wheel','touchstart','keydown']){
- window.addEventListener(event,endInitialFraming,{passive:true,capture:true});
-}
-function finishInitialAdvice(){
- if(settlingOnOpen){scheduleBoardLayout(true);settlingOnOpen=false;}
-}
+let layoutRequest=0;
 function spacePoolNames(board){
  const names=Array.from(board.querySelectorAll('.p-pool .p-name'));
  const widest=Math.max(0,...names.map(n=>n.offsetWidth));
  board.style.setProperty('--pool-name-width',widest+'px');
 }
-function scheduleBoardLayout(center=false){
- frameOnEntry ||= center;
+function scheduleBoardLayout(){
  if(layoutRequest)return;
  layoutRequest=requestAnimationFrame(()=>{
    layoutRequest=0;
-   const shouldCenter=frameOnEntry;frameOnEntry=false;
    const board=dlg.querySelector('.p-active-board');
    if(!board||dlg.hidden)return;
    const topPool=board.querySelector('.p-pool.away'),bottomPool=board.querySelector('.p-pool.own');
@@ -240,9 +230,6 @@ function scheduleBoardLayout(center=false){
    board.style.setProperty('--pool-height',bottomPool.offsetHeight+'px');
    board.style.setProperty('--top-pool-height',topPool.offsetHeight+'px');
    board.classList.toggle('p-pin-pools',pin);
-   if(shouldCenter){
-     window.scrollBy({top:span<=height?(top+bottom-height)/2:top-6,behavior:'instant'});
-   }
  });
 }
 window.addEventListener('resize',()=>{
@@ -256,7 +243,7 @@ function render(){if(!active||!isOpen())return;const s=active.state,n=active.n,s
  const poolOffsets=Array.from(dlg.querySelectorAll('.p-pool .p-cards'),e=>e.scrollLeft);
  dlg.dataset.phase=s.phase;dlg.replaceChildren();const head=el('div',null,'p-head');head.append(el('h2','Assistant d’appariement'));if(!inWorkspace())head.append(button('Fermer',close));const headingRow=el('div',null,'p-heading-row');headingRow.append(head,el('p','Ronde '+context.r+(s.phase==='done'?' · Terminé':' · Cycle '+(Math.floor(s.matches.length/2)+1))+' · '+s.matches.length+'/'+n+' matchs validés','p-summary'));dlg.append(headingRow);
  if(n!==active.away.length||![4,5,6,8].includes(n)){dlg.append(el('p','Format non pris en charge : les équipes doivent avoir chacune 4, 5, 6 ou 8 joueurs.','warning'));return;}
- const strategies=el('div',null,'p-strategies');const options=[['global','Solution défensive','Maximise le score collectif estimé.'],['balanced','Solution équilibrée','Privilégie le score collectif et les gros scores (+4 pour 17-20, +2 pour 14-16).'],['high','Solution offensive','Privilégie les 17-20, puis les 14-16, puis le total.']];for(const [v,t,desc] of options){const l=el('label'),r=el('input');r.type='radio';r.name='pairing-strategy';r.value=v;r.checked=active.strategy===v;r.onchange=()=>{active.strategy=v;persist();render();updateAdvice()};l.title=desc;const art=el('span',null,'p-strategy-art');const img=el('img',null,'p-strategy-emblem');img.alt='';img.src='./emblems/strategy-'+v+'.webp?v=0.10.36';art.append(img);const copy=el('span',null,'p-strategy-copy');copy.append(el('span',t,'p-strategy-name'),el('small',desc,'p-strategy-detail'));if(v==='balanced')copy.append(el('em','(Gregus approved)','p-strategy-credit'));l.append(r,art,copy);strategies.append(l)}dlg.append(strategies);
+ const strategies=el('div',null,'p-strategies');strategies.setAttribute('role','radiogroup');strategies.setAttribute('aria-label','Stratégie d’appariement');const options=[['global','Défensive','Maximise le score collectif estimé.'],['balanced','Équilibrée','Privilégie le score collectif et les gros scores (+4 pour 17-20, +2 pour 14-16).'],['high','Offensive','Privilégie les 17-20, puis les 14-16, puis le total.']];for(const [v,t,desc] of options){const l=el('label'),r=el('input');r.type='radio';r.name='pairing-strategy';r.value=v;r.checked=active.strategy===v;r.onchange=()=>{active.strategy=v;persist();render();updateAdvice()};l.title=desc;const art=el('span',null,'p-strategy-art');const img=el('img',null,'p-strategy-emblem');img.alt='';img.src='./emblems/strategy-'+v+'.webp?v=0.10.37';art.append(img);const copy=el('span',null,'p-strategy-copy');copy.append(el('span',t,'p-strategy-name'),el('small',desc,'p-strategy-detail'));if(v==='balanced')copy.append(el('em','(Gregus approved)','p-strategy-credit'));l.append(r,art,copy);strategies.append(l)}dlg.append(strategies);
  if(localDemo){const guide=el('details',null,'demo-guide p-demo-guide');guide.open=!!guideOpen;guide.append(el('summary','Exemple guidé · Choisir les attaquants'));guide.append(el('p','Charge l’exemple guidé dans Estimations, ou renseigne deder avec les six valeurs suivantes (dans l’ordre de la liste adverse) : 7-9, 7-9, 14-16, 10, 14-16, 14-16.'));const ol=el('ol');for(const line of ['Choisis l’une des trois stratégies. Gregus doit être recommandé comme défenseur.','Défenseurs : Gregus (Luxembourg) et Cernunoob (TUC). Valide.','Attaquants Luxembourg : Skarloc the Wanderer et ZlatanLux. Attaquants TUC : Germ1painting et Souk. Valide.','Retenir Germ1painting contre Gregus (0-3) et indiquer que TUC retient ZlatanLux. Compare les deux estimations avant de valider.'])ol.append(el('li',line));guide.append(ol,el('small','Scénario fictif calculé par le moteur, pas une recommandation forcée. Si les estimations ou choix changent, le résultat peut changer.'));dlg.append(guide);}
 
  const phase=['def','offer','accept','done'].indexOf(s.phase),steps=el('div',null,'p-steps');['Défenseurs','Attaquants','Appariement'].forEach((t,i)=>steps.append(el('span',(i+1)+' '+t+(i<phase?' ✓':''),i===phase?'current':i<phase?'past':'')));dlg.append(steps);

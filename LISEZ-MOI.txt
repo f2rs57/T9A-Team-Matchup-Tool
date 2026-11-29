@@ -1,3 +1,7 @@
+MISE À JOUR 0.10.37 Beta
+Matrice agrandie, en-têtes sur deux lignes avec pseudo et faction. Le modèle par défaut affiche l’emblème à côté du nom de faction. En espace réduit, son code prend le relais.
+Les listes d’armée au survol prennent leurs dimensions selon le contenu. L’onglet Appariement s’ouvre en haut et met en avant les trois stratégies. Les pools reprennent les couleurs du logo.
+
 MISE À JOUR 0.10.36 Beta
 La liste d’armée apparaît au survol sur plusieurs lignes, une par unité. Le coût et le nom de chaque unité restent sur la même ligne. L’infobulle a la même taille pour tous les joueurs; une liste longue se parcourt verticalement, et horizontalement si un nom d’unité dépasse sa largeur.
 

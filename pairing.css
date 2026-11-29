@@ -670,9 +670,12 @@
   }
   body.team-workspace #pairingDialog > .p-heading-row {grid-column:1/-1;}
 }
-body.team-workspace :is(#entrySection,#invites),
-body.admin-workspace #adminPanelLinks {
+body.team-workspace :is(#entrySection,#invites) {
   width:min(100%,680px);max-width:680px;margin-inline:auto;
+}
+/* Administration: all tabs share the same content edges. */
+body.admin-workspace #adminPanelLinks {
+  width:100%;max-width:none;margin-inline:0;
 }
 body.team-workspace #entrySection > :is(h2,#entries,#entryTrack,#entryHelp),
 body.team-workspace #invites > :is(h2,p,.grid,#inviteResult,#members) {

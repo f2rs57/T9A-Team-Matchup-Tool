@@ -58,11 +58,11 @@ const labels=['0-3','4-6','7-9','10','11-13','14-16','17-20'];
 const estimateBounds=[[0,3],[4,6],[7,9],[10,10],[11,13],[14,16],[17,20]];
 const estimateMidpoints=estimateBounds.map(([lo,hi])=>(lo+hi)/2);
 const factionCodes=Object.fromEntries(factions.map((f,i)=>[f,['BH','DL','DE','DH','EOS','HE','ID','KOE','OK','ONG','SA','SE','UD','VC','VS','WDG'][i]]));
-function iconFor(p){const code=factionCodes[p.faction];if(!code)return el('span','?');const img=el('img',null,'faction-icon');img.src='./emblems/'+code+'.webp?v=0.10.36';img.alt='';return img}
+function iconFor(p){const code=factionCodes[p.faction];if(!code)return el('span','?');const img=el('img',null,'faction-icon');img.src='./emblems/'+code+'.webp?v=0.10.37';img.alt='';return img}
 function emblem(p){const e=el('span',null,'emblem');e.append(iconFor(p));return e}
 function color(v){const i=labels.indexOf(v);return i<0?'':'c'+i}
 const factionTints={"BH":"#753800","DL":"#a66ac5","DE":"#5a3286","DH":"#c3a300","EOS":"#ff0000","HE":"#219acf","ID":"#ff8000","KOE":"#0a53a8","OK":"#dc8274","ONG":"#11734b","SA":"#38e2c9","SE":"#72a448","UD":"#a49a48","VC":"#ad2f1d","VS":"#27ff00","WDG":"#000000"};
-// A single tooltip keeps every player's list the same size. Links to the full
+// A single tooltip fits the contents of the current list. Links to the full
 // formatted list and the card selection buttons retain their usual actions.
 function installArmyTooltip(){
  const tip=$('armyTooltip');
@@ -76,16 +76,27 @@ function installArmyTooltip(){
    if(!anchor)return;
    const a=anchor.getBoundingClientRect(),w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;
    if(!anchor.isConnected||!a.width||!a.height||a.bottom<=0||a.top>=h||a.right<=0||a.left>=w){hide();return;}
-   const margin=8,x=Math.max(margin,Math.min(a.left+(a.width-tip.offsetWidth)/2,w-tip.offsetWidth-margin));
-   const y=a.top>=tip.offsetHeight+margin?a.top-tip.offsetHeight:Math.min(a.bottom,h-tip.offsetHeight-margin);
-   tip.style.left=x+'px';tip.style.top=Math.max(margin,y)+'px';
+   // Fit columns to the visible window before resorting to normal document flow.
+   tip.classList.remove('tip-columns','tip-flow');
+   const margin=8,limit=h-2*margin;
+   for(let count=2;tip.offsetHeight>limit&&count<=Math.floor((w-2*margin)/300);count++){
+     tip.style.setProperty('--tip-columns',count);tip.classList.add('tip-columns');
+   }
+   const x=Math.max(margin,Math.min(a.left+(a.width-tip.offsetWidth)/2,w-tip.offsetWidth-margin));
+   const height=tip.offsetHeight;
+   if(height>limit){
+     tip.classList.add('tip-flow');tip.style.left=(window.scrollX+x)+'px';tip.style.top=(window.scrollY+a.bottom)+'px';
+   }else{
+     const y=a.top>=height+margin?a.top-height:Math.min(a.bottom,h-height-margin);
+     tip.style.left=x+'px';tip.style.top=Math.max(margin,y)+'px';
+   }
  }
  function show(target){
    clearTimeout(closeTimer);if(target===anchor&&!tip.hidden)return;hide();
    if(!target.isConnected||!target.getClientRects().length)return;
    const player=data?.players.find(p=>String(p.id)===target.dataset.armyPlayer);if(!player)return;
    const lines=String(player.army_list??'').split(/[\r\n\u2028\u2029]+/).map(s=>s.trim()).filter(Boolean);
-   tip.replaceChildren(...(lines.length?lines.map(line=>el('div',line,'army-tooltip-entry')):[el('div','Liste d’armée non renseignée.','army-tooltip-entry')]));
+   tip.replaceChildren(...(lines.length?lines.map(line=>el('div',line.replace(/^(\d+)\s*([-–—])\s*(\S+)/,'$1\u00a0$2\u00a0$3'),'army-tooltip-entry')):[el('div','Liste d’armée non renseignée.','army-tooltip-entry')]));
    anchor=target;owner=target.closest('button')||target;owner.setAttribute('aria-describedby',tip.id);
    tip.hidden=false;tip.scrollTop=0;tip.scrollLeft=0;place();
    observer.observe($('app'),{childList:true,subtree:true});
@@ -114,23 +125,9 @@ function installArmyTooltip(){
  document.addEventListener('click',e=>{if(!tip.contains(e.target))hide();},true);
  document.addEventListener('keydown',e=>{
    if(e.key==='Escape'){if(!tip.hidden){e.preventDefault();e.stopPropagation();}hide();return;}
-   if(tip.hidden||e.target!==owner||e.altKey||e.ctrlKey||e.metaKey)return;
-   const vertical=tip.scrollHeight>tip.clientHeight,horizontal=tip.scrollWidth>tip.clientWidth;
-   if(vertical&&['ArrowUp','ArrowDown','PageUp','PageDown'].includes(e.key)){
-     tip.scrollTop+=e.key==='ArrowUp'?-32:e.key==='ArrowDown'?32:e.key==='PageUp'?-tip.clientHeight:tip.clientHeight;e.preventDefault();return;
-   }
-   if(horizontal&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
-     tip.scrollLeft=e.key==='ArrowLeft'?tip.scrollLeft-60:e.key==='ArrowRight'?tip.scrollLeft+60:e.key==='Home'?0:tip.scrollWidth;e.preventDefault();
-   }
  });
- tip.addEventListener('wheel',e=>{
-   if(!e.deltaY||e.ctrlKey)return;
-   const previous=tip.scrollTop,step=e.deltaMode===1?16:e.deltaMode===2?tip.clientHeight:1;
-   tip.scrollTop+=e.deltaY*step;
-   if(previous!==tip.scrollTop)e.preventDefault();
- },{passive:false});
  window.addEventListener('resize',place);
- window.addEventListener('scroll',e=>{if(e.target!==tip)place();},{capture:true,passive:true});
+ window.addEventListener('scroll',e=>{if(e.target!==tip&&!tip.classList.contains('tip-flow'))place();},{capture:true,passive:true});
  window.addEventListener('blur',hide);
 }
 installArmyTooltip();
@@ -142,7 +139,9 @@ function person(p){
  name.querySelector('.captain-star')?.removeAttribute('title');
  handle.append(...name.childNodes);name.append(handle);
  b.type='button';b.dataset.faction=code;b.style.setProperty('--faction-tint',factionTints[code]||'#ede9df');
- b.append(iconFor(p),name);
+ const identity=el('span',null,'matrix-id'),line=el('span',null,'faction-line'),text=el('span',null,'faction-text');
+ text.append(el('span',faction,'faction-full'),el('span',code,'faction-code'));
+ line.append(iconFor(p),text);identity.append(name,line);b.append(identity);
  b.setAttribute('aria-label',b.dataset.nickname+' · '+faction+(isCaptain(p)?' · Capitaine':''));
  b.onclick=()=>{$('listTitle').textContent=p.name+' · '+faction+' · '+(p.army_points??'—')+' pts';$('listText').textContent=p.army_list;$('listDialog').showModal();};
  return b;
@@ -161,7 +160,9 @@ function fitMatrix(frame){
  const buttons=[...players,...opponents];
  const font=getComputedStyle(opponents[0].querySelector('.tmt-player-name'));
  const cellWidth=header.cells[0].getBoundingClientRect().width;
- const base=frame.clientWidth<=460?10:11;
+ const base=frame.clientWidth<=460?10:table.id==='matrix'?13:11;
+ const sideEmblem=document.documentElement.dataset.tile==='shield';
+ const nameSpace=cellWidth-(sideEmblem?(frame.clientWidth<=460?15:22):0);
  // Use one type treatment for the whole grid. Only condense it if another name then fits.
  let scale=1,tracking=0;
  function setType(size,compact){
@@ -178,26 +179,46 @@ function fitMatrix(frame){
    return (ink+(nick.querySelector('.captain-star')?23:0))*scale+2;
  }
  setType(base,false);
- const missingAtBase=buttons.filter(b=>nameWidth(b)>cellWidth);
+ const missingAtBase=buttons.filter(b=>nameWidth(b)>nameSpace);
  if(missingAtBase.length){
    setType(10,false);
-   const missingAtTen=missingAtBase.filter(b=>nameWidth(b)>cellWidth);
+   const missingAtTen=missingAtBase.filter(b=>nameWidth(b)>nameSpace);
    if(missingAtTen.length){
      setType(10,true);
-     if(missingAtTen.every(b=>nameWidth(b)>cellWidth))setType(missingAtTen.length<missingAtBase.length?10:base,false);
+     if(missingAtTen.every(b=>nameWidth(b)>nameSpace))setType(missingAtTen.length<missingAtBase.length?10:base,false);
    }
  }
  const missing=[];
  function label(b,short,coded){
    let ref=b.querySelector('.matrix-ref');
-   if(!ref){ref=el('span',null,'matrix-ref');ref.setAttribute('aria-hidden','true');b.append(ref);}
+   if(!ref){ref=el('span',null,'matrix-ref');ref.setAttribute('aria-hidden','true');b.querySelector('.matrix-id').append(ref);}
    ref.textContent=short;
    if(b.querySelector('.captain-star')){const star=el('span','★','matrix-key-star');ref.prepend(star);}
    b.classList.toggle('coded',coded);
    if(coded)missing.push({b,short});
  }
- players.forEach((b,i)=>label(b,String.fromCharCode(65+i),nameWidth(b)>cellWidth));
- opponents.forEach((b,i)=>label(b,String(i+1),nameWidth(b)>cellWidth));
+ players.forEach((b,i)=>label(b,String.fromCharCode(65+i),nameWidth(b)>nameSpace));
+ opponents.forEach((b,i)=>label(b,String(i+1),nameWidth(b)>nameSpace));
+ for(const button of buttons){
+   const label=button.querySelector('.faction-full');
+   const style=getComputedStyle(label.parentElement);
+   matrixMeasure.font=style.fontSize+' '+style.fontFamily;
+   const icon=button.querySelector('.faction-line > :first-child');
+   const emblemSpace=document.documentElement.dataset.tile==='seal'?0:icon.getBoundingClientRect().width+3;
+   const identity=button.querySelector('.matrix-id');
+   const padding=sideEmblem?6:2;
+   const room=identity.clientWidth-emblemSpace-padding;
+   const fits=line=>matrixMeasure.measureText(line).width<=room;
+   let wraps=1,current='';
+   for(const word of label.textContent.split(/ +/)){
+     if(!fits(word)){wraps=Infinity;break;}
+     const next=current?current+' '+word:word;
+     if(current&&!fits(next)){wraps++;current=word;}else current=next;
+   }
+   const available=identity.clientHeight-parseFloat(getComputedStyle(button.querySelector('.tmt-player-name')).lineHeight)-2;
+   const maxLines=Math.min(2,Math.floor(available/parseFloat(style.lineHeight)));
+   button.classList.toggle('short-faction',wraps>maxLines);
+ }
  if(!missing.length){key?.remove();return;}
  if(!key){key=el('div',null,'matrix-key');key.setAttribute('aria-label','Pseudonymes des joueurs repérés dans la matrice');frame.after(key);}
  key.style.setProperty('--matrix-name-size',font.fontSize);
@@ -268,7 +289,7 @@ document.addEventListener('keydown',event=>{
 });
 const originalOpponentParent=$('opponent').closest('label').parentElement;
 const originalMatchParent=$('createMatch').parentElement;
-function selectWorkspaceTab(tab){if(!inWorkspace())return;if(['pairing','links'].includes(tab)&&who()?.role!=='captain')return;if(workspaceTab!==tab)document.body.classList.remove('workspace-focused');workspaceTab=tab;if(tab==='pairing'&&$('notice').textContent==='Exemple guidé chargé. Ouvre Appariement pour suivre le scénario.')notify('');show();}
+function selectWorkspaceTab(tab){if(!inWorkspace())return;if(['pairing','links'].includes(tab)&&who()?.role!=='captain')return;if(workspaceTab!==tab)document.body.classList.remove('workspace-focused');const enteringPairing=tab==='pairing'&&workspaceTab!==tab;workspaceTab=tab;if(tab==='pairing'&&$('notice').textContent==='Exemple guidé chargé. Ouvre Appariement pour suivre le scénario.')notify('');show();if(enteringPairing)window.scrollTo({top:0,behavior:'instant'});}
 const accountToggle=$('accountToggle');
 function closeAccountMenu(){accountToggle.setAttribute('aria-expanded','false');}
 accountToggle.onclick=()=>accountToggle.setAttribute('aria-expanded',String(accountToggle.getAttribute('aria-expanded')!=='true'));
