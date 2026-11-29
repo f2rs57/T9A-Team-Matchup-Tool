@@ -40,7 +40,7 @@ function select(side,i){const s=active.state,mine=side==='own';if(!eligible(side
 function eligible(side,i){const s=active.state,mine=side==='own';if(!remaining(side).includes(i))return false;if(s.phase==='def')return true;if(s.phase==='offer')return i!==(mine?s.d:s.e)&&((mine?s.ours:s.theirs).length<2||(mine?s.ours:s.theirs).includes(i));if(s.phase==='accept')return (mine?s.ours:s.theirs).includes(i);return false;}
 function card(side,i,central=false){const s=active.state,p=active[side][i],mine=side==='own',sel=i===(mine?s.d:s.e)||(s.phase==='offer'&&(mine?s.ours:s.theirs).includes(i))||(s.phase==='accept'&&i===(mine?s.x:s.y));const suggested=!!rec?.[side]?.includes(i)&&!sel;const b=button('',()=>select(side,i),'p-card'+(sel||central?' selected':'')+(suggested?' recommended':'')+(!eligible(side,i)&&!central?' ineligible':''));const code=factionCodes[p.faction]||'?';b.dataset.faction=code;b.style.setProperty('--faction-tint',factionTints[code]||'#ede9df');const nick=playerNameNode(p,'span','p-name');nick.dataset.armyPlayer=p.id;nick.dataset.nickname=nick.title;nick.title='';nick.querySelector('.captain-star')?.removeAttribute('title');b.append(el('span',null,'p-aura'),nick,iconFor(p),el('span',factionLabel(p.faction),'p-code'));b.disabled=!eligible(side,i);if(central&&!b.disabled){b.classList.add('p-central-action');}b.setAttribute('aria-pressed',String(sel));b.setAttribute('aria-label',name(p)+' · '+factionLabel(p.faction)+(suggested?' · Recommandé':'')+(sel?' · Sélectionné':''));b.title=name(p)+' · '+factionLabel(p.faction)+(central&&!b.disabled?' · '+(sel?'Cliquer pour retirer cette sélection':'Cliquer pour retenir cet attaquant'):'');return b;}
 function slot(label){const box=el('div',null,'p-slot');box.append(el('b','+'),el('span',label));return box;}
-function pool(side){const box=el('div',null,'p-pool '+side),a=remaining(side);const cards=el('div',null,'p-cards');cards.dataset.count=a.length;cards.style.setProperty("--pool-count",String(a.length));for(const i of a)cards.append(card(side,i));box.append(cards);recommendationNote(box,side);return box;}
+function pool(side){const box=el('div',null,'p-pool '+side),a=remaining(side);const cards=el('div',null,'p-cards');cards.dataset.count=a.length;cards.style.setProperty("--pool-count",String(a.length));for(const i of a)cards.append(card(side,i));box.append(cards);return box;}
 function lane(attackSide) {
  const s=active.state, mine=attackSide==='own';
  const defenceSide=mine?'away':'own', defender=mine?s.e:s.d;
@@ -115,7 +115,7 @@ function selectionProgress(s){
  if(count===0)return '0/2 · '+(defending?'Choisis les défenseurs':'Indique les attaquants retenus');
  return '1/2 · '+(defending?(us==null?'Ton défenseur à choisir':'Défenseur adverse à renseigner'):(us==null?'Ton choix à indiquer':'Choix adverse à renseigner'));
 }
-function decisionBar(){
+function decisionBar(help){
  const s=active.state, bar=el('div',null,'p-decision');
  const progress=el('span',selectionProgress(s),'p-progress');
  progress.setAttribute('role','status');
@@ -123,10 +123,10 @@ function decisionBar(){
  const back=button('← Retour',previous);back.disabled=!active.history.length;
  const label=s.phase==='def'?'Valider les défenseurs':s.phase==='offer'?'Valider les attaquants':'Valider l’appariement · cycle '+(Math.floor(s.matches.length/2)+1);
  const next=button(label,validate,'primary');next.disabled=!valid();
- controls.append(back,progress,next);bar.append(controls);
+ const hints=el('div',null,'p-decision-hints');recommendationNote(hints,s.phase==='accept'?'away':'own');hints.append(el('p',help,'p-help'),progress);controls.append(back,next);bar.append(hints,controls);
  return bar;
 }
-function extremeTitle(i,kind,confirmed=false){const player=name(active.own[i]);return kind==='truck'?(confirmed?player+' a bien été jeté sous le bus pour le bien de l’équipe. Merci à lui 👍':'Risque : mettre '+player+' sous le bus 👍'):(confirmed?player+' est officiellement chauffeur de bus. À lui de rouler sur son adversaire ! 👍':'Opportunité : mettre '+player+' au volant du bus 👍');}
+function extremeTitle(i,kind,confirmed=false){const player=name(active.own[i]);return kind==='truck'?(confirmed?player+' a bien été jeté sous le bus pour le bien de l’équipe. Merci à lui 👍':'Jeter '+player+' sous le bus 👍'):(confirmed?player+' est officiellement chauffeur de bus. À lui de rouler sur son adversaire ! 👍':'Mettre '+player+' au volant du bus 👍');}
 // Transient feedback belongs to the explicit user action, never to render() or a stored state.
 let selectionToast=null,selectionTimer=null;
 function clearSelectionToast(){clearTimeout(selectionTimer);selectionTimer=null;selectionToast?.remove();selectionToast=null;}
@@ -142,7 +142,7 @@ const warnedPlayers=new Set();
 function notifySelection(side,i){
  const s=active.state,items=[];
  function add(player,kind,detail){if(player==null||!kind)return;const key=JSON.stringify([active.key,s.matches.length,s.phase,s.d,s.e,s.ours,s.theirs,s.x,s.y,player,kind]);if(warnedPlayers.has(key))return;warnedPlayers.add(key);items.push({i:player,kind,detail});}
- function checkDefender(opponents,offered){if(s.d==null)return;for(const kind of ['truck','basher']){const replies=opponents.filter(j=>bandKind(score(s.d,j))===kind);if(replies.length<2)continue;const list=replies.slice(0,2).map(j=>name(active.away[j])+' ('+score(s.d,j)+')').join(' et ');add(s.d,kind,(offered?'Les deux réponses proposées sont dans cette fourchette : ':'Risque / opportunité : l’adversaire peut proposer deux réponses de cette catégorie : ')+list);}}
+ function checkDefender(opponents,offered){if(s.d==null)return;for(const kind of ['truck','basher']){const replies=opponents.filter(j=>bandKind(score(s.d,j))===kind);if(replies.length<2)continue;const list=replies.slice(0,2).map(j=>name(active.away[j])+' ('+score(s.d,j)+')').join(' et ');add(s.d,kind,(kind==='truck'?(offered?'Les deux attaquants proposés sont à 0–3. ':'L’adversaire peut proposer deux attaquants à 0–3. '):(offered?'Les deux attaquants proposés sont à 17–20. ':'L’adversaire peut proposer deux attaquants à 17–20. '))+replies.slice(0,2).map(j=>name(active.away[j])).join(' et ')+'.');}}
  if(s.phase==='def')checkDefender(remaining('away').filter(j=>j!==s.e),false);
  if(s.phase==='offer'){
    if(s.theirs.length===2)checkDefender(s.theirs,true);
@@ -167,8 +167,8 @@ let layoutRequest=0;
 function spacePoolNames(board){
  for(const card of board.querySelectorAll('.p-card')){
    const nick=card.querySelector('.p-name');if(!nick)continue;
-   const room=Math.max(1,card.clientWidth-10);nick.style.fontSize='12px';nick.style.transform='none';
-   const width=nick.scrollWidth;if(width>room)nick.style.fontSize=Math.max(7,12*room/width)+'px';
+   const base=document.body.classList.contains('workspace-focused')&&innerHeight>=700?14:12;const room=Math.max(1,card.clientWidth-10);nick.style.fontSize=base+'px';nick.style.transform='none';
+   const width=nick.scrollWidth;if(width>room)nick.style.fontSize=Math.max(7,base*room/width)+'px';
    nick.style.transform='scaleX('+Math.min(1,room/Math.max(1,nick.scrollWidth))+')';
  }
 }
@@ -182,14 +182,16 @@ function scheduleBoardLayout(){
    board.classList.remove('p-pin-pools');
    if(window.matchMedia('(min-width:1024px)').matches){
      const available=document.documentElement.clientHeight-12;
-     const target=Math.max(50,Math.min(96,Math.round(window.innerHeight*.085)));
+     const focused=document.body.classList.contains('workspace-focused');
+     const target=Math.max(50,Math.min(focused?112:96,Math.round(window.innerHeight*(focused?.100:.085)),Math.floor((board.clientWidth-100)/active.n)));
      const extent=()=>bottomPool.getBoundingClientRect().bottom-topPool.getBoundingClientRect().top;
      let size=target;
      board.style.setProperty('--card-width',size+'px');
      // Both 2:3 portraits together lose at least three vertical pixels per pixel of width.
-     const excess=extent()-available;
+     const layout=board.querySelector('.p-layout'),panel=board.querySelector('.p-matrix-panel'),center=board.querySelector('.p-center');
+     const excess=focused?Math.max(0,Math.max(panel?.scrollHeight||0,center?.scrollHeight||0)-(layout?.clientHeight||0)):extent()-available;
      if(excess>0){
-       size=Math.max(40,size-Math.ceil(excess/3));
+       size=Math.max(40,size-Math.ceil(excess/(focused?5:3)));
        board.style.setProperty('--card-width',size+'px');
      }
    }
@@ -211,17 +213,18 @@ window.addEventListener('resize',()=>{
 function cycleProgress(n,s){
  const count=n===8?3:n===4?1:2,done=s.phase==='done',cycle=done?count:Math.min(count,Math.floor(s.matches.length/2)+1),phase=done?3:['def','offer','accept'].indexOf(s.phase),labels=['Défenseurs','Attaquants','Appariement'],completed=done?count*3:(cycle-1)*3+phase;
  const box=el('div',null,'p-cycle-progress p-timeline');box.setAttribute('role','progressbar');box.setAttribute('aria-label','Progression de l’appariement');box.setAttribute('aria-valuemin','0');box.setAttribute('aria-valuemax',String(count*3));box.setAttribute('aria-valuenow',String(completed));
+ const top=el('div',null,'p-cycle-top');top.append(el('strong','Progression de l’appariement'),el('span',done?count+'/'+count+' cycles terminés':'Cycle '+cycle+' / '+count));const gauge=el('div',null,'p-cycle-gauge');const fill=el('i');fill.style.width=(100*completed/(count*3))+'%';gauge.append(fill);box.append(top,gauge);
  const track=el('div',null,'p-cycle-track'),icons=['M12 2 3 6v6c0 5 5 9 9 10 4-1 9-5 9-10V6z','M3 3l7 7m4 4 7 7M21 3l-7 7m-4 4-7 7M3 7l4-4m10 18 4-4M17 3l4 4M3 17l4 4','M2 12l5-5 5 3 5-3 5 5-5 7-5-3-5 3z M9 13l3 3 3-3'];
- for(let c=0;c<count;c++){const group=el('div',null,'p-cycle-group'+(c+1===cycle&&!done?' current':''));group.append(el('small','Cycle '+(c+1)));const row=el('div',null,'p-cycle-icons');labels.forEach((label,i)=>{const index=c*3+i,state=index<completed?'past':index===completed&&!done?'current':'future';const cell=el('span',null,'p-cycle-icon '+state);cell.title=label;cell.setAttribute('aria-label',label+' '+(state==='past'?'validé':state==='current'?'en cours':'à venir'));if(state==='current')cell.setAttribute('aria-current','step');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',icons[i]);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');svg.append(path);cell.append(svg);row.append(cell);if(i<2)row.append(el('i',null,'p-cycle-connector'+(index<completed?' past':'')));});group.append(row);track.append(group);}
+ for(let c=0;c<count;c++){const group=el('div',null,'p-cycle-group'+(c+1===cycle&&!done?' current':''));group.append(el('small','Cycle '+(c+1)));const row=el('div',null,'p-cycle-icons');labels.forEach((label,i)=>{const index=c*3+i,state=index<completed?'past':index===completed&&!done?'current':'future';const cell=el('span',null,'p-cycle-icon '+state);cell.title=label;cell.setAttribute('aria-label',label+' '+(state==='past'?'validé':state==='current'?'en cours':'à venir'));if(state==='current')cell.setAttribute('aria-current','step');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',icons[i]);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');svg.append(path);cell.append(svg,el('small',['Déf.','Att.','App.'][i]));row.append(cell);if(i<2)row.append(el('i',null,'p-cycle-connector'+(index<completed?' past':'')));});group.append(row);track.append(group);}
  box.append(track,el('div',done?'Appariement terminé':'Cycle '+cycle+'/'+count+' · '+labels[phase],'p-cycle-status'));return box;
 }
-function syncPairingFocus(){const b=dlg.querySelector('.p-focus');if(!b)return;const focused=document.body.classList.contains('workspace-focused');b.setAttribute('aria-pressed',String(focused));b.querySelector('span').textContent=focused?'Quitter la vue':'Centrer la vue';b.title=focused?'Revenir aux onglets':'Agrandir et centrer le plateau';}
-function pairingFocusButton(){const b=button('',()=>{const focused=document.body.classList.toggle('workspace-focused');syncPairingFocus();syncWorkspaceFocus();scheduleBoardLayout();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!focused){window.scrollTo({top:0,behavior:'instant'});return;}const board=dlg.querySelector('.p-active-board');if(!board)return;const a=board.querySelector('.p-pool.away'),z=board.querySelector('.p-pool.own');board.classList.remove('p-pin-pools');const top=a.getBoundingClientRect().top+window.scrollY,bottom=z.getBoundingClientRect().bottom+window.scrollY;const start=top;const span=bottom-start;window.scrollTo({top:Math.max(0,span<=window.innerHeight?start-(window.innerHeight-span)/2:top-8),behavior:'instant'});scheduleBoardLayout();}));},'p-focus');b.type='button';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 20 20');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.6');svg.append(path);b.append(svg,el('span','Centrer la vue'));return b;}
+function syncPairingFocus(){const focused=document.body.classList.contains('workspace-focused');for(const b of dlg.querySelectorAll('.p-focus')){b.setAttribute('aria-pressed',String(focused));b.querySelector('span').textContent=focused?'Quitter le plein écran':'Plein écran';b.title=focused?'Quitter le plein écran':'Plein écran';b.setAttribute('aria-label',b.title);b.querySelector('path').setAttribute('d',focused?'M2 8h6V2m4 0v6h6m0 4h-6v6m-4 0v-6H2':'M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6');}}
+function pairingFocusButton(){const b=button('',()=>{const focused=document.body.classList.toggle('workspace-focused');syncPairingFocus();syncWorkspaceFocus();scheduleBoardLayout();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!focused){window.scrollTo({top:0,behavior:'instant'});return;}const board=dlg.querySelector('.p-active-board');if(!board)return;const a=board.querySelector('.p-pool.away'),z=board.querySelector('.p-pool.own');board.classList.remove('p-pin-pools');const top=a.getBoundingClientRect().top+window.scrollY,bottom=z.getBoundingClientRect().bottom+window.scrollY;const start=top;const span=bottom-start;window.scrollTo({top:Math.max(0,span<=window.innerHeight?start-(window.innerHeight-span)/2:top-8),behavior:'instant'});scheduleBoardLayout();}));},'p-focus');b.type='button';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 20 20');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.6');svg.append(path);b.append(svg,el('span','Plein écran'));return b;}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')syncPairingFocus();});
 function render(){if(!active||!isOpen())return;const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('.p-matrix-wrap'),matrixScroll=oldWrap?.scrollLeft||0,resultsOpen=dlg.querySelector('.p-results')?.open,guideOpen=dlg.querySelector('.p-demo-guide')?.open;
  const previousCardWidth=dlg.querySelector('.p-active-board')?.style.getPropertyValue('--card-width');
  const poolOffsets=Array.from(dlg.querySelectorAll('.p-pool .p-cards'),e=>e.scrollLeft);
- dlg.dataset.phase=s.phase;dlg.replaceChildren();const head=el('div',null,'p-head');head.append(el('h2','Assistant d’appariement'));if(!inWorkspace())head.append(button('Fermer',close));const headingRow=el('div',null,'p-heading-row');headingRow.append(head,el('p',inWorkspace()?'':'Ronde '+context.r,'p-summary'));dlg.append(headingRow);
+ dlg.dataset.phase=s.phase;dlg.replaceChildren();const head=el('div',null,'p-head');head.append(el('h2','Assistant d’appariement'));if(!inWorkspace())head.append(button('Fermer',close));const headingRow=el('div',null,'p-heading-row');headingRow.append(head,el('p',inWorkspace()?'':'Ronde '+context.r,'p-summary'));if(inWorkspace()&&s.phase!=='done')headingRow.append(pairingFocusButton());dlg.append(headingRow);
  if(n!==active.away.length||![4,5,6,8].includes(n)){dlg.append(el('p','Format non pris en charge : les équipes doivent avoir chacune 4, 5, 6 ou 8 joueurs.','warning'));return;}
  const strategies=el('div',null,'p-strategies');strategies.setAttribute('role','radiogroup');strategies.setAttribute('aria-label','Stratégie d’appariement');const options=[['global','Défensive','Maximise le score collectif estimé.'],['balanced','Équilibrée','Privilégie le score collectif et les gros scores (+4 pour 17-20, +2 pour 14-16).'],['high','Offensive','Privilégie les 17-20, puis les 14-16, puis le total.']];for(const [v,t,desc] of options){const l=el('label'),r=el('input');r.type='radio';r.name='pairing-strategy';r.value=v;r.checked=active.strategy===v;r.onchange=()=>{active.strategy=v;persist();render();updateAdvice()};l.title=desc;const art=el('span',null,'p-strategy-art');const img=el('img',null,'p-strategy-emblem');img.alt='';img.src='./emblems/strategy-'+v+'.webp?v=0.10.37';art.append(img);const copy=el('span',null,'p-strategy-copy');copy.append(el('span',t,'p-strategy-name'),el('small',desc,'p-strategy-detail'));if(v==='balanced')copy.append(el('em','(Gregus approved)','p-strategy-credit'));l.append(r,art,copy);strategies.append(l)}dlg.append(strategies);
  if(localDemo){const guide=el('details',null,'demo-guide p-demo-guide');guide.open=!!guideOpen;guide.append(el('summary','Exemple guidé · Choisir les attaquants'));guide.append(el('p','Charge l’exemple guidé dans Estimations, ou renseigne deder avec les six valeurs suivantes (dans l’ordre de la liste adverse) : 7-9, 7-9, 14-16, 10, 14-16, 14-16.'));const ol=el('ol');for(const line of ['Choisis l’une des trois stratégies. Gregus doit être recommandé comme défenseur.','Défenseurs : Gregus (Luxembourg) et Cernunoob (TUC). Valide.','Attaquants Luxembourg : Skarloc the Wanderer et ZlatanLux. Attaquants TUC : Germ1painting et Souk. Valide.','Retenir Germ1painting contre Gregus (0-3) et indiquer que TUC retient ZlatanLux. Compare les deux estimations avant de valider.'])ol.append(el('li',line));guide.append(ol,el('small','Scénario fictif calculé par le moteur, pas une recommandation forcée. Si les estimations ou choix changent, le résultat peut changer.'));dlg.append(guide);}
@@ -232,10 +235,10 @@ function render(){if(!active||!isOpen())return;const s=active.state,n=active.n,s
    board.classList.add('p-active-board');if(previousCardWidth)board.style.setProperty('--card-width',previousCardWidth);
    const layout=el('div',null,'p-layout'),center=el('div',null,'p-center');
    const help=s.phase==='def'?'Choisis ton défenseur. Indique celui de l’adversaire après sa révélation.':s.phase==='offer'?'Choisis les deux attaquants de chaque équipe après la révélation réelle.':'Indique l’attaquant retenu par chaque équipe.';
-   const bar=decisionBar();
+   const bar=decisionBar(help);
    center.append(lane('away'),lane('own'),bar);layout.append(matrixPanel(),center);
-   const edge=el('div',null,'p-team-edge away');edge.append(el('span',active.awayName));if(inWorkspace())edge.append(pairingFocusButton());const rotate=el('p','Tourne ton téléphone en paysage pour voir tout le pool sur une ligne.','p-rotate-hint');
-   board.append(rotate,pool('away'),edge,layout,el('div',active.ownName,'p-team-edge own'),pool('own'),el('p',help,'p-help'));syncPairingFocus();
+   const edge=el('div',null,'p-team-edge away');edge.append(el('span',active.awayName));if(inWorkspace()){const exit=pairingFocusButton();exit.classList.add('p-focus-exit');edge.append(exit);}const rotate=el('p','Tourne ton téléphone en paysage pour voir tout le pool sur une ligne.','p-rotate-hint');
+   board.append(rotate,pool('away'),edge,layout,el('div',active.ownName,'p-team-edge own'),pool('own'));syncPairingFocus();
    spacePoolNames(board);
    board.querySelectorAll('.p-pool .p-cards').forEach((e,i)=>{e.scrollLeft=poolOffsets[i]||0;});
  }else {document.body.classList.remove('workspace-focused');syncWorkspaceFocus();board.append(matrixPanel(),el('p','Appariement terminé. Tous les matchs sont validés.'));}

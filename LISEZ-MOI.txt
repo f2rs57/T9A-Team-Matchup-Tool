@@ -1,3 +1,10 @@
+TMT v0.11.12 Beta — GitHub uniquement si la migration v0.11.11 est installée. Aucun nouveau SQL.
+- Matrices : hauteur adaptative, identité centrée, logos et abréviations alignés.
+- Plein écran : bouton dans le titre, jauge complète; chronologie fine en mode normal.
+- Cartes : séparateur uniforme, 40 % et opacité 38 %.
+- Indications et recommandations au-dessus des commandes de validation.
+- Chevron A, notifications d’origine (0–3 / 17–20).
+
 TMT v0.11.11 Beta — appliquer MIGRATION_v0.11.11.sql dans Supabase avant le déploiement. Actualiser le SQL de référence sans exécuter. Saisie supplétive en ligne uniquement; les estimations joueurs sont prioritaires. Barre B, plein écran, bandeaux symétriques, logo centré.
 
 VERSION 0.11.11 BETA
