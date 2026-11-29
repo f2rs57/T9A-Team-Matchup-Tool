@@ -1,3 +1,9 @@
+MISE À JOUR 0.10.30 Beta
+Les cartes Blason et les encarts Index sont intégrés. Les pseudos de la matrice se lisent horizontalement, sur une seule ligne à 12 px. Le pseudo est centré indépendamment de l’étoile du capitaine. La matrice se parcourt latéralement si les colonnes dépassent l’espace disponible.
+Le libellé « contre » dispose de sa propre colonne entre le défenseur et les attaquants. Sur les petits téléphones, les deux attaquants se placent l’un sous l’autre à droite.
+Le cadre commun de navigation est limité à 1 120 px. Estimations et Liens partagent une colonne centrée de 680 px, avec des scores et des actions rapprochés. Le plateau utilise jusqu’à 1 600 px.
+La carte rouge de l’emblème TMT prend une teinte bordeaux grisée, déclinée en favicon. Aucune migration SQL.
+
 MISE À JOUR 0.10.29 Beta
 Le logo Épée des joueurs reprend les deux cartes aux bords droits. La pointe de la lame gris acier est alignée sur le creux supérieur du M. Le favicon dispose de déclinaisons à 16, 32 et 48 px.
 Dans Appariement, chaque duel identifie les deux équipes. La barre de décision réunit le conseil, son explication, le nombre de choix et la validation. Sur téléphone, les actions de compte se trouvent sous le pseudo et la ronde tient dans un en-tête compact.

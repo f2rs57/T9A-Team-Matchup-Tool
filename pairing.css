@@ -480,24 +480,9 @@
 @media(any-hover:hover){#pairingDialog .p-board .p-card.recommended:hover{box-shadow:0 0 0 1px #d5ab52,0 0 13px 2px #d5ab5299;}}
 
 
-/* v0.10.27 — disposition C optimisée, uniquement sur ordinateur.
-   Largeurs utiles : plateau 1600, zone centrale 1520, en-tête et navigation 1440. */
+/* Le plateau et sa grille disposent chacun de leur propre largeur. */
 @media(min-width:851px){
  body.team-workspace main{max-width:1656px;}
- body.team-workspace #notice,
- body.team-workspace #demoBanner,
- body.team-workspace #contextSection,
- body.team-workspace #workspaceTabs,
- body.team-workspace #summaryPanel,
- body.team-workspace #entrySection,
- body.team-workspace #invites,
- body.team-workspace #pairingDialog>.p-head,
- body.team-workspace #pairingDialog>.p-strategies,
- body.team-workspace #pairingDialog>.p-demo-guide,
- body.team-workspace #pairingDialog>.p-steps,
- body.team-workspace #pairingDialog>.p-summary{
-  width:100%;max-width:1440px;margin-inline:auto;
- }
  body.team-workspace #pairingDialog .p-board{width:100%;max-width:1600px;margin-inline:auto;padding-inline:0;}
  body.team-workspace #pairingDialog .p-board .p-layout{width:calc(100% - clamp(24px,5vw,80px));max-width:1520px;margin-inline:auto;}
  body.team-workspace #pairingDialog .p-board>.p-help,
@@ -538,8 +523,10 @@
 #pairingDialog .p-board .p-card .p-name::-webkit-scrollbar,
 #pairingDialog .p-board .p-matrix .tmt-player-name::-webkit-scrollbar {display:none;}
 #pairingDialog .p-board .p-center .p-lane {
-  width:min(100%,486px);max-width:none;display:grid;align-items:center;
-  grid-template-columns:minmax(0,1fr) 27px minmax(0,1fr) minmax(0,1fr);gap:6px;
+  width:min(100%,526px);max-width:none;display:grid;align-items:center;justify-content:center;
+  grid-template-columns: minmax(0,144px) max-content repeat(2,minmax(0,144px));
+  grid-template-areas: 'defhead . atthead atthead' 'defender versus first second';
+  gap:7px 12px;
 }
 #pairingDialog .p-board .p-center .p-lane > :is(.p-card,.p-slot) {width:100%;max-width:var(--card-width);justify-self:center;}
 .p-role {align-self:stretch;padding-bottom:4px;text-align:center;border-bottom:2px solid;min-width:0;}
@@ -548,8 +535,15 @@
 .p-role span {font:11px/1.25 Arial,sans-serif;color:#514a3e;overflow-wrap:anywhere;}
 .p-role.own {color:#315971;border-color:#7899ae;}
 .p-role.away {color:#823f3b;border-color:#c58379;}
-.p-role.defence {grid-column:1;}
-.p-role.attack {grid-column:3/5;}
+.p-lane > .p-role.defence {grid-area:defhead;}
+.p-lane > .p-role.attack {grid-area:atthead;}
+.p-lane > .p-defender {grid-area:defender;}
+.p-lane > .p-first-attacker {grid-area:first;}
+.p-lane > .p-second-attacker {grid-area:second;}
+.p-lane > .p-vs {
+  grid-area:versus;place-self:center;display:block;white-space:nowrap;
+  font:italic 11px/1.2 Georgia,serif;color:#6c604e;padding-inline:2px;
+}
 #pairingDialog .p-board .p-matrix-panel {container-type:inline-size;min-width:0;}
 #pairingDialog .p-board .p-matrix th:first-child {width:144px;}
 #pairingDialog .p-board .p-matrix th .person {
@@ -569,16 +563,9 @@
 }
 #pairingDialog .p-decision .p-controls button {max-width:100%;min-height:36px;padding:5px 8px;line-height:1.15;white-space:normal;}
 .p-progress {font:600 11px/1.25 Arial,sans-serif;text-align:center;}
-@container(max-width:780px) {
-  #pairingDialog .p-board .p-matrix thead th .person {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0;}
-  #pairingDialog .p-board .p-matrix thead th .person>.tmt-player-name {
-    writing-mode:vertical-rl;transform:rotate(180deg);width:auto;max-width:none;
-    overflow:visible;text-align:start;
-  }
-}
 @media(min-width:851px){
-  #pairingDialog .p-board .p-layout {grid-template-columns:minmax(0,1fr) minmax(429px,.78fr);align-items:center;}
-  body.team-workspace #pairingDialog .p-heading-row {width:100%;max-width:1440px;margin-inline:auto;}
+  #pairingDialog .p-board .p-layout {grid-template-columns:minmax(0,1fr) minmax(490px,.78fr);align-items:center;}
+
 }
 @media(max-width:850px){
   #pairingDialog .p-board .p-decision {
@@ -589,21 +576,114 @@
   #pairingDialog .p-board .p-decision .p-controls button{min-height:40px;}
   #pairingDialog .p-board :is(.p-card,.person){scroll-margin-block-end:130px;}
 }
-@media(max-width:500px){
-  #pairingDialog .p-board .p-matrix th:first-child{width:126px;}
+
+/* Blason: the double frame and the faction badge belong to the player card. */
+#pairingDialog .p-board .p-card {
+  grid-template-rows:27px minmax(0,1fr) 25px;gap:0;padding:7px 4px;
+  border:1px solid #a68b57;border-radius:10px;color:#3f382b;
+  background:linear-gradient(155deg,
+    color-mix(in srgb,#fff9e8,var(--faction-tint,#fff9e8) var(--p-tint-strength,5%)),
+    color-mix(in srgb,#eee2c5,var(--faction-tint,#eee2c5) var(--p-tint-strength,5%)) 80%);
+  box-shadow:inset 0 0 0 3px #fcf4de,inset 0 0 0 4px #c8b58a,0 2px 4px #41332622;
+}
+#pairingDialog .p-board .p-card .p-name {grid-row:1;text-align:center;}
+#pairingDialog .p-board .p-card :is(img,.faction-icon) {grid-row:2;width:72%;height:76%;object-fit:contain;}
+#pairingDialog .p-board .p-card .p-code {
+  grid-row:3;font:700 10px/1.1 Georgia,serif;letter-spacing:.13em;color:#56462e;
+  border-block:1px solid #b8a078;padding:3px 10px;
+}
+#pairingDialog .p-board .p-card.selected {outline:2px solid #43695b;outline-offset:-3px;}
+#pairingDialog .p-board .p-card.recommended {outline:2px solid #c08d23;outline-offset:0;box-shadow:0 0 10px #d2a44b8f;}
+#pairingDialog .p-board .p-card.selected::after {
+  border-radius:50%;background:#264b42;color:#fff8e5;line-height:14px;width:14px;height:14px;right:3px;bottom:3px;
+}
+
+/* Index: let native table layout assign the actual width of each horizontal name. */
+:is(#pairingDialog .p-board,#matrixSection) .matrix-scroll {
+  display:block;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;
+}
+.matrix-scroll:focus-visible {outline:2px solid #8a754f;outline-offset:2px;}
+:is(#pairingDialog .p-board .p-matrix,#matrixSection #matrix) {
+  table-layout:auto;width:100%;min-width:100%;border-collapse:separate;
+}
+:is(#pairingDialog .p-board .p-matrix,#matrixSection #matrix) th {
+  width:auto;min-width:0;height:auto;vertical-align:middle;padding:2px;
+}
+:is(#pairingDialog .p-board .p-matrix,#matrixSection #matrix) th:first-child {
+  position:static;width:auto;background:#eee8d9;
+}
+:is(#pairingDialog .p-board,#matrixSection) .pin-roster :is(.p-matrix,#matrix) th:first-child {
+  position:sticky;inset-inline-start:0;z-index:1;
+}
+:is(#pairingDialog .p-board .p-matrix,#matrixSection #matrix) th .person {
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 16px;
+  grid-template-areas:'name name' 'icon code';align-items:center;justify-content:center;
+  gap:2px 3px;width:100%;min-width:max-content;margin:0;padding:4px 3px;
+  border:0;border-bottom:1px solid #bcb49f;border-radius:0;background:#f2f1e6;box-shadow:none;
+}
+:is(#pairingDialog .p-board .p-matrix,#matrixSection #matrix) th .person > :first-child {
+  grid-area:icon;justify-self:end;width:15px;height:15px;object-fit:contain;margin:0;
+}
+:is(#pairingDialog .p-board .p-matrix,#matrixSection #matrix) th .person > small {
+  grid-area:code;justify-self:start;white-space:nowrap;margin:0;color:#526458;font:600 9px/1.15 Arial,sans-serif;
+}
+:is(#pairingDialog .p-board .p-matrix,#matrixSection #matrix) th .person > .tmt-player-name {
+  grid-area:name;justify-self:stretch;text-align:center;
+  font:var(--player-font,600 12px/1.2 Arial,sans-serif);color:#263f3c;
+  writing-mode:horizontal-tb;transform:none;white-space:nowrap;overflow-wrap:normal;word-break:normal;
+  display:block;width:auto;min-width:max-content;max-width:none;overflow:visible;padding-inline:12px;
+}
+.index-handle {position:relative;display:inline-block;vertical-align:baseline;}
+.index-handle > .captain-star {
+  position:absolute;inset-inline-end:100%;top:50%;transform:translateY(-50%);
+  margin:0 3px 0 0;padding:0;width:auto;font:700 10px/1 Arial,sans-serif;white-space:nowrap;
+}
+.matrix-scroll .p-matrix th.p-paired {opacity:1;}
+.matrix-scroll .p-matrix th.p-paired .person {opacity:.56;}
+
+/* Keep each side of the duel on its own side of the word even before players are selected. */
+@media(min-width:851px) and (max-width:1023px){
+  #pairingDialog .p-board .p-layout {grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:520px){
   #pairingDialog .p-board .p-center .p-lane {
-    width:min(100%,342px);grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-areas:'def dcard' 'att att' 'a1 a2';gap:5px 8px;
+    width:min(100%,380px);
+    grid-template-columns:minmax(0,144px) max-content minmax(0,144px);
+    grid-template-areas:'defhead . atthead' 'defender versus first' 'defender versus second';
+    column-gap:clamp(4px,1.8vw,9px);row-gap:7px;
   }
-  .p-lane .p-role.defence{grid-area:def;}
-  .p-lane .p-role.attack{grid-area:att;}
-  #pairingDialog .p-board .p-lane > :nth-child(3){grid-area:dcard;}
-  #pairingDialog .p-board .p-lane > :nth-child(5){grid-area:a1;}
-  #pairingDialog .p-board .p-lane > :nth-child(6){grid-area:a2;}
-  .p-lane .p-role.defence {align-self:center;}
-  .p-lane .p-vs {display:none;}
-  #pairingDialog .p-board .p-lane > .p-slot {justify-self:center;}
 }
-@media(min-width:851px) and (max-width:1250px){
-  #pairingDialog .p-board .p-center .p-lane > .p-card{padding-inline:1px;}
+@media(max-width:350px){
+  #pairingDialog .p-board .p-center .p-lane {column-gap:3px;}
+  #pairingDialog .p-board .p-center .p-lane > .p-card {padding-inline:1px;}
 }
+@media(min-width:1024px) and (max-width:1250px){
+  #pairingDialog .p-board .p-center .p-lane > .p-card {padding-inline:2px;}
+}
+
+/* Navigation and reading panels use independent widths from the pairing board. */
+@media(min-width:851px){
+  body.team-workspace main > header,
+  body.team-workspace :is(#notice,#demoBanner,#contextSection,#workspaceTabs,#summaryPanel),
+  body.team-workspace #pairingDialog > :is(.p-heading-row,.p-strategies,.p-steps,.p-demo-guide) {
+    width:calc(100% - 96px);max-width:1120px;margin-inline:auto;
+  }
+  body.team-workspace #pairingDialog > .p-heading-row {grid-column:1/-1;}
+}
+body.team-workspace :is(#entrySection,#invites),
+body.admin-workspace #adminPanelLinks {
+  width:min(100%,680px);max-width:680px;margin-inline:auto;
+}
+body.team-workspace #entrySection > :is(h2,#entries,#entryTrack,#entryHelp),
+body.team-workspace #invites > :is(h2,p,.grid,#inviteResult,#members) {
+  width:min(100%,520px);max-width:520px;margin-inline:auto;
+}
+body.team-workspace #entrySection h2 {
+  display:flex;align-items:baseline;justify-content:flex-start;gap:6px 12px;flex-wrap:wrap;
+}
+body.team-workspace #entrySection .demo-guide {width:100%;margin-inline:auto;}
+body.team-workspace #invites > button {margin-inline-start:max(0px,calc((100% - 520px)/2));}
+:is(body.team-workspace,body.admin-workspace) #invites :is(#captainInvite,#teamInvite) {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+}
+:is(body.team-workspace,body.admin-workspace) #invites :is(#captainInvite,#teamInvite) > :first-child {flex:1 1 100%;}
