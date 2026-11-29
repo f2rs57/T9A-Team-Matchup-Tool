@@ -592,7 +592,7 @@
   grid-row:3;font:700 10px/1.1 Georgia,serif;letter-spacing:.13em;color:#56462e;
   border-block:1px solid #b8a078;padding:3px 10px;
 }
-#pairingDialog .p-board .p-card.selected {outline:2px solid #43695b;outline-offset:-3px;}
+
 #pairingDialog .p-board .p-card.recommended {outline:2px solid #c08d23;outline-offset:0;box-shadow:0 0 10px #d2a44b8f;}
 #pairingDialog .p-board .p-card.selected::after {
   border-radius:50%;background:#264b42;color:#fff8e5;line-height:14px;width:14px;height:14px;right:3px;bottom:3px;
@@ -687,3 +687,301 @@ body.team-workspace #invites > button {margin-inline-start:max(0px,calc((100% - 
   display:flex;align-items:center;flex-wrap:wrap;gap:8px;
 }
 :is(body.team-workspace,body.admin-workspace) #invites :is(#captainInvite,#teamInvite) > :first-child {flex:1 1 100%;}
+
+body.team-workspace main > header {
+  padding:var(--corner-inset) var(--corner-inset) 8px;
+}
+body.team-workspace #invites {max-width:744px;width:min(100%,744px);}
+body.team-workspace #invites > :is(h2,p,.grid,#inviteResult,#members) {width:min(100%,576px);max-width:576px;}
+body.team-workspace #invites > button {margin-inline-start:max(0px,calc((100% - 576px)/2));}
+body #matrixSection #matrix {
+  width:max-content;min-width:0;margin-inline:auto;table-layout:auto;border-spacing:2px;
+}
+body #matrixSection #matrix :is(th,td) {
+  width:auto;min-width:0;max-width:none;height:auto;min-height:0;padding:0;vertical-align:middle;
+}
+body #matrixSection #matrix td {
+  min-width:35px;padding:2px 5px;border-radius:4px;white-space:nowrap;
+  font:600 12px/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums;
+}
+body #matrixSection #matrix th .person {
+  grid-template-rows:auto 13px;min-height:0;gap:1px 3px;padding:2px 3px;
+}
+body #matrixSection #matrix th .person > :first-child {height:13px;width:13px;}
+body #matrixSection #matrix th .person > .tmt-player-name {padding-inline:3px;}
+body #matrixSection #matrix th .person:has(.captain-star) > .tmt-player-name {padding-inline:12px;}
+body #matrixSection #matrix :is(td,th)[hidden] {display:none;}
+body #summaryPanel > #matrixSection {width:fit-content;min-width:min(100%,480px);max-width:100%;margin-inline:auto;padding:10px 0;}
+body #matrixSection .matrix-scroll {width:100%;}
+body #summaryPanel > #matrixSection:has(.matrix-pages:not([hidden])) {width:100%;}
+body #matrixSection > h2 {margin:0 0 4px;}
+body #matrixSection > #matrixContext {margin:0 0 7px;}
+body #matrixSection > small {display:block;margin-top:6px;}
+.matrix-pages {display:flex;align-items:center;justify-content:center;gap:9px;margin:3px auto 5px;font:12px/1.2 Arial,sans-serif;}
+.matrix-pages[hidden] {display:none;}
+main .matrix-pages button {min-height:30px;min-width:34px;padding:1px 8px;font:700 19px/1 Arial,sans-serif;}
+.matrix-pages span {min-width:110px;text-align:center;font-variant-numeric:tabular-nums;}
+.p-pool-title {margin:0 0 4px;text-align:center;font:600 14px/1.2 Georgia,serif;color:#355a6d;}
+.away > .p-pool-title {color:#814b46;}
+body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) footer.site-brand {
+  display:flex;flex-direction:row;justify-content:center;align-items:center;gap:16px;
+  width:min(100%,1120px);max-width:1120px;min-height:0;height:auto;margin:8px auto 0;padding:5px 0;
+}
+body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) .site-brand .footer-flourish {display:none;}
+body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) .site-brand .t9a-footer-banner {width:auto;max-width:43%;height:24px;margin:0;object-fit:contain;}
+body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) .sponsor-footer {gap:5px;margin:0;}
+body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) .sponsor-footer img {height:22px;width:auto;}
+body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) .sponsor-divider {max-height:18px;}
+@media(max-width:650px) {
+body.team-workspace main > header {width:100%;padding:var(--corner-inset) var(--corner-inset) 6px;}
+}
+body.team-workspace main #roundIntro > #demoBanner {
+  display:inline-flex;align-items:center;flex:none;width:auto;max-width:100%;margin:0 0 0 auto;padding:3px 7px;
+  border:1px solid #dbccb1;font:600 10px/1.2 Arial,sans-serif;
+}
+@media(max-height:820px) and (min-width:1051px) {
+body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) main {padding-bottom:12px;}
+body #matrixSection #matrix th .person {grid-template-rows:auto 10px;gap:0 3px;padding:0 3px;}
+body #matrixSection #matrix th .person > :first-child {height:10px;width:10px;}
+}
+@media(max-width:650px) {
+body.team-workspace main #roundIntro > #demoBanner {order:0;margin:0 0 0 auto;font-size:9px;}
+body.team-workspace main #roundIntro #scenarioBadges {order:1;}
+body.team-workspace main > header #headerTitle {align-items:start;}
+}
+.workspace-focus {display:none;}
+@media(max-width:1050px) and (max-height:790px), (max-height:610px) {
+:is(body.team-workspace,body.matrix-mode) .workspace-focus {
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:32px;min-height:32px;font:600 12px/1 Arial,sans-serif;
+    padding:3px 6px;border:1px solid #c8bba2;border-radius:5px;color:#425653;background:#f5efe2;box-shadow:none;
+  }
+.workspace-focus svg {width:16px;height:16px;}
+body[data-workspace-view=pairing] .p-toolbar .workspace-focus {grid-column:2;grid-row:2;justify-self:end;}
+#matrixSection > .workspace-focus {float:right;margin:0 0 2px 4px;}
+body.workspace-focused main > :is(header,#demoBanner),body.workspace-focused #contextSection,
+  body.workspace-focused #workspaceTabs,body.workspace-focused .site-brand {display:none;}
+body.workspace-focused main {padding-block:5px;margin-block:0;}
+body.workspace-focused .workspace-focus[aria-pressed=true] {background:#e3ebdf;}
+body.workspace-focused #summaryPanel {clear:both;}
+}
+@media(max-width:360px) {
+body.team-workspace[data-workspace-view=pairing] main,body.team-workspace[data-workspace-view=summary] main {padding:8px 8px 13px;}
+body.team-workspace main > header {--corner-inset:15px;flex-wrap:nowrap;}
+body.team-workspace main > header #headerTitle {flex:1 1 auto;gap:4px;}
+body.team-workspace main > header .tmt-brand-logo {width:27px;height:27px;flex-basis:27px;}
+body.team-workspace main > header h1 {font-size:14px;}
+}
+body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) footer.site-brand::before {
+  left:0;bottom:0;width:clamp(23px,2.6vw,42px);height:clamp(23px,2.6vw,42px);
+}
+body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) footer.site-brand::after {
+  right:0;bottom:0;width:clamp(23px,2.6vw,42px);height:clamp(23px,2.6vw,42px);
+}
+@media(max-width:650px) {
+body #matrixSection #matrix th .person {grid-template-rows:auto 11px;gap:0 3px;padding:1px 3px;}
+body #matrixSection #matrix th .person > :first-child {height:11px;width:11px;}
+}
+@media(max-width:1050px) and (max-height:790px), (max-height:610px) {
+body.workspace-focused[data-workspace-view] main > footer.site-brand {display:none;}
+}
+body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) #notice:empty {display:none;}
+@media(min-width:1051px) and (max-height:820px) {
+body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) main {margin-bottom:2px;}
+}
+@media(max-width:1050px) and (max-height:790px), (max-height:610px) {
+body.workspace-focused[data-workspace-view]:is(.team-workspace,.matrix-mode) main {padding-block:3px;margin-block:0;}
+}
+/* Same board as 0.10.30. The two team strips follow the width of their cards. */
+#pairingDialog .p-active-board {
+  --card-width:clamp(52px,8.5vh,96px);
+}
+#pairingDialog .p-active-board .p-pool {
+  align-self:center;width:max-content;max-width:100%;margin-inline:auto;
+  padding:3px 7px;border-radius:10px;box-sizing:border-box;
+}
+#pairingDialog .p-active-board .p-pool .p-cards {
+  width:max-content;max-width:100%;box-sizing:border-box;padding:3px;gap:7px;scroll-snap-type:none;
+}
+#pairingDialog .p-active-board .p-pool .p-cards .p-card {
+  margin-inline:max(0px,calc((var(--nick-space,0px) - var(--card-width)) / 2));
+}
+#pairingDialog .p-active-board .p-card {
+  grid-template-rows:17px minmax(0,1fr) 14px;padding:3px 2px;overflow:visible;border-radius:6px;
+  box-shadow:inset 0 0 0 2px #fcf4de,inset 0 0 0 3px #c8b58a,0 1px 3px #41332622;
+}
+#pairingDialog .p-active-board .p-card .p-name {
+  position:relative;z-index:1;justify-self:center;width:max-content;max-width:min(80vw,40ch);
+  padding:0 2px;border-radius:3px;background:#f8f1df;font:var(--player-font);
+}
+#pairingDialog .p-active-board .p-card :is(img,.faction-icon) {width:72%;height:86%;max-height:100%;}
+#pairingDialog .p-active-board .p-card .p-code {font-size:9px;letter-spacing:.08em;padding:1px 4px;}
+#pairingDialog .p-active-board .p-center .p-lane > :is(.p-card,.p-slot) {width:var(--card-width);max-width:100%;}
+#pairingDialog .p-active-board .p-center .p-lane > .p-slot {padding:2px;gap:2px;}
+#pairingDialog .p-active-board .p-center .p-lane .p-slot span {font-size:10px;}
+#pairingDialog .p-active-board .p-center .p-lane .p-name {
+  max-width:min(144px,calc((100vw - 95px)/3));
+}
+@media(max-width:520px){
+  #pairingDialog .p-active-board {--card-width:48px;}
+  #pairingDialog .p-active-board .p-center .p-lane .p-name {max-width:calc((100vw - 105px)/2);}
+}
+#pairingDialog .p-active-board.p-pin-pools > .p-pool {
+  position:sticky;z-index:4;
+}
+#pairingDialog .p-pin-pools > .p-pool.away {top:env(safe-area-inset-top,0px);}
+#pairingDialog .p-pin-pools > .p-pool.own {bottom:env(safe-area-inset-bottom,0px);}
+#pairingDialog .p-pin-pools .p-decision {
+  bottom:calc(var(--pool-height) + env(safe-area-inset-bottom,0px));
+}
+#pairingDialog .p-pin-pools :is(.person,.p-central-action) {
+  scroll-margin-block-start:calc(var(--top-pool-height) + 6px);
+  scroll-margin-block-end:calc(var(--pool-height) + 100px);
+}
+
+/* Equal score cells; the crest sits behind the single-line player name. */
+body #summaryPanel > #matrixSection {width:min(100%,760px);min-width:0;max-width:100%;}
+#matrixSection .matrix-scroll,#pairingDialog .p-board .matrix-scroll {
+  display:block;width:100%;min-width:0;max-width:100%;overflow:visible;container-type:inline-size;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) {
+  table-layout:fixed;width:100%;min-width:0;max-width:100%;margin-inline:auto;border-spacing:1px;border-collapse:separate;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) :is(th,td) {
+  box-sizing:border-box;width:auto;min-width:0;height:var(--matrix-row-height,25px);min-height:0;max-height:none;padding:0;
+  line-height:1;vertical-align:middle;text-align:center;border-radius:3px;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th:first-child {position:static;width:auto;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) td {font:600 var(--matrix-score-size,11px)/1 Arial,sans-serif;white-space:nowrap;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person {
+  display:flex;position:relative;align-items:center;justify-content:center;width:100%;height:var(--matrix-row-height,25px);
+  min-width:0;min-height:0;max-width:100%;margin:0;padding:0;border:0;
+  background:#efeee1;border-radius:3px;box-shadow:none;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > :first-child {
+  position:absolute;inset:0;margin:auto;width:var(--matrix-crest-size,23px);height:var(--matrix-crest-size,23px);object-fit:contain;opacity:.23;pointer-events:none;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > :is(.tmt-player-name,.matrix-ref) {
+  display:block;position:relative;flex:none;width:auto;min-width:0;max-width:100%;overflow:visible;
+  margin:0;padding:0;font:600 var(--matrix-name-size,11px)/1.1 Arial,sans-serif;color:#293e37;text-align:center;white-space:nowrap;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person:has(.captain-star) > .tmt-player-name {padding:0;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person.coded > .tmt-player-name,
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person:not(.coded) > .matrix-ref {display:none;}
+.matrix-key-star {position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:1px;color:#8f6a29;font:8px/1 Arial,sans-serif;}
+.matrix-key {display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 9px;margin:4px auto;min-width:0;}
+main .matrix-key button.matrix-key-item {
+  display:inline-flex;align-items:baseline;gap:3px;min-width:0;max-width:100%;min-height:18px;background:transparent;
+  color:#394840;border:0;border-radius:2px;box-shadow:none;padding:1px 0;margin:0;font:600 var(--matrix-name-size,11px)/1.2 Arial,sans-serif;
+}
+.matrix-key-item b {min-width:1.3em;text-align:center;background:#e8e4d5;color:#64543c;border-radius:2px;}
+.matrix-key-item span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#pairingDialog .p-board .p-matrix .p-matrix-check {top:1px;right:1px;font-size:7px;line-height:1;}
+@container(max-width:460px){
+  body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) td,
+  body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > :is(.tmt-player-name,.matrix-ref) {font-size:10px;}
+}
+#pairingDialog .p-board .p-card.selected {
+  outline:0;border-color:#a68b57;box-shadow:inset 0 0 0 2px #fcf4de,inset 0 0 0 3px #c8b58a,0 1px 3px #41332622;
+}
+#pairingDialog .p-board .p-card.selected::after {background:#67583d;}
+#pairingDialog .p-board .p-card:focus-visible {outline:2px dashed #695336;outline-offset:2px;}
+#pairingDialog .p-active-board .p-pool .p-cards .p-card {
+  margin-inline:max(0px,calc((var(--pool-name-width,0px) - var(--card-width)) / 2));
+}
+#pairingDialog .p-board .p-pool:has(.p-pool-advice) {background:none;padding-bottom:0;}
+#pairingDialog .p-board .p-pool:has(.p-pool-advice) .p-cards {border-radius:7px;}
+#pairingDialog .p-board .p-pool.away:has(.p-pool-advice) .p-cards {background:#f3e6e1;}
+#pairingDialog .p-board .p-pool.own:has(.p-pool-advice) .p-cards {background:#e8eff1;}
+#pairingDialog .p-board .p-pool .p-pool-advice {
+  contain:inline-size;box-sizing:border-box;width:100%;padding:4px 6px;margin:3px 0 0;border:0;border-radius:4px;
+  background:#faf6ea;color:#594b39;text-align:center;font:12px/1.25 Arial,sans-serif;overflow-wrap:anywhere;
+}
+.p-pool-advice strong,.p-pool-advice span {display:block;}
+.p-pool-advice span {margin-top:2px;font-size:11px;}
+
+/* In the two-column board, the neighbouring duels set the available height.
+   The heading and legend keep their natural height; the grid takes the remaining space. */
+@media (min-width:1024px) {
+  #pairingDialog .p-active-board .p-layout > .p-center {align-self:stretch;}
+  #pairingDialog .p-active-board .p-layout > .p-matrix-panel {
+    display:flex;flex-direction:column;align-self:stretch;width:100%;max-width:none;
+  }
+  #pairingDialog .p-active-board .p-layout .p-matrix-wrap {
+    flex:1 0 auto;container-type:size;
+    min-height:calc(var(--matrix-rows) * 26px + 1px);
+  }
+  #pairingDialog .p-active-board .p-layout .p-matrix {
+    --matrix-row-height:max(25px,calc((100cqh - 1px) / var(--matrix-rows) - 1px));
+    --matrix-score-size:clamp(11px,calc(var(--matrix-row-height) * .34),14px);
+    --matrix-crest-size:clamp(23px,calc(var(--matrix-row-height) - 4px),36px);
+  }
+}
+
+.matrix-scroll th .index-handle {
+  display:block;position:relative;left:50%;width:max-content;
+  transform:translateX(-50%) scaleX(var(--matrix-name-scale,1));
+  letter-spacing:var(--matrix-tracking,normal);
+}
+
+/* The crest, the nickname and short references all use the cell's midpoint. */
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > :first-child,
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > :is(.tmt-player-name,.matrix-ref) {
+  position:absolute;inset:auto;top:50%;left:50%;margin:0;transform:translate(-50%,-50%);
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > :is(.tmt-player-name,.matrix-ref) {
+  width:max-content;max-width:none;
+}
+.matrix-scroll th .index-handle {
+  left:auto;transform:scaleX(var(--matrix-name-scale,1));transform-origin:center;
+}
+.matrix-scroll th :is(.index-handle,.matrix-ref) {isolation:isolate;}
+.matrix-scroll th :is(.index-handle,.matrix-ref)::before {
+  content:'';position:absolute;z-index:-1;inset:-1px;border-radius:3px;
+  background:rgba(250,244,226,.92);pointer-events:none;
+}
+#armyTooltip {
+  box-sizing:border-box;position:fixed;z-index:1000;margin:0;
+  width:min(560px,calc(100vw - 16px));height:46px;padding:4px 11px;
+  overflow-x:auto;overflow-y:hidden;white-space:nowrap;overscroll-behavior-x:contain;
+  border:1px solid #b9a786;border-radius:6px;background:#faf5e7;color:#332c23;
+  box-shadow:0 3px 10px #44341f24;font:13px/28px Arial,sans-serif;text-align:left;
+  scrollbar-width:thin;scrollbar-color:#a58e68 #efe7d5;
+}
+#armyTooltip[hidden] {display:none;}
+
+/* The crest, the nickname and short references all use the cell's midpoint. */
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > :first-child,
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > :is(.tmt-player-name,.matrix-ref) {
+  position:absolute;inset:auto;top:50%;left:50%;margin:0;transform:translate(-50%,-50%);
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > :is(.tmt-player-name,.matrix-ref) {
+  width:max-content;max-width:none;
+}
+.matrix-scroll th .index-handle {
+  left:auto;transform:scaleX(var(--matrix-name-scale,1));transform-origin:center;
+}
+.matrix-scroll th :is(.index-handle,.matrix-ref) {isolation:isolate;}
+.matrix-scroll th :is(.index-handle,.matrix-ref)::before {
+  content:'';position:absolute;z-index:-1;inset:-1px;border-radius:3px;
+  background:rgba(250,244,226,.92);pointer-events:none;
+}
+#armyTooltip {
+  box-sizing:border-box;position:fixed;z-index:1000;margin:0;
+  width:min(560px,calc(100vw - 16px));height:46px;padding:4px 11px;
+  overflow-x:auto;overflow-y:hidden;white-space:nowrap;overscroll-behavior-x:contain;
+  border:1px solid #b9a786;border-radius:6px;background:#faf5e7;color:#332c23;
+  box-shadow:0 3px 10px #44341f24;font:13px/28px Arial,sans-serif;text-align:left;
+  scrollbar-width:thin;scrollbar-color:#a58e68 #efe7d5;
+}
+#armyTooltip[hidden] {display:none;}
+#armyTooltip {
+  box-sizing:border-box;position:fixed;z-index:1000;margin:0;
+  width:min(560px,calc(100vw - 16px));height:min(230px,calc(100vh - 16px));padding:8px 11px;
+  overflow:auto;overscroll-behavior:contain;
+  border:1px solid #b9a786;border-radius:6px;background:#faf5e7;color:#332c23;
+  box-shadow:0 3px 10px #44341f24;font:13px/1.35 Arial,sans-serif;text-align:left;
+  scrollbar-width:thin;scrollbar-color:#a58e68 #efe7d5;
+}
+#armyTooltip[hidden] {display:none;}
+#armyTooltip .army-tooltip-entry {white-space:nowrap;min-width:max-content;}
+#armyTooltip .army-tooltip-entry+ .army-tooltip-entry {border-top:1px solid #e4dbc8;}

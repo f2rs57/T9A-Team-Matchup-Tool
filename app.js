@@ -58,35 +58,165 @@ const labels=['0-3','4-6','7-9','10','11-13','14-16','17-20'];
 const estimateBounds=[[0,3],[4,6],[7,9],[10,10],[11,13],[14,16],[17,20]];
 const estimateMidpoints=estimateBounds.map(([lo,hi])=>(lo+hi)/2);
 const factionCodes=Object.fromEntries(factions.map((f,i)=>[f,['BH','DL','DE','DH','EOS','HE','ID','KOE','OK','ONG','SA','SE','UD','VC','VS','WDG'][i]]));
-function iconFor(p){const code=factionCodes[p.faction];if(!code)return el('span','?');const img=el('img',null,'faction-icon');img.src='./emblems/'+code+'.webp?v=0.10.30';img.alt='';return img}
+function iconFor(p){const code=factionCodes[p.faction];if(!code)return el('span','?');const img=el('img',null,'faction-icon');img.src='./emblems/'+code+'.webp?v=0.10.36';img.alt='';return img}
 function emblem(p){const e=el('span',null,'emblem');e.append(iconFor(p));return e}
 function color(v){const i=labels.indexOf(v);return i<0?'':'c'+i}
 const factionTints={"BH":"#753800","DL":"#a66ac5","DE":"#5a3286","DH":"#c3a300","EOS":"#ff0000","HE":"#219acf","ID":"#ff8000","KOE":"#0a53a8","OK":"#dc8274","ONG":"#11734b","SA":"#38e2c9","SE":"#72a448","UD":"#a49a48","VC":"#ad2f1d","VS":"#27ff00","WDG":"#000000"};
+// A single tooltip keeps every player's list the same size. Links to the full
+// formatted list and the card selection buttons retain their usual actions.
+function installArmyTooltip(){
+ const tip=$('armyTooltip');
+ let anchor=null,owner=null,openTimer,closeTimer;
+ const observer=new MutationObserver(()=>{if(anchor&&(!anchor.isConnected||!anchor.getClientRects().length))hide();});
+ function hide(){
+   clearTimeout(openTimer);clearTimeout(closeTimer);observer.disconnect();
+   owner?.removeAttribute('aria-describedby');anchor=null;owner=null;tip.hidden=true;
+ }
+ function place(){
+   if(!anchor)return;
+   const a=anchor.getBoundingClientRect(),w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;
+   if(!anchor.isConnected||!a.width||!a.height||a.bottom<=0||a.top>=h||a.right<=0||a.left>=w){hide();return;}
+   const margin=8,x=Math.max(margin,Math.min(a.left+(a.width-tip.offsetWidth)/2,w-tip.offsetWidth-margin));
+   const y=a.top>=tip.offsetHeight+margin?a.top-tip.offsetHeight:Math.min(a.bottom,h-tip.offsetHeight-margin);
+   tip.style.left=x+'px';tip.style.top=Math.max(margin,y)+'px';
+ }
+ function show(target){
+   clearTimeout(closeTimer);if(target===anchor&&!tip.hidden)return;hide();
+   if(!target.isConnected||!target.getClientRects().length)return;
+   const player=data?.players.find(p=>String(p.id)===target.dataset.armyPlayer);if(!player)return;
+   const lines=String(player.army_list??'').split(/[\r\n\u2028\u2029]+/).map(s=>s.trim()).filter(Boolean);
+   tip.replaceChildren(...(lines.length?lines.map(line=>el('div',line,'army-tooltip-entry')):[el('div','Liste d’armée non renseignée.','army-tooltip-entry')]));
+   anchor=target;owner=target.closest('button')||target;owner.setAttribute('aria-describedby',tip.id);
+   tip.hidden=false;tip.scrollTop=0;tip.scrollLeft=0;place();
+   observer.observe($('app'),{childList:true,subtree:true});
+ }
+ function dismissSoon(){
+   clearTimeout(openTimer);clearTimeout(closeTimer);
+   closeTimer=setTimeout(()=>{if(!tip.matches(':hover')&&!anchor?.matches(':hover')&&!owner?.matches(':focus-visible'))hide();},150);
+ }
+ const trigger=node=>node instanceof Element?node.closest('[data-army-player]'):null;
+ document.addEventListener('pointerover',e=>{
+   if(e.pointerType==='touch')return;
+   if(tip.contains(e.target)){clearTimeout(closeTimer);return;}
+   const target=trigger(e.target);if(!target||target.contains(e.relatedTarget))return;
+   clearTimeout(openTimer);clearTimeout(closeTimer);openTimer=setTimeout(()=>show(target),180);
+ });
+ document.addEventListener('pointerout',e=>{
+   if(e.pointerType==='touch')return;
+   const target=trigger(e.target);if(tip.contains(e.target)||target&&!target.contains(e.relatedTarget))dismissSoon();
+ });
+ document.addEventListener('focusin',e=>{
+   const target=trigger(e.target)||e.target.closest('.p-card')?.querySelector('[data-army-player]');
+   if(target&&e.target.matches(':focus-visible'))show(target);
+ });
+ document.addEventListener('focusout',()=>{if(anchor)dismissSoon();});
+ document.addEventListener('pointerdown',e=>{if(!tip.contains(e.target))hide();},true);
+ document.addEventListener('click',e=>{if(!tip.contains(e.target))hide();},true);
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){if(!tip.hidden){e.preventDefault();e.stopPropagation();}hide();return;}
+   if(tip.hidden||e.target!==owner||e.altKey||e.ctrlKey||e.metaKey)return;
+   const vertical=tip.scrollHeight>tip.clientHeight,horizontal=tip.scrollWidth>tip.clientWidth;
+   if(vertical&&['ArrowUp','ArrowDown','PageUp','PageDown'].includes(e.key)){
+     tip.scrollTop+=e.key==='ArrowUp'?-32:e.key==='ArrowDown'?32:e.key==='PageUp'?-tip.clientHeight:tip.clientHeight;e.preventDefault();return;
+   }
+   if(horizontal&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+     tip.scrollLeft=e.key==='ArrowLeft'?tip.scrollLeft-60:e.key==='ArrowRight'?tip.scrollLeft+60:e.key==='Home'?0:tip.scrollWidth;e.preventDefault();
+   }
+ });
+ tip.addEventListener('wheel',e=>{
+   if(!e.deltaY||e.ctrlKey)return;
+   const previous=tip.scrollTop,step=e.deltaMode===1?16:e.deltaMode===2?tip.clientHeight:1;
+   tip.scrollTop+=e.deltaY*step;
+   if(previous!==tip.scrollTop)e.preventDefault();
+ },{passive:false});
+ window.addEventListener('resize',place);
+ window.addEventListener('scroll',e=>{if(e.target!==tip)place();},{capture:true,passive:true});
+ window.addEventListener('blur',hide);
+}
+installArmyTooltip();
+
 function person(p){
  const b=el('button',null,'person'), code=factionCodes[p.faction]||'?', faction=factionLabel(p.faction);
  const name=playerNameNode(p), handle=el('span',null,'index-handle');
+ b.dataset.nickname=name.title;b.dataset.armyPlayer=p.id;name.removeAttribute('title');
+ name.querySelector('.captain-star')?.removeAttribute('title');
  handle.append(...name.childNodes);name.append(handle);
- const codeLabel=el('small',code);codeLabel.title=faction;
  b.type='button';b.dataset.faction=code;b.style.setProperty('--faction-tint',factionTints[code]||'#ede9df');
- b.append(iconFor(p),name,codeLabel);
- b.title=(p.nickname||p.name||'—')+' · '+faction;
- b.setAttribute('aria-label',b.title+(isCaptain(p)?' · Capitaine':''));
+ b.append(iconFor(p),name);
+ b.setAttribute('aria-label',b.dataset.nickname+' · '+faction+(isCaptain(p)?' · Capitaine':''));
  b.onclick=()=>{$('listTitle').textContent=p.name+' · '+faction+' · '+(p.army_points??'—')+' pts';$('listText').textContent=p.army_list;$('listDialog').showModal();};
  return b;
 }
-// A particularly wide row label must leave the last opponents reachable on a phone.
+// Every estimate stays on the table. A short header links to its full name below if space runs out.
+const matrixMeasure=document.createElement('canvas').getContext('2d');
+function fitMatrix(frame){
+ const table=frame.querySelector('table');
+ let key=frame.nextElementSibling?.matches('.matrix-key')?frame.nextElementSibling:null;
+ const header=table?.tHead?.rows[0];
+ if(!header||header.cells.length<2){key?.remove();return;}
+ if(!frame.clientWidth)return;
+ const opponents=Array.from(header.cells).slice(1).map(th=>th.querySelector('.person'));
+ const players=Array.from(table.tBodies[0].rows,tr=>tr.cells[0].querySelector('.person'));
+ // The browser lays out equally sized columns. Names are fitted to the resulting cell, never the reverse.
+ const buttons=[...players,...opponents];
+ const font=getComputedStyle(opponents[0].querySelector('.tmt-player-name'));
+ const cellWidth=header.cells[0].getBoundingClientRect().width;
+ const base=frame.clientWidth<=460?10:11;
+ // Use one type treatment for the whole grid. Only condense it if another name then fits.
+ let scale=1,tracking=0;
+ function setType(size,compact){
+   scale=compact ? 0.82 : 1;
+   tracking=compact ? -0.22 : 0;
+   table.style.setProperty('--matrix-name-size',size+'px');
+   table.style.setProperty('--matrix-name-scale',String(scale));
+   table.style.setProperty('--matrix-tracking',tracking+'px');
+   matrixMeasure.font=font.fontWeight+' '+size+'px '+font.fontFamily;
+ }
+ function nameWidth(b){
+   const nick=b.querySelector('.tmt-player-name'),text=b.dataset.nickname;
+   const ink=matrixMeasure.measureText(text).width+Array.from(text).length*tracking;
+   return (ink+(nick.querySelector('.captain-star')?23:0))*scale+2;
+ }
+ setType(base,false);
+ const missingAtBase=buttons.filter(b=>nameWidth(b)>cellWidth);
+ if(missingAtBase.length){
+   setType(10,false);
+   const missingAtTen=missingAtBase.filter(b=>nameWidth(b)>cellWidth);
+   if(missingAtTen.length){
+     setType(10,true);
+     if(missingAtTen.every(b=>nameWidth(b)>cellWidth))setType(missingAtTen.length<missingAtBase.length?10:base,false);
+   }
+ }
+ const missing=[];
+ function label(b,short,coded){
+   let ref=b.querySelector('.matrix-ref');
+   if(!ref){ref=el('span',null,'matrix-ref');ref.setAttribute('aria-hidden','true');b.append(ref);}
+   ref.textContent=short;
+   if(b.querySelector('.captain-star')){const star=el('span','★','matrix-key-star');ref.prepend(star);}
+   b.classList.toggle('coded',coded);
+   if(coded)missing.push({b,short});
+ }
+ players.forEach((b,i)=>label(b,String.fromCharCode(65+i),nameWidth(b)>cellWidth));
+ opponents.forEach((b,i)=>label(b,String(i+1),nameWidth(b)>cellWidth));
+ if(!missing.length){key?.remove();return;}
+ if(!key){key=el('div',null,'matrix-key');key.setAttribute('aria-label','Pseudonymes des joueurs repérés dans la matrice');frame.after(key);}
+ key.style.setProperty('--matrix-name-size',font.fontSize);
+ key.replaceChildren(...missing.map(({b,short})=>{
+   const item=el('button',null,'matrix-key-item');item.type='button';item.dataset.armyPlayer=b.dataset.armyPlayer;
+   item.append(el('b',short),el('span',b.dataset.nickname));
+   item.setAttribute('aria-label',short+' · '+b.getAttribute('aria-label'));item.onclick=()=>b.click();return item;
+ }));
+}
 let matrixLayoutFrame=0;
-function updateMatrixPins(){
+function updateMatrixLayout(){
  if(matrixLayoutFrame)return;
  matrixLayoutFrame=requestAnimationFrame(()=>{
    matrixLayoutFrame=0;
-   for(const frame of document.querySelectorAll('.matrix-scroll')){
-     const first=frame.querySelector('th');
-     frame.classList.toggle('pin-roster',!!first&&first.offsetWidth>0&&first.offsetWidth<=frame.clientWidth*.60);
-   }
+   document.querySelectorAll('.matrix-scroll').forEach(fitMatrix);
  });
 }
-window.addEventListener('resize',updateMatrixPins);
+window.addEventListener('resize',updateMatrixLayout);
+
 function detail(m,p,q){const dlg=$('estimateDialog');$('backTeam').textContent=teams().find(t=>t.id===q.team_id)?.name||'Équipe adverse';$('detailIcon').replaceChildren(iconFor(q));$('detailName').textContent=q.nickname||q.name;$('detailFaction').textContent=factionLabel(q.faction);$('detailPoints').textContent=(q.army_points??'—')+' pts';const army=$('army');army.replaceChildren();for(const line of q.army_list.split(/\r?\n/)){if(!line.trim()||/^\s*\d+\s*$/.test(line))continue;const parts=line.match(/^\s*(\d+)\s*[-–—]\s*(.*)$/),row=el('div',null,'unit');row.append(el('span',parts?.[1]||'','points'),el('span',parts?.[2]||line));army.append(row)}const total=el('div',null,'total');total.append(el('span','Total'),el('span',(q.army_points??'—')+' pts'));army.append(total);const v=value(m.id,p.id,q.id);$('chosen').textContent=v||'…';$('scores').replaceChildren();for(const label of labels){const b=el('button',label,'score '+color(label));b.type='button';b.setAttribute('aria-pressed',String(v===label));b.onclick=async()=>{if(await saveEstimate(m,p,q,label)){if(dlg.open)dlg.close()}};$('scores').append(b)}dlg.showModal();army.scrollTop=0;}
 $('estimateBack').onclick=()=>$('estimateDialog').close();
 let profileBusy=false;
@@ -103,9 +233,42 @@ async function resumeAccess(teamId,playerId){try{if(!teamId&&playerId){const row
 let workspaceTab='summary';
 const tabNames={summary:'tabSummary',estimates:'tabEstimates',pairing:'tabPairing',links:'tabLinks'};
 const inWorkspace=()=>!!(session&&data&&!data.admin&&!matrixMode&&who()&&!inviteToken&&!teamToken);
+const demoBannerAnchor=document.createComment('demo-banner');
+$('demoBanner').before(demoBannerAnchor);
+function positionDemoBanner(compact){
+ if(!localDemo)return;
+ const banner=$('demoBanner');
+ if(compact){if(banner.parentElement!==$('roundIntro'))$('roundIntro').append(banner);}
+ else if(banner.previousSibling!==demoBannerAnchor)demoBannerAnchor.after(banner);
+}
+function workspaceFocusButton(){
+ const b=el('button',null,'workspace-focus');b.type='button';
+ const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ icon.setAttribute('viewBox','0 0 20 20');icon.setAttribute('aria-hidden','true');
+ const path=document.createElementNS(icon.namespaceURI,'path');
+ path.setAttribute('d','M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6');
+ path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');
+ icon.append(path);b.append(icon);
+ b.onclick=()=>{document.body.classList.toggle('workspace-focused');syncWorkspaceFocus();window.scrollTo(0,0);};
+ return b;
+}
+function syncWorkspaceFocus(){
+ const focused=document.body.classList.contains('workspace-focused');
+ for(const b of document.querySelectorAll('.workspace-focus')){
+   const label=focused?'Revenir aux onglets':'Agrandir la vue';
+   b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(focused));
+ }
+ updateMatrixLayout();
+}
+$('matrixSection').prepend(workspaceFocusButton());
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&document.body.classList.contains('workspace-focused')&&!document.querySelector('dialog[open],.p-settings[open]')){
+   document.body.classList.remove('workspace-focused');syncWorkspaceFocus();
+ }
+});
 const originalOpponentParent=$('opponent').closest('label').parentElement;
 const originalMatchParent=$('createMatch').parentElement;
-function selectWorkspaceTab(tab){if(!inWorkspace())return;if(['pairing','links'].includes(tab)&&who()?.role!=='captain')return;workspaceTab=tab;if(tab==='pairing'&&$('notice').textContent==='Exemple guidé chargé. Ouvre Appariement pour suivre le scénario.')notify('');show();}
+function selectWorkspaceTab(tab){if(!inWorkspace())return;if(['pairing','links'].includes(tab)&&who()?.role!=='captain')return;if(workspaceTab!==tab)document.body.classList.remove('workspace-focused');workspaceTab=tab;if(tab==='pairing'&&$('notice').textContent==='Exemple guidé chargé. Ouvre Appariement pour suivre le scénario.')notify('');show();}
 const accountToggle=$('accountToggle');
 function closeAccountMenu(){accountToggle.setAttribute('aria-expanded','false');}
 accountToggle.onclick=()=>accountToggle.setAttribute('aria-expanded',String(accountToggle.getAttribute('aria-expanded')!=='true'));
@@ -113,8 +276,10 @@ document.addEventListener('click',e=>{if(!e.target.closest('.header-account')||e
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&accountToggle.getAttribute('aria-expanded')==='true'){closeAccountMenu();accountToggle.focus();}});
 function renderWorkspace(w){const enabled=inWorkspace(),captain=enabled&&w?.role==='captain';
  document.body.classList.toggle('team-workspace',enabled);document.body.classList.toggle('captain-workspace',captain);
+ syncWorkspaceFocus();positionDemoBanner(enabled&&['pairing','summary'].includes(workspaceTab)||matrixMode);
  $('workspaceTabs').hidden=!enabled;$('tabPairing').hidden=!captain;$('tabLinks').hidden=!captain;
  if(!captain&&['pairing','links'].includes(workspaceTab))workspaceTab='summary';
+ document.body.dataset.workspaceView=enabled?workspaceTab:matrixMode?'matrix':'';
  const op=$('opponent').closest('label'),btn=$('createMatch'),form=$('captainMatchForm');
  if(captain){if(op.parentElement!==form)form.append(op,btn);}else{if(op.parentElement!==originalOpponentParent)originalOpponentParent.append(op);if(btn.parentElement!==originalMatchParent)originalMatchParent.prepend(btn);}
  $('captainControls').hidden=!!localDemo||!captain||workspaceTab!=='summary';
@@ -148,7 +313,7 @@ $('adminTabs').addEventListener('keydown',e=>{const tabs=Object.entries(adminTab
 $('linkTournament').onchange=()=>{linkTournament=$('linkTournament').value;linkTeam='';linkStatusEpoch++;linkStatusBusy=false;renderAdminLinkSelectors();renderMembers();void refreshAdminLinkStatuses();};
 $('linkTeam').onchange=()=>{linkTeam=$('linkTeam').value;linkStatusEpoch++;linkStatusBusy=false;renderAdminLinkSelectors();renderMembers();void refreshAdminLinkStatuses();};
 $('refreshLinkStatuses').onclick=()=>void refreshAdminLinkStatuses();
-function show(){const logged=!!session; $('login').hidden=logged||!!inviteToken||!!teamToken;$('join').hidden=(!inviteToken&&!teamToken)||matrixMode||!$('chooseProfile').hidden;$('app').hidden=!logged||!data||!!inviteToken||!!teamToken;$('refresh').hidden=!logged||!!teamToken||!!inviteToken;$('logout').hidden=!logged||matrixMode||!!teamToken||!!inviteToken;document.body.classList.toggle('invite-mode',!!teamToken||!!inviteToken);status();if(!logged||!data||inviteToken||teamToken){document.body.classList.remove('team-workspace','captain-workspace','admin-workspace');window.PairingUI?.refresh();return;}
+function show(){const logged=!!session; $('login').hidden=logged||!!inviteToken||!!teamToken;$('join').hidden=(!inviteToken&&!teamToken)||matrixMode||!$('chooseProfile').hidden;$('app').hidden=!logged||!data||!!inviteToken||!!teamToken;$('refresh').hidden=!logged||!!teamToken||!!inviteToken;$('logout').hidden=!logged||matrixMode||!!teamToken||!!inviteToken;document.body.classList.toggle('invite-mode',!!teamToken||!!inviteToken);status();if(!logged||!data||inviteToken||teamToken){document.body.classList.remove('team-workspace','captain-workspace','admin-workspace','workspace-focused');document.body.removeAttribute('data-workspace-view');window.PairingUI?.refresh();return;}
  $('admin').hidden=matrixMode||!data.admin;$('contextSection').hidden=false;
  const visible=visibleTournaments();if(data.admin&&context.t&&!visible.some(t=>t.id===context.t))context={t:'',team:'',r:'1',away:''};context.t=options('tournament',visible.map(t=>[t.id,t.name]),context.t);if(!context.t&&visible.length===1){const id=visible[0].id;const saved=read(recentContextKey(),{})[id];context=saved?{...saved}:{t:id,r:'1'};$('tournament').value=id}renderTournamentList();renderDemoList();$('currentTournamentTitle').hidden=!data.admin||!tour();$('currentTournamentTitle').textContent=tour()?.name||'';updateManagerButtons();
  const available=teams().filter(t=>data.admin||data.members.some(m=>m.team_id===t.id&&m.user_id===session.user.id));context.team=options('team',available.map(t=>[t.id,t.name]),context.team);if(!context.team&&available.length===1){context.team=available[0].id;$('team').value=context.team}
@@ -161,7 +326,7 @@ function show(){const logged=!!session; $('login').hidden=logged||!!inviteToken|
  $('entrySection').hidden=matrixMode||(!w&&data.admin);$('matrixSection').hidden=!matrixMode;const m=match(),opps=roster(context.away);$('awayTitle').textContent=teams().find(t=>t.id===context.away)?.name||'Équipe adverse';$('entries').replaceChildren();$('progress').textContent='';$('entryTrack').hidden=true;$('entryHelp').textContent=!m?'Le capitaine doit enregistrer une rencontre pour cette ronde.':!p?'Un accès lié à un joueur est nécessaire pour saisir des estimations.':'Mes estimations · '+(p.nickname||p.name)+' — sélectionne un adversaire.';
  if(m&&p&&!matrixMode){const n=opps.filter(q=>labels.includes(value(m.id,p.id,q.id))).length;$('progress').textContent=n+'/'+opps.length+' estimations';$('entryTrack').hidden=false;$('entryBar').style.width=(opps.length?n/opps.length*100:0)+'%';for(const q of opps){const v=value(m.id,p.id,q.id),row=el('button',null,'foe '+(labels.includes(v)?'done':'todo')),identity=el('span');identity.append(playerNameNode(q,'strong'),el('small',factionLabel(q.faction)));const mark=el('span',v||'…','mark '+(color(v)||''));if(v&&!labels.includes(v))mark.title='Ancienne estimation à actualiser';row.append(emblem(q),identity,mark);row.onclick=()=>detail(m,p,q);$('entries').append(row)}}
  if(matrixMode||inWorkspace()){const tbl=$('matrix');tbl.replaceChildren();$('matrixContext').textContent='Ronde '+context.r+' · '+(teams().find(t=>t.id===context.team)?.name||'—')+' / '+(teams().find(t=>t.id===context.away)?.name||'—');if(m&&w){const head=tbl.createTHead(),h=head.insertRow();h.append(el('th',''));for(const q of opps){const th=el('th');th.scope='col';th.append(person(q));h.append(th)}const body=tbl.createTBody();for(const p of roster(context.team)){const tr=el('tr'),th=el('th');th.scope='row';th.append(person(p));tr.append(th);for(const q of opps){const v=value(m.id,p.id,q.id),td=el('td',v||'…',v?(color(v)||'legacy'):'empty');tr.append(td)}body.append(tr)}}else tbl.append(el('caption',w?'Aucune rencontre enregistrée pour cette ronde.':'Une invitation de cette équipe est nécessaire pour consulter ses estimations.'))}
- renderWorkspace(w);updateMatrixPins();renderAdmin();$('demoGuideSetup').hidden=!localDemo;if(localDemo){$('contextSection').querySelector('.grid').hidden=true;$('contextSection').querySelector('.scenario-panel').hidden=true;for(const id of ['tournament','team','round','opponent','deploy','primary'])$(id).disabled=true;$('captainControls').hidden=true;$('teamInvite').hidden=true;$('captainInvite').hidden=true;$('inviteResult').hidden=true;$('demoLinksNotice').hidden=false;$('copyLocalDemo').hidden=false;$('logout').textContent='Quitter la démo';$('createMatch').hidden=true;const op=$('opponent');op.disabled=true;$('teamAccessSummary').textContent='Profils de démonstration · estimations locales';for(const b of $('members').querySelectorAll('button'))b.hidden=true;}saveContext();rememberTournament();status();window.PairingUI?.refresh();}
+ renderWorkspace(w);updateMatrixLayout();renderAdmin();$('demoGuideSetup').hidden=!localDemo;if(localDemo){$('contextSection').querySelector('.grid').hidden=true;$('contextSection').querySelector('.scenario-panel').hidden=true;for(const id of ['tournament','team','round','opponent','deploy','primary'])$(id).disabled=true;$('captainControls').hidden=true;$('teamInvite').hidden=true;$('captainInvite').hidden=true;$('inviteResult').hidden=true;$('demoLinksNotice').hidden=false;$('copyLocalDemo').hidden=false;$('logout').textContent='Quitter la démo';$('createMatch').hidden=true;const op=$('opponent');op.disabled=true;$('teamAccessSummary').textContent='Profils de démonstration · estimations locales';for(const b of $('members').querySelectorAll('button'))b.hidden=true;}saveContext();rememberTournament();status();window.PairingUI?.refresh();}
 function renderMembers(){const box=$('members');box.replaceChildren();$('teamAccessSummary').textContent='';if($('invites').hidden)return;const selected=inviteTeamId();const members=data.members.filter(m=>m.team_id===selected);const assigned=members.filter(m=>m.player_id).length;const num=roster(selected).length;$('teamAccessSummary').textContent=assigned+'/'+num+' profils attribués · '+data.matches.filter(m=>m.own_team_id===selected).length+' rencontres enregistrées'+(!data.admin&&who()?' · '+data.estimates.filter(e=>e.own_team_id===selected).length+' estimations synchronisées':'');for(const m of members.sort((a,b)=>Number(b.role==='captain')-Number(a.role==='captain')||(roster(selected).find(p=>p.id===a.player_id)?.display_order??999)-(roster(selected).find(p=>p.id===b.player_id)?.display_order??999))){const p=roster(m.team_id).find(p=>p.id===m.player_id);const row=el('div',null,'row');const label=playerNameNode(p,'small','grow',m.role==='captain','Capitaine');label.append(document.createTextNode(' · '+roleLabel(m.role)));row.append(label);if(data.admin||m.role==='player'){const b=el('button','Révoquer');b.disabled=!online;b.onclick=()=>action(async()=>{if(confirm(m.role==='captain'?'Révoquer ce capitaine et désactiver les liens de cette équipe ? Les estimations restent.':'Révoquer cette session joueur ? Les estimations restent. Le profil pourra être repris via le lien commun encore actif.')){await rpc('t9a_revoke_member',{p_member:m.id});if(data.admin&&m.role==='captain'){captainLinks.delete(m.team_id);linkStatuses.delete(m.team_id);}await reload();if(adminLinkMode())void refreshAdminLinkStatuses();}});row.append(b)}box.append(row)}}
 async function reload({quiet=false}={}){if(localDemo){online=true;show();return;}if(!session||busy||(quiet&&($('tournamentManager').open||demoBusy)))return;busy=true;try{const admin=await rpc('t9a_is_admin');const [tournaments,teams,members]=await Promise.all([all('t9a_tournaments',{order:'created_at.desc,id'}),all('t9a_teams',{order:'name,id'}),all('t9a_members',{order:'id'})]);const [players,rounds,matches,estimates]=await Promise.all([all('t9a_players',{order:'id'}),all('t9a_rounds',{order:'tournament_id,round_number'}),all('t9a_matchups',{order:'id'}),all('t9a_estimates',{order:'matchup_id,player_id,opponent_player_id'})]);const captains=await all('rpc/t9a_list_captains',{order:'team_id,player_id'}).catch(e=>{if(e.code==='PGRST202'||e.status===404){console.warn('Migration 07 : identités capitaine non disponibles');return [];}throw e;});data={admin,tournaments,teams,members,players,rounds,matches,estimates,captains};online=true;write(cacheKey(),data);if(!quiet||matrixMode||window.PairingUI?.isOpen()||!document.activeElement?.matches('input,select,textarea'))show();if(!flushing&&!matrixMode&&Object.keys(queue).length)await flush();}catch(e){online=false;if(e.status===401||e.status===403){data=null;localStorage.removeItem(cacheKey());notify('Accès refusé ou session expirée. '+e.message)}else if(!quiet)notify('Connexion indisponible : '+e.message);show()}finally{busy=false;status();renderConflict()}}
 async function action(fn){try{notify('');await fn()}catch(e){notify(e.message||String(e))}}

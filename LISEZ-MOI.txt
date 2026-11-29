@@ -1,3 +1,29 @@
+MISE À JOUR 0.10.36 Beta
+La liste d’armée apparaît au survol sur plusieurs lignes, une par unité. Le coût et le nom de chaque unité restent sur la même ligne. L’infobulle a la même taille pour tous les joueurs; une liste longue se parcourt verticalement, et horizontalement si un nom d’unité dépasse sa largeur.
+
+MISE À JOUR 0.10.35 Beta
+Le logo et le pseudo partagent le centre de chaque en-tête de la matrice. Un fond ivoire détache le pseudo du logo. L’étoile du capitaine reste à côté du pseudo.
+Dans la matrice ou sur le pseudo d’une carte, le survol et la navigation au clavier affichent la liste d’armée dans une infobulle à une ligne de dimensions identiques pour tous les joueurs. Une liste longue se parcourt horizontalement à la molette ou avec les flèches. Un clic ou une pression sur un nom de la matrice ouvre la fiche complète.
+
+MISE À JOUR 0.10.34 Beta
+Dans Appariement, la matrice occupe toute la largeur de sa colonne et, lorsque les duels sont à côté, toute la hauteur du bloc de duels et de validation. Toutes les colonnes, y compris celle des pseudos, ont la même largeur. Toutes les lignes, y compris l’en-tête, ont la même hauteur. En affichage empilé, la matrice reste compacte et entièrement visible.
+
+MISE À JOUR 0.10.33 Beta
+La matrice affiche toutes les estimations dans Résumé et Appariement. Les en-têtes utilisent le logo de faction en filigrane et le pseudo. Les noms longs disposent si nécessaire d’un repère avec leur nom complet sous la grille.
+Les cartes sont espacées à intervalles réguliers. La sélection est marquée par une coche. La suggestion et son explication apparaissent sous la rangée de cartes de l’équipe concernée.
+L’alerte « sous le bus » concerne un 0–3 que l’adversaire peut imposer. Au choix du défenseur, deux attaquants adverses disponibles à 0–3 sont nécessaires. Après l’offre, les choix réels et les appariements automatiques de fin de cycle déterminent les confrontations imposées.
+
+MISE À JOUR 0.10.32 Beta
+L’onglet Appariement reprend la disposition 0.10.30. Le pool adverse apparaît en haut, le pool allié en bas. Les deux bandeaux épousent la rangée de joueurs. Les cartes Blason et les emplacements sont plus petits et les pseudos restent à 12 px.
+À l’ouverture, la vue se centre entre les deux pools lorsqu’ils tiennent à l’écran. Sur un téléphone, les bandeaux restent visibles en haut et en bas pendant le défilement du centre, si la hauteur le permet. Les choix suivants conservent la position du capitaine.
+
+MISE À JOUR 0.10.31 Beta
+Les fioritures supérieures encadrent le bloc logo et titre avec un retrait commun en haut et sur les côtés.
+Dans Résumé et Appariement, la matrice se dimensionne d’après les pseudos. Les lignes s’adaptent à la hauteur disponible. Sur les petits écrans, les flèches donnent accès aux groupes d’adversaires en conservant les huit lignes de joueurs.
+Les deux pools sont côte à côte. Chaque portrait Blason conserve le rapport 2:3. Son pseudo reste sur une ligne à 12 px. Sur téléphone, les vues Équipes, Duels et Matrice partagent la même sélection. Le bouton Agrandir la vue libère l’espace de navigation sur les écrans courts.
+La stratégie se règle en haut du plateau ; le conseil et la validation accompagnent les duels. Les consignes et l’exemple guidé sont disponibles dans Repères du plateau.
+Le contenu de Liens passe de 520 à 576 px au maximum. Cette mise à jour s’installe avec les fichiers web ; aucune migration SQL.
+
 MISE À JOUR 0.10.30 Beta
 Les cartes Blason et les encarts Index sont intégrés. Les pseudos de la matrice se lisent horizontalement, sur une seule ligne à 12 px. Le pseudo est centré indépendamment de l’étoile du capitaine. La matrice se parcourt latéralement si les colonnes dépassent l’espace disponible.
 Le libellé « contre » dispose de sa propre colonne entre le défenseur et les attaquants. Sur les petits téléphones, les deux attaquants se placent l’un sous l’autre à droite.
