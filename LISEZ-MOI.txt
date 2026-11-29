@@ -1,4 +1,6 @@
-VERSION 0.11.10 BETA
+TMT v0.11.11 Beta — appliquer MIGRATION_v0.11.11.sql dans Supabase avant le déploiement. Actualiser le SQL de référence sans exécuter. Saisie supplétive en ligne uniquement; les estimations joueurs sont prioritaires. Barre B, plein écran, bandeaux symétriques, logo centré.
+
+VERSION 0.11.11 BETA
 - Matrices Résumé, Estimations et Appariement : pseudo sur une ligne, alignement gauche, bloc centré verticalement, abréviation de faction systématique.
 - Cartes : pseudo sur une ligne, faction complète, pools sur une rangée en paysage.
 - Sélecteur de ronde à droite des onglets. Mode vue centrée et barre de progression C sous le pool inférieur.
