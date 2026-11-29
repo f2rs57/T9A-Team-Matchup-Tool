@@ -191,3 +191,122 @@ main>header .header-account{max-width:49%;flex-shrink:0}main>header #profileIden
 
 /* v0.10.21 — drapeau de la signature : 9 × 6 px sur tous les écrans. */
 .brand-meta .lux-flag{width:9px;height:6px;filter:none;}
+
+/* 0.10.28 — En-tête commun. Laisser les coins libres même lorsque le plateau occupe toute la page. */
+body main > header,
+body.team-workspace main > header {
+  width: calc(100% - 96px);
+  max-width: 1120px;
+  margin-inline: auto;
+}
+.brand-meta .brand-signature {
+  border-inline-start: 1px solid #ad9876;
+  padding-inline-start: 7px;
+}
+@media (min-width: 601px) and (max-width: 850px) {
+  main::before, main::after {
+    width: 43px;
+    height: 43px;
+  }
+  body main > header,
+  body.team-workspace main > header {
+    width: calc(100% - 56px);
+  }
+}
+@media (max-width: 600px) {
+  main::before, main::after {
+    width: 27px;
+    height: 27px;
+  }
+  body main > header,
+  body.team-workspace main > header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    width: calc(100% - 8px);
+    min-height: 0;
+    padding-block: 0 8px;
+  }
+  main > header #headerTitle {
+    align-items: center;
+    padding-inline: 20px 0;
+    gap: 7px;
+  }
+  main > header .tmt-brand-logo {
+    width: 33px;
+    height: 33px;
+    flex-basis: 33px;
+    margin-top: 0;
+  }
+  body:not(.invite-mode) main > header .header-account {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    max-width: none;
+    gap: 4px 8px;
+  }
+  main > header .header-profile:not([hidden]) {
+    flex: 1 1 0;
+    margin-inline-end: 0;
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  main > header .header-actions {
+    flex: 0 1 auto;
+    max-width: 53%;
+    flex-wrap: wrap;
+    margin-inline-start: auto;
+  }
+  main > header .header-profile .profile-text {
+    align-items: flex-start;
+    text-align: start;
+  }
+  main > header #profileRole {
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  main > header .header-actions button {
+    min-height: 32px;
+  }
+  main > header .header-account:not(:has(.header-profile:not([hidden]), button:not([hidden]), #status:not([hidden]):not(:empty))) {
+    display: none;
+  }
+  .brand-meta {
+    column-gap: 5px;
+  }
+  .brand-meta .brand-signature {
+    padding-inline-start: 5px;
+  }
+}
+
+/* Le menu de compte mobile utilise les commandes et leurs événements existants. */
+#accountToggle { display:none; }
+.account-popup { display:contents; }
+body.team-workspace { --player-font: 600 12px/1.2 Arial,sans-serif; }
+#matrixSection .person .tmt-player-name {
+  display:block; white-space:nowrap; overflow:auto hidden; max-width:100%; scrollbar-width:none;
+  font:var(--player-font,600 12px/1.2 Arial,sans-serif);
+}
+@media(max-width:600px){
+  body.team-workspace main > header {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px;
+    padding-inline:clamp(7px,2vw,13px); position:relative; z-index:5;
+  }
+  body.team-workspace main > header #headerTitle {padding-inline:12px 0;flex:1 1 175px;min-width:0;}
+  body.team-workspace main > header .header-account {width:auto;flex:0 1 auto;max-width:100%;margin-inline-start:auto;}
+  .team-workspace #accountToggle {display:block;min-height:35px;padding:5px 9px;font-size:12px;max-width:35vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .team-workspace .account-popup {
+    display:none;position:absolute;inset-inline-end:0;top:100%;min-width:min(230px,90%);max-width:100%;
+    padding:12px;gap:10px;background:#fffaf0;border:1px solid #cbb995;border-radius:9px;box-shadow:0 5px 16px #4b351f26;
+  }
+  .team-workspace #accountToggle[aria-expanded=true] ~ .account-popup {display:grid;}
+  body.team-workspace main > header .account-popup .header-actions {max-width:100%;margin:0;justify-content:flex-start;}
+  body.team-workspace main > header .header-account:has(#accountToggle) {display:flex;}
+  body.team-workspace #roundIntro {display:flex;align-items:center;flex-wrap:wrap;gap:3px 9px;}
+  body.team-workspace #roundIntro #roundTitle {order:-1;margin:0;}
+  body.team-workspace #roundIntro #scenarioBadges {width:100%;margin:0;}
+  body.team-workspace #contextSection {padding-block:4px;margin-bottom:4px;}
+  body.team-workspace #demoBanner {padding:4px 8px;margin:4px auto;font-size:11px;}
+}

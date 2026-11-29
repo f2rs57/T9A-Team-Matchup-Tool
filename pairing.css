@@ -479,3 +479,131 @@
 @media(prefers-reduced-motion:reduce){#pairingDialog .p-board .p-card.recommended .p-aura{animation:none;opacity:.9;}}
 @media(any-hover:hover){#pairingDialog .p-board .p-card.recommended:hover{box-shadow:0 0 0 1px #d5ab52,0 0 13px 2px #d5ab5299;}}
 
+
+/* v0.10.27 — disposition C optimisée, uniquement sur ordinateur.
+   Largeurs utiles : plateau 1600, zone centrale 1520, en-tête et navigation 1440. */
+@media(min-width:851px){
+ body.team-workspace main{max-width:1656px;}
+ body.team-workspace #notice,
+ body.team-workspace #demoBanner,
+ body.team-workspace #contextSection,
+ body.team-workspace #workspaceTabs,
+ body.team-workspace #summaryPanel,
+ body.team-workspace #entrySection,
+ body.team-workspace #invites,
+ body.team-workspace #pairingDialog>.p-head,
+ body.team-workspace #pairingDialog>.p-strategies,
+ body.team-workspace #pairingDialog>.p-demo-guide,
+ body.team-workspace #pairingDialog>.p-steps,
+ body.team-workspace #pairingDialog>.p-summary{
+  width:100%;max-width:1440px;margin-inline:auto;
+ }
+ body.team-workspace #pairingDialog .p-board{width:100%;max-width:1600px;margin-inline:auto;padding-inline:0;}
+ body.team-workspace #pairingDialog .p-board .p-layout{width:calc(100% - clamp(24px,5vw,80px));max-width:1520px;margin-inline:auto;}
+ body.team-workspace #pairingDialog .p-board>.p-help,
+ body.team-workspace #pairingDialog .p-board>.p-advice,
+ body.team-workspace #pairingDialog .p-board>.p-results,
+ body.team-workspace #pairingDialog .p-board>.p-controls,
+ body.team-workspace #pairingDialog .p-board>.p-legend,
+ body.team-workspace #pairingDialog .p-board>.p-footnote{
+  width:100%;max-width:1440px;margin-inline:auto;
+ }
+ body.team-workspace .site-brand{max-width:1440px;margin-inline:auto;}
+}
+
+/* 0.10.29 — mêmes proportions et même corps pour tous les joueurs. */
+#pairingDialog {--player-font:600 12px/1.2 Arial,sans-serif;--card-width:144px;}
+#pairingDialog .p-heading-row {display:flex;align-items:baseline;justify-content:space-between;gap:6px 18px;flex-wrap:wrap;}
+#pairingDialog .p-heading-row .p-summary {margin:0;}
+#pairingDialog .p-board .p-pool {min-width:0;max-width:100%;}
+#pairingDialog .p-board .p-pool .p-cards {
+  display:flex;flex-wrap:nowrap;justify-content:safe center;gap:9px;
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:thin;
+  padding:5px 4px 8px;scroll-padding-inline:4px;min-width:0;
+}
+#pairingDialog .p-board .p-pool .p-cards .p-card,
+#pairingDialog .p-board .p-lane > :is(.p-card,.p-slot) {
+  width:var(--card-width);min-width:0;max-width:none;flex:0 0 var(--card-width);
+  height:auto;min-height:0;max-height:none;aspect-ratio:2/3;box-sizing:border-box;scroll-snap-align:start;
+}
+#pairingDialog .p-board .p-card {
+  grid-template-columns:minmax(0,1fr);grid-template-rows:22px minmax(0,1fr) 18px;padding:6px;
+}
+#pairingDialog .p-board .p-card .p-name,
+#pairingDialog .p-board .p-matrix th .person > .tmt-player-name {
+  font:var(--player-font);white-space:nowrap;word-break:normal;overflow-wrap:normal;
+  min-width:0;max-width:100%;min-height:0;max-height:none;display:block;
+  overflow:auto hidden;text-overflow:clip;scrollbar-width:none;
+}
+#pairingDialog .p-board .p-card .p-name::-webkit-scrollbar,
+#pairingDialog .p-board .p-matrix .tmt-player-name::-webkit-scrollbar {display:none;}
+#pairingDialog .p-board .p-center .p-lane {
+  width:min(100%,486px);max-width:none;display:grid;align-items:center;
+  grid-template-columns:minmax(0,1fr) 27px minmax(0,1fr) minmax(0,1fr);gap:6px;
+}
+#pairingDialog .p-board .p-center .p-lane > :is(.p-card,.p-slot) {width:100%;max-width:var(--card-width);justify-self:center;}
+.p-role {align-self:stretch;padding-bottom:4px;text-align:center;border-bottom:2px solid;min-width:0;}
+.p-role b,.p-role span {display:block;}
+.p-role b {font:600 12px/1.25 Arial,sans-serif;}
+.p-role span {font:11px/1.25 Arial,sans-serif;color:#514a3e;overflow-wrap:anywhere;}
+.p-role.own {color:#315971;border-color:#7899ae;}
+.p-role.away {color:#823f3b;border-color:#c58379;}
+.p-role.defence {grid-column:1;}
+.p-role.attack {grid-column:3/5;}
+#pairingDialog .p-board .p-matrix-panel {container-type:inline-size;min-width:0;}
+#pairingDialog .p-board .p-matrix th:first-child {width:144px;}
+#pairingDialog .p-board .p-matrix th .person {
+  grid-template-rows:17px auto 12px;grid-template-areas:'icon' 'name' 'code';
+  grid-template-columns:minmax(0,1fr);width:100%;align-items:center;gap:3px;
+}
+#pairingDialog .p-board .p-matrix th .person>.tmt-player-name {justify-self:stretch;text-align:center;width:100%;}
+#pairingDialog .p-board .p-matrix th .person small {font:600 9px/1.1 Arial,sans-serif;}
+#pairingDialog .p-board .p-decision {padding:8px 10px;border:1px solid #c9b693;border-radius:9px;background:#f7f0e3;color:#433a2c;min-width:0;}
+#pairingDialog .p-board .p-decision .p-advice {display:block;border:0;padding:0 0 6px;margin:0;background:none;border-radius:0;text-align:left;}
+.p-why {font:12px/1.35 Arial,sans-serif;margin-top:3px;}
+.p-why summary {cursor:pointer;color:#625443;}
+.p-why p,.p-decision-message {margin:4px 0;font:12px/1.35 Arial,sans-serif;}
+#pairingDialog .p-decision .p-controls {
+  position:static;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:5px;padding:0;margin:0;background:none;
+}
+#pairingDialog .p-decision .p-controls button {max-width:100%;min-height:36px;padding:5px 8px;line-height:1.15;white-space:normal;}
+.p-progress {font:600 11px/1.25 Arial,sans-serif;text-align:center;}
+@container(max-width:780px) {
+  #pairingDialog .p-board .p-matrix thead th .person {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0;}
+  #pairingDialog .p-board .p-matrix thead th .person>.tmt-player-name {
+    writing-mode:vertical-rl;transform:rotate(180deg);width:auto;max-width:none;
+    overflow:visible;text-align:start;
+  }
+}
+@media(min-width:851px){
+  #pairingDialog .p-board .p-layout {grid-template-columns:minmax(0,1fr) minmax(429px,.78fr);align-items:center;}
+  body.team-workspace #pairingDialog .p-heading-row {width:100%;max-width:1440px;margin-inline:auto;}
+}
+@media(max-width:850px){
+  #pairingDialog .p-board .p-decision {
+    order:8;position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:3;
+    box-shadow:0 -3px 9px #4d392820;max-height:40vh;overflow:auto;
+  }
+  #pairingDialog .p-board .p-decision .p-controls{grid-template-columns:auto minmax(0,1fr) auto;}
+  #pairingDialog .p-board .p-decision .p-controls button{min-height:40px;}
+  #pairingDialog .p-board :is(.p-card,.person){scroll-margin-block-end:130px;}
+}
+@media(max-width:500px){
+  #pairingDialog .p-board .p-matrix th:first-child{width:126px;}
+  #pairingDialog .p-board .p-center .p-lane {
+    width:min(100%,342px);grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:'def dcard' 'att att' 'a1 a2';gap:5px 8px;
+  }
+  .p-lane .p-role.defence{grid-area:def;}
+  .p-lane .p-role.attack{grid-area:att;}
+  #pairingDialog .p-board .p-lane > :nth-child(3){grid-area:dcard;}
+  #pairingDialog .p-board .p-lane > :nth-child(5){grid-area:a1;}
+  #pairingDialog .p-board .p-lane > :nth-child(6){grid-area:a2;}
+  .p-lane .p-role.defence {align-self:center;}
+  .p-lane .p-vs {display:none;}
+  #pairingDialog .p-board .p-lane > .p-slot {justify-self:center;}
+}
+@media(min-width:851px) and (max-width:1250px){
+  #pairingDialog .p-board .p-center .p-lane > .p-card{padding-inline:1px;}
+}

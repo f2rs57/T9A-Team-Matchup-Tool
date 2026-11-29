@@ -1,3 +1,14 @@
+MISE À JOUR 0.10.29 Beta
+Le logo Épée des joueurs reprend les deux cartes aux bords droits. La pointe de la lame gris acier est alignée sur le creux supérieur du M. Le favicon dispose de déclinaisons à 16, 32 et 48 px.
+Dans Appariement, chaque duel identifie les deux équipes. La barre de décision réunit le conseil, son explication, le nombre de choix et la validation. Sur téléphone, les actions de compte se trouvent sous le pseudo et la ronde tient dans un en-tête compact.
+Les cartes utilisent le rapport largeur/hauteur 2:3. Dans les cartes et la matrice, les pseudonymes sont affichés sur une ligne à 12 px.
+Le fichier TMT_Atelier_Appariement.html livré séparément permet de comparer les trois habillages de cartes, les trois encarts et les deux largeurs de navigation sur la démo.
+La mise à jour ne nécessite aucune migration SQL.
+
+MISE À JOUR 0.10.28 Beta — En-tête centré et resserré, zone libre autour des fioritures supérieures, filet entre la version et la signature. Sur téléphone, le profil et les commandes passent sous le titre.
+
+MISE À JOUR 0.10.27 Beta — disposition C optimisée sur PC : en-tête et onglets stables (1440 px utiles maximum), pools jusqu’à 1600 px, zone centrale jusqu’à 1520 px, conseils et validation centrés. Favicon historique : seul le losange rouge est remplacé par le dragon ivoire ; IX ivoire, fond transparent. Mobile, logo d’en-tête, moteur et Supabase inchangés. Cache actualisé.
+
 MISE À JOUR 0.10.26 Beta — largeur et en-tête communs aux onglets de l’espace équipe ; plateau homogène, bandeaux de pools arrondis rouge et bleu, grille interne des cartes uniformisée, slots PC agrandis. Halo central pulsant et contour doré scintillant renforcés sur les cartes recommandées, teintes de faction conservées. Favicon v0.10.25 conservé à l’identique. Moteur et Supabase inchangés. Cache actualisé.
 
 MISE À JOUR 0.10.25 Beta — slots attaquants/défenseurs PC agrandis jusqu’à 16 %, ratio 5:7 conservé, adaptation à la largeur disponible. Matrice, pools, mobile et moteur inchangés. Aucun SQL. Cache actualisé.
