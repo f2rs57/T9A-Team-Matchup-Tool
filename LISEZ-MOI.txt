@@ -1,3 +1,9 @@
+MISE À JOUR 0.11.3 : liens d’équipe dans l’administration ; génération, renouvellement, désactivation et copie (si le jeton est encore en mémoire) dans le bandeau de chaque équipe. Aucun SQL supplémentaire si migration 09 déjà appliquée. Les scripts SQL sont livrés séparément, ne pas les publier sur GitHub.
+
+MISE À JOUR 0.11.3 Beta — actions de lien par équipe, sans sélecteur redondant. Aucun changement SQL par rapport à 0.11.2. Si la migration 09 n’a pas encore été exécutée, utiliser exclusivement le script de migration existant. Les scripts consolidés sont destinés à une base neuve.
+
+MISE À JOUR 0.11.2 Beta — Administration : onglets Tournois et Démos, import et tournois en accordéon, plume et croix, liens par tournoi. Capitaine : scénario par équipe et ronde dans Résumé. IMPORTANT : exécuter 09_team_round_scenarios.sql dans Supabase SQL Editor avant le déploiement GitHub. Les anciennes valeurs globales sont conservées comme valeurs de repli ; les nouvelles valeurs sont privées à chaque équipe. Démo locale et moteur inchangés.
+
 MISE À JOUR 0.10.37 Beta
 Matrice agrandie, en-têtes sur deux lignes avec pseudo et faction. Le modèle par défaut affiche l’emblème à côté du nom de faction. En espace réduit, son code prend le relais.
 Les listes d’armée au survol prennent leurs dimensions selon le contenu. L’onglet Appariement s’ouvre en haut et met en avant les trois stratégies. Les pools reprennent les couleurs du logo.

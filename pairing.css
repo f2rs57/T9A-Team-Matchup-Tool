@@ -1123,3 +1123,46 @@ body:is(.admin-workspace, :has(#login:not([hidden]))) main > header::before {
 body:is(.admin-workspace, :has(#login:not([hidden]))) main > header::after {
   right: calc(50% - 50cqi - var(--tmt-frame-outset));
 }
+/* 0.11.2 — tournament accordion and captain scenario controls */
+#adminPanelTournaments #tournamentList{display:grid;gap:8px}
+#adminPanelTournaments .tournament-list-label{margin:18px 0 8px}
+#adminPanelTournaments .tournament-accordion{border:1px solid #d5cbb7;border-radius:6px;padding:10px 12px;background:transparent;min-width:0}
+#importTournamentPanel>summary{cursor:pointer;list-style:none;font:600 19px/1.3 Georgia,serif;display:flex;align-items:center;gap:9px;min-height:32px}
+#importTournamentPanel>summary::-webkit-details-marker{display:none}
+#importTournamentPanel>summary::after{content:'›';margin-left:auto;color:#766044;font:22px Arial}
+#importTournamentPanel[open]>summary::after{content:'⌄'}
+.tmt-import-plus{font:22px Arial;color:#766044}.tournament-content{padding-top:12px}
+.tournament-accordion-head{display:flex;align-items:center;gap:4px}
+.tournament-accordion-head .tournament-toggle{flex:1;display:flex;align-items:center;gap:9px;min-width:0;text-align:left;background:none;border:0;box-shadow:none;padding:0;min-height:32px;font:600 17px/1.3 Georgia,serif;transform:none}
+.tournament-toggle strong{overflow-wrap:anywhere}.tournament-chevron{font:20px/1 Arial;color:#8c7c63;flex:0 0 13px;text-align:center}.tournament-meta{display:block;margin-left:22px}
+.tournament-accordion-head .tournament-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;min-height:32px;padding:0;box-shadow:none;border:0;background:none;color:#766044;opacity:.45;transition:opacity 150ms;transform:none}
+.tournament-icon.rename svg{width:22px;height:22px}.tournament-accordion-head .tournament-icon.delete{color:#925451}.tournament-icon.delete svg{width:16px;height:16px}
+.tournament-accordion-head .tournament-icon:is(:hover,:focus-visible):not(:disabled){opacity:1;filter:none}.tournament-accordion-head .tournament-icon:disabled{opacity:.22}
+body.admin-workspace #adminPanelLinks{width:100%;max-width:none;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+#adminPanelLinks .admin-link-selectors{grid-template-columns:minmax(0,1fr)}#adminPanelLinks .access-select{min-height:32px;padding:4px 10px;font-size:12px}#adminPanelLinks .access-selected strong{color:#766044}
+#captainControls{display:grid;gap:12px}#captainControls .scenario-panel{margin:0 0 6px;padding:0 0 14px;border:0;border-bottom:1px solid var(--line)}#captainControls .scenario-panel .scenario-heading{margin-bottom:8px}#captainControls .scenario-panel .scenario-heading h2{font-size:19px}#captainControls .scenario-panel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#captainControls #saveRound{min-height:36px}
+body.captain-workspace #summaryPanel{display:flex;flex-direction:column}body.captain-workspace #captainControls{order:-1}
+@media(max-width:480px){#captainControls .scenario-panel .grid{grid-template-columns:minmax(0,1fr)}.tournament-accordion-head .tournament-toggle{font-size:15px}}
+/* The small utility actions must not inherit the global parchment button style. */
+body.admin-workspace #adminPanelTournaments .tournament-accordion-head :is(.tournament-toggle,.tournament-icon){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;transform:none!important;}
+body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-toggle{padding:0!important;}
+body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon{padding:0!important;}
+body.admin-workspace #adminPanelTournaments #existingTournaments{border-top:0;margin-top:12px;padding-top:0;}
+#captainControls>h3{font:600 19px/1.3 Georgia,serif;}
+
+/* 0.11.3 — actions directement dans le bandeau de chaque équipe. */
+body.admin-workspace #adminPanelLinks .admin-link-selectors{display:none!important}
+#adminPanelLinks #captainInvite{display:none!important}
+#adminPanelLinks .admin-team-group{min-width:0;border-bottom:1px solid var(--line);padding:3px 0}
+#adminPanelLinks .admin-access-item{border:0;margin:0;padding:5px 0;gap:8px;align-items:center}
+#adminPanelLinks .access-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:5px}
+#adminPanelLinks .access-action{font-size:12px;min-height:30px;padding:4px 8px;white-space:nowrap}
+#adminPanelLinks .access-revoke:not(:disabled){color:#925451}
+#adminPanelLinks .access-details{background:transparent;box-shadow:none;border-color:transparent;color:#766044}
+#adminPanelLinks #adminInviteHost #invites{padding:7px 10px 10px;margin:0 0 6px;border:0;border-left:2px solid #d5cbb7}
+#adminPanelLinks #adminInviteHost #inviteResult{margin-top:0!important}
+@media(max-width:600px){#adminPanelLinks .admin-access-item{align-items:flex-start}#adminPanelLinks .access-actions{justify-content:flex-start;flex-basis:100%}#adminPanelLinks .access-action{font-size:11px;padding:4px 7px}}
+
+/* La copie est disponible dans le bandeau ; ne pas doubler le bouton. */
+body.admin-workspace #adminPanelLinks #copyLink{display:none!important}
+body.admin-workspace #adminPanelLinks #inviteResult .row{margin-bottom:4px}
