@@ -1,3 +1,11 @@
+MISE À JOUR 0.11.7 : bouton Assistant d’appariement Sceau doré, couronne, état actif doré, survol rouge avec libellé de désactivation. Aucun SQL supplémentaire ; migration v0.11.6 requise si non installée.
+
+MISE À JOUR 0.11.6 : activation de l’assistant par équipe réelle, désactivée par défaut. Les démonstrations restent ouvertes. Exécuter la migration cumulative v0.11.6 avant GitHub (elle inclut v0.11.5), puis actualiser TMT_SCHEMA_REFERENCE sans Run. Le moteur reste local au navigateur : hors ligne, le dernier état synchronisé est utilisé.
+
+MISE À JOUR 0.11.5 : actions de gestion des tournois via RPC administrateur dédiée, survol plume dorée / croix rouge, pseudonyme du capitaine, cache versionné. Exécuter uniquement la migration v0.11.5 avant déploiement, puis mettre à jour le SQL de référence sans l’exécuter.
+MISE À JOUR 0.11.4 : seuls les liens actifs sont affichés ; les équipes sans lien actif vérifié sont proposées dans le menu. Désactiver un lien replace l’équipe dans le menu sans révoquer les sessions. Aucun nouveau SQL.
+MISE À JOUR 0.11.4 : sélecteur d’équipe, accès au renommage et à la suppression, états de synchronisation explicites, survol des icônes. Aucun nouveau SQL. Les permissions RLS existantes sont conservées.
+
 MISE À JOUR 0.11.3 : liens d’équipe dans l’administration ; génération, renouvellement, désactivation et copie (si le jeton est encore en mémoire) dans le bandeau de chaque équipe. Aucun SQL supplémentaire si migration 09 déjà appliquée. Les scripts SQL sont livrés séparément, ne pas les publier sur GitHub.
 
 MISE À JOUR 0.11.3 Beta — actions de lien par équipe, sans sélecteur redondant. Aucun changement SQL par rapport à 0.11.2. Si la migration 09 n’a pas encore été exécutée, utiliser exclusivement le script de migration existant. Les scripts consolidés sont destinés à une base neuve.

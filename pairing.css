@@ -1151,7 +1151,7 @@ body.admin-workspace #adminPanelTournaments #existingTournaments{border-top:0;ma
 #captainControls>h3{font:600 19px/1.3 Georgia,serif;}
 
 /* 0.11.3 — actions directement dans le bandeau de chaque équipe. */
-body.admin-workspace #adminPanelLinks .admin-link-selectors{display:none!important}
+body.admin-workspace #adminPanelLinks .admin-link-selectors{display:grid;grid-template-columns:minmax(0,1fr);margin:8px 0;}
 #adminPanelLinks #captainInvite{display:none!important}
 #adminPanelLinks .admin-team-group{min-width:0;border-bottom:1px solid var(--line);padding:3px 0}
 #adminPanelLinks .admin-access-item{border:0;margin:0;padding:5px 0;gap:8px;align-items:center}
@@ -1166,3 +1166,56 @@ body.admin-workspace #adminPanelLinks .admin-link-selectors{display:none!importa
 /* La copie est disponible dans le bandeau ; ne pas doubler le bouton. */
 body.admin-workspace #adminPanelLinks #copyLink{display:none!important}
 body.admin-workspace #adminPanelLinks #inviteResult .row{margin-bottom:4px}
+
+/* 0.11.4 — team selector and independent tournament utility icons. */
+body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon:not(:disabled){opacity:.45!important;filter:none!important;cursor:pointer;transition:opacity 150ms ease, color 150ms ease;}
+body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon:not(:disabled):is(:hover,:focus-visible){opacity:1!important;filter:none!important;}
+body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon:disabled{opacity:.22!important;}
+body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon svg{pointer-events:none;}
+#adminPanelLinks .admin-team-group{border:1px solid var(--line);border-radius:6px;padding:8px 12px;}
+#adminPanelLinks .admin-link-selectors label:not([hidden]){min-width:0;}
+#adminPanelLinks #linkTeam{width:100%;}
+#adminPanelLinks .admin-access-heading{margin-bottom:4px;}
+
+body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon.rename:not(:disabled){color:#766044!important;}
+body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon.delete:not(:disabled){color:#925451!important;}
+
+/* Liste des liens actifs distincte du sélecteur de génération. */
+body.admin-workspace #adminPanelLinks .admin-link-selectors{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;}
+#generateNewTeamLink{min-height:36px;}
+#adminPanelLinks .active-links-heading{margin:14px 0 5px;}
+#adminPanelLinks .active-links-heading h4{margin:0;font:600 16px/1.2 Georgia,serif;}
+#adminPanelLinks .admin-team-group{margin-bottom:5px;}
+#adminPanelLinks .admin-access-item .access-actions{gap:5px;}
+@media(max-width:600px){body.admin-workspace #adminPanelLinks .admin-link-selectors{grid-template-columns:minmax(0,1fr);}#generateNewTeamLink{justify-self:end;}}
+
+/* 0.11.5 — utility actions: visible colour feedback, no button fill. */
+body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation;}
+body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon.rename:not(:disabled):is(:hover,:focus-visible,:active){color:#a47117!important;opacity:1!important;}
+body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon.delete:not(:disabled):is(:hover,:focus-visible,:active){color:#b51e26!important;opacity:1!important;}
+body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon:focus-visible{outline:2px solid currentColor!important;outline-offset:1px;}
+
+/* 0.11.7 — Sceau doré : état stable et action destructive au survol. */
+#adminPanelLinks .access-action.access-pairing{
+ display:inline-grid;place-items:center;min-height:30px;flex-shrink:0;
+ border:1px solid #aa8642;border-radius:5px;color:#806024;
+ background:linear-gradient(180deg,#fff8e9,#f2e5c7);
+ box-shadow:inset 0 1px 0 #fff9ee,0 1px 2px #80602420;
+ font-weight:600;transition:background .15s,color .15s,border-color .15s,box-shadow .15s;
+}
+#adminPanelLinks .access-pairing .premium-state{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:5px;pointer-events:none;white-space:nowrap;}
+#adminPanelLinks .access-pairing .premium-state svg{width:15px;height:15px;flex:0 0 15px;}
+#adminPanelLinks .access-pairing .premium-remove{visibility:hidden;}
+#adminPanelLinks .access-action.access-pairing[aria-pressed="true"]{background:linear-gradient(180deg,#f3e5bf,#e1c98d);border-color:#aa8642;color:#76581e;box-shadow:inset 0 1px 0 #fff7db,0 1px 2px #80602430;}
+#adminPanelLinks .access-action.access-pairing[aria-pressed="false"]:not(:disabled):is(:hover,:focus-visible){background:linear-gradient(180deg,#f8ebcd,#e8d5a5);border-color:#b68a36;color:#775016;}
+#adminPanelLinks .access-action.access-pairing[aria-pressed="true"]:not(:disabled):focus-visible{background:#a52e32;border-color:#832025;color:#fff4ed;box-shadow:none;}
+#adminPanelLinks .access-pairing[aria-pressed="true"]:not(:disabled):focus-visible .premium-normal{visibility:hidden;}
+#adminPanelLinks .access-pairing[aria-pressed="true"]:not(:disabled):focus-visible .premium-remove{visibility:visible;}
+@media (hover:hover){
+ #adminPanelLinks .access-action.access-pairing[aria-pressed="true"]:not(:disabled):hover{background:#a52e32;border-color:#832025;color:#fff4ed;box-shadow:none;}
+ #adminPanelLinks .access-pairing[aria-pressed="true"]:not(:disabled):hover .premium-normal{visibility:hidden;}
+ #adminPanelLinks .access-pairing[aria-pressed="true"]:not(:disabled):hover .premium-remove{visibility:visible;}
+}
+#adminPanelLinks .access-action.access-pairing:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+#adminPanelLinks .access-action.access-pairing:disabled{background:#efede7;border-color:#dfdcd4;color:#938f86;box-shadow:none;cursor:default;}
+@media(prefers-reduced-motion:reduce){#adminPanelLinks .access-action.access-pairing{transition:none;}}

@@ -5,12 +5,12 @@ let active=null,worker=null,serial=0,rec=null,recKey='',decisionKey='',recError=
 const clone=x=>JSON.parse(JSON.stringify(x));
 const name=p=>p?.nickname||p?.name||'—';
 const fresh=()=>({phase:'def',d:null,e:null,ours:[],theirs:[],x:null,y:null,matches:[]});
-function getContext(){const m=match(),w=who();if(!m||w?.role!=='captain')return null;const own=roster(context.team),away=roster(context.away);return {m,own,away,n:own.length,ownName:teams().find(t=>t.id===context.team)?.name||'Équipe',awayName:teams().find(t=>t.id===context.away)?.name||'Équipe adverse',key:prefix+'pairing09:'+session.user.id+':'+m.id};}
+function getContext(){const m=match(),w=who();if(!m||w?.role!=='captain'||!pairingEnabled())return null;const own=roster(context.team),away=roster(context.away);return {m,own,away,n:own.length,ownName:teams().find(t=>t.id===context.team)?.name||'Équipe',awayName:teams().find(t=>t.id===context.away)?.name||'Équipe adverse',key:prefix+'pairing09:'+session.user.id+':'+m.id};}
 function stop(){clearSelectionToast();serial++;worker?.terminate();worker=null;recKey='';decisionKey='';rec=null;loading=false;active=null;dlg.hidden=true;dlg.replaceChildren();}
 function isOpen(){return !dlg.hidden&&!!active;}
 function close(){stop();if(inWorkspace()&&workspaceTab==='pairing')selectWorkspaceTab('summary');}
-function refresh(){const c=getContext(),workspace=inWorkspace();open.hidden=workspace||matrixMode||who()?.role!=='captain';open.disabled=!c;
- const wants=workspace&&workspaceTab==='pairing'&&who()?.role==='captain';
+function refresh(){const c=getContext(),workspace=inWorkspace();open.hidden=workspace||matrixMode||!pairingEnabled();open.disabled=!c;
+ const wants=workspace&&workspaceTab==='pairing'&&pairingEnabled();
  if(!c){stop();if(wants){dlg.hidden=false;dlg.append(el('h2','Appariement'),el('p','Enregistre d’abord une rencontre dans le Résumé.','muted'));}return;}
  if(workspace&&!wants){if(!dlg.hidden)stop();return;}
  if(!workspace&&dlg.hidden)return;
