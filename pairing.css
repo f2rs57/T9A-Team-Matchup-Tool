@@ -664,7 +664,7 @@
 /* Navigation and reading panels use independent widths from the pairing board. */
 @media(min-width:851px){
   body.team-workspace main > header,
-  body.team-workspace :is(#notice,#demoBanner,#contextSection,#workspaceTabs,#summaryPanel),
+  body.team-workspace :is(#notice,#demoBanner,#contextSection,#workspaceNavigation,#summaryPanel),
   body.team-workspace #pairingDialog > :is(.p-heading-row,.p-strategies,.p-steps,.p-demo-guide) {
     width:calc(100% - 96px);max-width:1120px;margin-inline:auto;
   }
@@ -762,7 +762,7 @@ body.team-workspace main > header #headerTitle {align-items:start;}
 body[data-workspace-view=pairing] .p-toolbar .workspace-focus {grid-column:2;grid-row:2;justify-self:end;}
 #matrixSection > .workspace-focus {float:right;margin:0 0 2px 4px;}
 body.workspace-focused main > :is(header,#demoBanner),body.workspace-focused #contextSection,
-  body.workspace-focused #workspaceTabs,body.workspace-focused .site-brand {display:none;}
+  body.workspace-focused #workspaceNavigation,body.workspace-focused .site-brand {display:none;}
 body.workspace-focused main {padding-block:5px;margin-block:0;}
 body.workspace-focused .workspace-focus[aria-pressed=true] {background:#e3ebdf;}
 body.workspace-focused #summaryPanel {clear:both;}
@@ -1198,7 +1198,7 @@ body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tourname
 /* 0.11.7 — Sceau doré : état stable et action destructive au survol. */
 #adminPanelLinks .access-action.access-pairing{
  display:inline-grid;place-items:center;min-height:30px;flex-shrink:0;
- border:1px solid #aa8642;border-radius:5px;color:#806024;
+ border:1px solid #aa8642;border-radius:10px;color:#806024;
  background:linear-gradient(180deg,#fff8e9,#f2e5c7);
  box-shadow:inset 0 1px 0 #fff9ee,0 1px 2px #80602420;
  font-weight:600;transition:background .15s,color .15s,border-color .15s,box-shadow .15s;
@@ -1228,3 +1228,135 @@ body.admin-workspace :is(#app,#admin,#adminPanelTournaments,#existingTournaments
 body.admin-workspace #tournamentList { grid-template-columns:minmax(0,1fr); }
 body.admin-workspace #tournamentList > .tournament-accordion { width:100%; min-width:0; max-width:100%; }
 body.admin-workspace #adminPanelLinks { min-width:0; max-width:100%; }
+
+/* 0.11.9 — menu des équipes ancré sous le champ et identité de matrice sur deux niveaux. */
+#adminPanelLinks .team-picker{position:relative;display:grid;gap:6px;min-width:0;align-self:end;}
+#adminPanelLinks .team-picker-label{color:#655b4a;font-size:13px;font-weight:600;}
+body.admin-workspace #adminPanelLinks #linkTeamToggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:36px;padding:6px 15px 6px 10px;text-align:left;background:#fffaf4;border:1px solid #ded2bc;box-shadow:none;font-weight:400;border-radius:10px;transform:none;}
+#linkTeamCurrent{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#linkTeamToggle svg{flex:none;color:#766044;}
+#linkTeamToggle[aria-expanded=true] svg{transform:rotate(180deg);}
+#adminPanelLinks #linkTeamMenu{position:absolute;inset:auto 0 auto 0;top:calc(100% + 4px);z-index:30;background:#fffaf4;border:1px solid #cdbb9e;border-radius:10px;box-shadow:0 6px 18px #46321f25;padding:4px;max-height: min(320px,55dvh);overflow-y:auto;overscroll-behavior:contain;}
+#adminPanelLinks #linkTeamMenu[hidden],#adminPanelLinks #linkTeam[hidden]{display:none!important;}
+body.admin-workspace #adminPanelLinks .team-picker-option{display:block;width:100%;text-align:left;padding:7px 10px;min-height:31px;border:0;border-radius:5px;background:transparent;box-shadow:none;font:400 13px/1.3 Arial,sans-serif;transform:none;}
+body.admin-workspace #adminPanelLinks .team-picker-option:is(:hover,:focus-visible,[aria-selected=true]){background:#e8ddc7;color:#39332b;outline:none;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person{background:transparent;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > .matrix-id{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "faction";justify-items:center;gap:2px;--emblem:12px;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .faction-line{display:flex;align-items:center;justify-content:center;gap:3px;max-width:100%;padding-inline:1px;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .faction-divider{display:inline-block;flex:none;color:#a89c87;font:400 10px/1 Arial,sans-serif;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .index-handle>.captain-star{position:static;transform:none;margin-right:2px;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .faction-text{text-align:left;}
+#pairingDialog .p-board .p-matrix{--matrix-row-height:46px;--faction-size:10px;}
+@media(min-width:1024px){#pairingDialog .p-active-board .p-layout .p-matrix{--matrix-row-height:max(46px,calc((100cqh - 1px)/var(--matrix-rows) - 1px));}#pairingDialog .p-active-board .p-layout .p-matrix-wrap{min-height:calc(var(--matrix-rows)*47px + 1px);}}
+@container(max-width:460px){body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > .matrix-id{--emblem:10px;--faction-size:9px;gap:1px;}body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .faction-line{gap:2px;}}
+
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th {background:transparent;}
+
+/* 0.11.10 preview: progression by validated pairing phase and focus view. */
+#pairingDialog .p-cycle-progress{width:100%;max-width:1120px;margin:0 auto 3px;padding:8px 12px 7px;border:1px solid #d5c6a9;border-radius:8px;background:#f8f4e9;display:grid;gap:6px;box-sizing:border-box;color:#625139;}
+#pairingDialog .p-cycle-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px;}
+#pairingDialog .p-cycle-top strong{font:700 15px Georgia,serif;color:#44372b;}
+#pairingDialog .p-cycle-track{display:flex;gap:6px;}
+#pairingDialog .p-cycle-group{flex:1;min-width:0;display:grid;gap:3px;text-align:center;}
+#pairingDialog .p-cycle-bars{display:flex;gap:2px;height:10px;border-radius:3px;overflow:hidden;}
+#pairingDialog .p-cycle-bars i{display:block;flex:1;background:#e5dfd1;}
+#pairingDialog .p-cycle-bars i.past{background:#789168;}
+#pairingDialog .p-cycle-bars i.current{background:#d6bb80;box-shadow:inset 0 0 0 1px #b08a45;}
+#pairingDialog .p-cycle-group small{font-size:10px;color:#8a7f6d;}
+#pairingDialog .p-cycle-group.current small{font-weight:700;color:#76551f;}
+#pairingDialog .p-cycle-steps{display:flex;justify-content:center;gap:clamp(7px,3vw,34px);font-size:11px;}
+#pairingDialog .p-cycle-steps>span{display:flex;align-items:center;gap:4px;color:#8d8270;white-space:nowrap;}
+#pairingDialog .p-cycle-steps>span b{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#e8e2d5;font:600 10px Arial;}
+#pairingDialog .p-cycle-steps>span.current{font-weight:700;color:#70501c;}
+#pairingDialog .p-cycle-steps>span.current b{background:#ad8847;color:white;}
+#pairingDialog .p-cycle-steps>span.past{color:#536b47;}
+#pairingDialog .p-cycle-steps>span.past b{background:#dce7d4;color:#536b47;}
+#pairingDialog .p-team-edge.away{position:relative;}
+#pairingDialog .p-focus{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;border:1px solid #c8bba2;border-radius:8px;padding:5px 9px;min-height:31px;background:#f5efe2;color:#6b5634;box-shadow:none;font:600 11px/1 Arial,sans-serif;}
+#pairingDialog .p-focus svg{width:15px;height:15px;flex:none;}
+#pairingDialog .p-focus:hover{background:#e8dcc0;}
+@media(min-width:851px){body.team-workspace #pairingDialog>.p-cycle-progress{width:calc(100% - 96px);}#pairingDialog .p-team-edge.away .p-focus{position:absolute;right:clamp(15px,3vw,60px);}}
+body.workspace-focused[data-workspace-view=pairing] main > :is(header,#demoBanner),body.workspace-focused[data-workspace-view=pairing] :is(#contextSection,#workspaceNavigation,.site-brand),body.workspace-focused[data-workspace-view=pairing] #pairingDialog > :is(.p-heading-row,.p-strategies,.p-demo-guide){display:none!important;}
+body.workspace-focused[data-workspace-view=pairing] main{margin-block:0;padding-block:5px;}
+body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-focus{position:fixed;top:max(8px,env(safe-area-inset-top));right:12px;z-index:25;background:#f0e2c7;box-shadow:0 2px 6px #49372126;}
+@media(max-width:520px){#pairingDialog .p-cycle-progress{padding:6px 7px;gap:4px;}#pairingDialog .p-cycle-steps{gap:7px;font-size:10px;}#pairingDialog .p-cycle-steps>span{gap:3px;}#pairingDialog .p-cycle-bars{height:8px;}#pairingDialog .p-team-edge.away:before,#pairingDialog .p-team-edge.away:after{width:12px;}#pairingDialog .p-focus{min-height:36px;font-size:10px;padding:4px 6px;}body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-cycle-progress{padding-top:46px;}}
+
+@media(min-width:521px){body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-focus{top:8px;right:12px;}body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-cycle-top{padding-right:100px;}}
+
+/* 0.11.10: single-line names, original faction codes, complete card captions. */
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > .matrix-id:first-child{justify-items:start;text-align:left;padding-inline:4px;overflow:hidden;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .faction-line{justify-content:flex-start;justify-self:start;padding:0;gap:3px;width:max-content;max-width:none;white-space:nowrap;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id :is(.faction-text,.faction-full,.faction-code,.tmt-player-name,.index-handle){white-space:nowrap;overflow-wrap:normal;word-break:normal;text-align:left;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .index-handle{transform-origin:left center;display:inline-block;width:max-content;max-width:none;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .tmt-player-name{justify-self:start;max-width:none;width:max-content;overflow:visible;}
+#pairingDialog .p-active-board .p-card{grid-template-rows:16px minmax(0,1fr) minmax(20px,auto);overflow:hidden;}
+#pairingDialog .p-active-board .p-card .p-name{width:max-content;max-width:none;min-width:0;white-space:nowrap;overflow:visible;overflow-wrap:normal;transform-origin:center;justify-self:center;line-height:1.05;}
+#pairingDialog .p-active-board .p-card .p-code{font:600 clamp(7px,.8vw,10px)/1.02 Georgia,serif;letter-spacing:0;white-space:normal;overflow-wrap:normal;text-align:center;padding:1px 2px;width:100%;max-width:100%;box-sizing:border-box;align-self:end;}
+#pairingDialog .p-active-board .p-pool .p-cards .p-card{margin-inline:0;}
+#pairingDialog .p-active-board .p-pool{width:min(100%,1120px);}
+#pairingDialog .p-active-board .p-pool .p-cards{width:100%;display:flex;flex-wrap:wrap;justify-content:space-evenly;overflow:visible;gap:5px;}
+#pairingDialog .p-cycle-progress{width:min(100%,1120px);margin:8px auto 0;padding:9px 12px;}
+#pairingDialog .p-cycle-gauge{height:9px;background:#e5ddcd;border-radius:20px;overflow:hidden;}
+#pairingDialog .p-cycle-gauge i{display:block;height:100%;background:#a28447;border-radius:20px;transition:width .2s ease;}
+#pairingDialog .p-cycle-group{padding:5px 6px;background:#f5f1e8;border-radius:5px;}
+#pairingDialog .p-cycle-group.current{background:#efe4cb;}
+#pairingDialog .p-cycle-icons{display:flex;justify-content:space-evenly;gap:2px;}
+#pairingDialog .p-cycle-icon{display:grid;justify-items:center;gap:2px;color:#b5aa94;}
+#pairingDialog .p-cycle-icon svg{width:20px;height:20px;}
+#pairingDialog .p-cycle-icon.past{color:#74865c;}
+#pairingDialog .p-cycle-icon.current{color:#9a7431;font-weight:700;}
+#pairingDialog .p-cycle-status{text-align:center;font-size:11px;color:#79633b;}
+body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-cycle-progress{padding:9px 12px;}
+body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-cycle-top{padding-right:0;}
+#pairingDialog .p-rotate-hint{display:none;}
+@media (max-width:700px) and (orientation:portrait){#pairingDialog .p-rotate-hint{display:block;text-align:center;font-size:11px;color:#79633b;margin:0 0 4px;}}
+@media (orientation:landscape) and (max-height:600px){
+ #pairingDialog .p-active-board{--card-width:clamp(42px,8.5vw,76px)!important;}
+ #pairingDialog .p-active-board .p-pool .p-cards{display:grid;grid-template-columns:repeat(var(--pool-count,8),minmax(0,1fr));gap:4px;justify-items:center;}
+ #pairingDialog .p-active-board .p-pool .p-cards .p-card{width:min(100%,var(--card-width));max-width:100%;min-width:0;}
+ #pairingDialog .p-active-board .p-pool{position:static!important;padding:3px;}
+ #pairingDialog .p-active-board .p-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;width:100%;margin-inline:0;}
+ #pairingDialog .p-active-board .p-matrix-panel,#pairingDialog .p-active-board .p-center{min-width:0;width:100%;}
+ #pairingDialog .p-active-board .p-center .p-lane{grid-template-columns:minmax(0,1fr) 22px repeat(2,minmax(0,1fr));gap:3px;}
+ #pairingDialog .p-active-board .p-card .p-code{font-size:7px;}
+ #pairingDialog .p-active-board .p-decision{position:static;}
+ #pairingDialog .p-active-board .p-matrix{--matrix-row-height:35px;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{padding-top:36px;}
+}
+/* Explicit order across legacy mobile layouts. Progress is always below the lower pool. */
+#pairingDialog .p-active-board > .p-rotate-hint{order:-1;}
+#pairingDialog .p-active-board > .p-pool.away{order:0;}
+#pairingDialog .p-active-board > .p-team-edge.away{order:1;}
+#pairingDialog .p-active-board > .p-layout{order:2;}
+#pairingDialog .p-active-board > .p-team-edge.own{order:5;}
+#pairingDialog .p-active-board > .p-pool.own{order:6;}
+#pairingDialog .p-active-board > .p-help{order:7;}
+#pairingDialog .p-active-board > .p-cycle-progress{order:8;}
+#pairingDialog .p-active-board > .p-results{order:9;}
+#pairingDialog .p-active-board > :is(.p-legend,.p-footnote){order:10;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th,body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person{background:transparent!important;}
+@media (orientation:landscape) and (max-height:600px){
+ #pairingDialog .p-active-board .p-layout > .p-matrix-panel{order:0;position:static;}
+ #pairingDialog .p-active-board .p-layout > .p-center{display:flex;order:1;gap:4px;}
+ #pairingDialog .p-active-board .p-center .p-lane{order:0;}
+ #pairingDialog .p-active-board .p-center .p-decision{order:1;}
+}
+
+/* Stable two-line identity: same nickname and faction baselines regardless of fitted font size. */
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > .matrix-id:first-child {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:'name' 'faction';
+  grid-template-rows:16px 14px;align-content:center;align-items:center;justify-items:start;
+  padding:0 4px;gap:2px;--emblem:13px;--faction-size:10px;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix).p-matrix th .person > .matrix-id:first-child {
+  grid-template-rows:14px 11px;padding:0 4px;gap:2px;--emblem:10px;--faction-size:8px;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .tmt-player-name {
+  grid-area:name;align-self:center;line-height:1!important;position:relative;inset:auto;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .faction-line {
+  grid-area:faction;align-self:center;display:flex;position:static;align-items:center;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .faction-icon {
+  position:static;inset:auto;transform:none;
+}

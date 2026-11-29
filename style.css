@@ -328,3 +328,15 @@ body main > header .tmt-brand-logo {margin:0;}
   body.team-workspace main > header,body main > header {width:100%;padding:var(--corner-inset) var(--corner-inset) 6px;}
   body.team-workspace main > header #headerTitle {padding:0;}
 }
+
+/* Round selector shares the tab row, outside the tablist. */
+#workspaceNavigation:not([hidden]){display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid #cfbfa2;margin:0 0 18px;min-width:0;}
+#workspaceNavigation #workspaceTabs{margin:0;border-bottom:0;min-width:0;flex-wrap:wrap;}
+#workspaceNavigation #workspaceTabs .workspace-tab{margin-bottom:-1px;}
+#workspaceRoundSlot{flex:none;padding-bottom:5px;margin-left:auto;}
+#workspaceRoundSlot .workspace-round-field{display:block;font-size:0;}
+#workspaceRoundSlot select{font-size:13px;font-weight:600;min-height:32px;width:116px;padding:5px 25px 5px 10px;border:1px solid #d6c6a9;border-radius:8px;background-color:#f5efe2;color:#44372b;}
+.team-workspace #contextSection>.grid:not(:has(>label:not(.manage-field))){min-width:0;}
+@media(max-width:600px){#workspaceNavigation:not([hidden]){gap:7px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px;}#workspaceNavigation #workspaceTabs{gap:4px;flex:1 1 auto;}#workspaceNavigation #workspaceTabs .workspace-tab{font-size:12px;padding:6px 8px;}#workspaceRoundSlot select{width:93px;font-size:12px;padding-left:7px;padding-right:17px;}#workspaceRoundSlot{padding-bottom:4px;}}
+
+body.team-workspace #roundTitle{display:none;}

@@ -147,7 +147,7 @@ function installArmyTooltip(){
 installArmyTooltip();
 
 function person(p){
- const b=el('button',null,'person'), code=factionCodes[p.faction]||'?', faction=factionLabel(p.faction);
+ const b=el('button',null,'person short-faction'), code=factionCodes[p.faction]||'?', faction=factionLabel(p.faction);
  const name=playerNameNode(p), handle=el('span',null,'index-handle');
  b.dataset.nickname=name.title;b.dataset.armyPlayer=p.id;name.removeAttribute('title');
  name.querySelector('.captain-star')?.removeAttribute('title');
@@ -155,13 +155,12 @@ function person(p){
  b.type='button';b.dataset.faction=code;b.style.setProperty('--faction-tint',factionTints[code]||'#ede9df');
  const identity=el('span',null,'matrix-id'),line=el('span',null,'faction-line'),text=el('span',null,'faction-text');
  text.append(el('span',faction,'faction-full'),el('span',code,'faction-code'));
- line.append(iconFor(p),text);identity.append(name,line);b.append(identity);
+ const divider=el('span','|','faction-divider');divider.setAttribute('aria-hidden','true');line.append(iconFor(p),divider,text);identity.append(name,line);b.append(identity);
  b.setAttribute('aria-label',b.dataset.nickname+' · '+faction+(isCaptain(p)?' · Capitaine':''));
  b.onclick=()=>{$('listTitle').textContent=p.name+' · '+faction+' · '+(p.army_points??'—')+' pts';$('listText').textContent=p.army_list;$('listDialog').showModal();};
  return b;
 }
 // Every estimate stays on the table. A short header links to its full name below if space runs out.
-const matrixMeasure=document.createElement('canvas').getContext('2d');
 function fitMatrix(frame){
  const table=frame.querySelector('table');
  let key=frame.nextElementSibling?.matches('.matrix-key')?frame.nextElementSibling:null;
@@ -172,75 +171,22 @@ function fitMatrix(frame){
  const players=Array.from(table.tBodies[0].rows,tr=>tr.cells[0].querySelector('.person'));
  // The browser lays out equally sized columns. Names are fitted to the resulting cell, never the reverse.
  const buttons=[...players,...opponents];
- const font=getComputedStyle(opponents[0].querySelector('.tmt-player-name'));
- const cellWidth=header.cells[0].getBoundingClientRect().width;
- const base=frame.clientWidth<=460?10:table.id==='matrix'?13:11;
- const sideEmblem=document.documentElement.dataset.tile==='shield';
- const nameSpace=cellWidth-(sideEmblem?(frame.clientWidth<=460?15:22):0);
- // Use one type treatment for the whole grid. Only condense it if another name then fits.
- let scale=1,tracking=0;
- function setType(size,compact){
-   scale=compact ? 0.82 : 1;
-   tracking=compact ? -0.22 : 0;
-   table.style.setProperty('--matrix-name-size',size+'px');
-   table.style.setProperty('--matrix-name-scale',String(scale));
-   table.style.setProperty('--matrix-tracking',tracking+'px');
-   matrixMeasure.font=font.fontWeight+' '+size+'px '+font.fontFamily;
- }
- function nameWidth(b){
-   const nick=b.querySelector('.tmt-player-name'),text=b.dataset.nickname;
-   const ink=matrixMeasure.measureText(text).width+Array.from(text).length*tracking;
-   return (ink+(nick.querySelector('.captain-star')?23:0))*scale+2;
- }
- setType(base,false);
- const missingAtBase=buttons.filter(b=>nameWidth(b)>nameSpace);
- if(missingAtBase.length){
-   setType(10,false);
-   const missingAtTen=missingAtBase.filter(b=>nameWidth(b)>nameSpace);
-   if(missingAtTen.length){
-     setType(10,true);
-     if(missingAtTen.every(b=>nameWidth(b)>nameSpace))setType(missingAtTen.length<missingAtBase.length?10:base,false);
-   }
- }
- const missing=[];
- function label(b,short,coded){
-   let ref=b.querySelector('.matrix-ref');
-   if(!ref){ref=el('span',null,'matrix-ref');ref.setAttribute('aria-hidden','true');b.querySelector('.matrix-id').append(ref);}
-   ref.textContent=short;
-   if(b.querySelector('.captain-star')){const star=el('span','★','matrix-key-star');ref.prepend(star);}
-   b.classList.toggle('coded',coded);
-   if(coded)missing.push({b,short});
- }
- players.forEach((b,i)=>label(b,String.fromCharCode(65+i),nameWidth(b)>nameSpace));
- opponents.forEach((b,i)=>label(b,String(i+1),nameWidth(b)>nameSpace));
+ const base=table.id==='matrix'?(frame.clientWidth<=460?12:14):12;
+ table.style.setProperty('--matrix-name-size',base+'px');
+ table.style.setProperty('--matrix-name-scale','1');
+ table.style.setProperty('--matrix-tracking','0px');
+ // Individual fitting: keep full nickname on a single line, never substitute a player code.
  for(const button of buttons){
-   const label=button.querySelector('.faction-full');
-   const style=getComputedStyle(label.parentElement);
-   matrixMeasure.font=style.fontSize+' '+style.fontFamily;
-   const icon=button.querySelector('.faction-line > :first-child');
-   const emblemSpace=document.documentElement.dataset.tile==='seal'?0:icon.getBoundingClientRect().width+3;
-   const identity=button.querySelector('.matrix-id');
-   const padding=sideEmblem?6:2;
-   const room=identity.clientWidth-emblemSpace-padding;
-   const fits=line=>matrixMeasure.measureText(line).width<=room;
-   let wraps=1,current='';
-   for(const word of label.textContent.split(/ +/)){
-     if(!fits(word)){wraps=Infinity;break;}
-     const next=current?current+' '+word:word;
-     if(current&&!fits(next)){wraps++;current=word;}else current=next;
-   }
-   const available=identity.clientHeight-parseFloat(getComputedStyle(button.querySelector('.tmt-player-name')).lineHeight)-2;
-   const maxLines=Math.min(2,Math.floor(available/parseFloat(style.lineHeight)));
-   button.classList.toggle('short-faction',wraps>maxLines);
+   button.classList.remove('coded');
+   const identity=button.querySelector('.matrix-id'),nick=button.querySelector('.tmt-player-name'),handle=nick.querySelector('.index-handle');
+   const room=Math.max(1,identity.clientWidth-8);
+   nick.style.fontSize=base+'px';handle.style.transform='none';
+   const width=handle.scrollWidth;
+   if(width>room){nick.style.fontSize=Math.max(8,base*room/width)+'px';}
+   handle.style.transform='scaleX('+Math.min(1,room/Math.max(1,handle.scrollWidth))+')';
+   button.classList.add('short-faction');
  }
- if(!missing.length){key?.remove();return;}
- if(!key){key=el('div',null,'matrix-key');key.setAttribute('aria-label','Pseudonymes des joueurs repérés dans la matrice');frame.after(key);}
- key.style.setProperty('--matrix-name-size',font.fontSize);
- key.replaceChildren(...missing.map(({b,short})=>{
-   const item=el('button',null,'matrix-key-item');item.type='button';item.dataset.armyPlayer=b.dataset.armyPlayer;
-   item.append(el('b',short),el('span',b.dataset.nickname));
-   item.setAttribute('aria-label',short+' · '+b.getAttribute('aria-label'));item.onclick=()=>b.click();return item;
- }));
+ key?.remove();
 }
 let matrixLayoutFrame=0;
 function updateMatrixLayout(){
@@ -306,6 +252,8 @@ document.addEventListener('keydown',event=>{
    document.body.classList.remove('workspace-focused');syncWorkspaceFocus();
  }
 });
+const originalRoundParent=$('round').closest('label').parentElement;
+const roundLabelField=$('round').closest('label');
 const originalOpponentParent=$('opponent').closest('label').parentElement;
 const originalMatchParent=$('createMatch').parentElement;
 const scenarioPanel=$('contextSection').querySelector('.scenario-panel'),scenarioHome=scenarioPanel.parentElement;
@@ -318,7 +266,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&accountToggle.getAt
 function renderWorkspace(w){const enabled=inWorkspace(),captain=enabled&&w?.role==='captain';
  document.body.classList.toggle('team-workspace',enabled);document.body.classList.toggle('captain-workspace',captain);
  syncWorkspaceFocus();positionDemoBanner(enabled&&['pairing','summary'].includes(workspaceTab)||matrixMode);
- $('workspaceTabs').hidden=!enabled;$('tabPairing').hidden=!captain||!pairingEnabled();$('tabLinks').hidden=!captain;
+ $('workspaceNavigation').hidden=!enabled;$('workspaceTabs').hidden=!enabled;
+ if(enabled){if(roundLabelField.parentElement!==$('workspaceRoundSlot'))$('workspaceRoundSlot').append(roundLabelField);}else if(roundLabelField.parentElement!==originalRoundParent){originalRoundParent.insertBefore(roundLabelField,originalRoundParent.querySelector('label:has(#opponent)'));}
+ roundLabelField.classList.toggle('workspace-round-field',enabled);$('tabPairing').hidden=!captain||!pairingEnabled();$('tabLinks').hidden=!captain;
  if(workspaceTab==='pairing'&&!pairingEnabled()){workspaceTab='summary';document.body.classList.remove('workspace-focused');syncWorkspaceFocus();}
  if(!captain&&['pairing','links'].includes(workspaceTab))workspaceTab='summary';
  document.body.dataset.workspaceView=enabled?workspaceTab:matrixMode?'matrix':'';
@@ -341,7 +291,7 @@ let scenarioBusy=false;
 const captainLinks=new Map(),linkStatuses=new Map(); // raw tokens in memory only, never persisted
 const adminLinkMode=()=>!!(session&&data?.admin&&!matrixMode&&adminTab==='tournaments'&&linkTournament);
 const inviteTeamId=()=>data?.admin?linkTeam:context.team;
-function adminButtonStates(){const ready=adminLinkMode()&&online&&!busy&&!linkBusy&&!!linkTeam&&data.teams.some(t=>t.id===linkTeam&&t.tournament_id===linkTournament);$('inviteCaptain').disabled=!ready;$('revokeCaptain').disabled=!ready;$('linkTournament').disabled=linkBusy;$('linkTeam').disabled=linkBusy||linkStatusBusy||!linkTournament||!online||$('linkTeam').options.length<=1;$('generateNewTeamLink').disabled=linkBusy||linkStatusBusy||busy||!online||!$('linkTeam').value||linkStatuses.get($('linkTeam').value)!==false;$('refreshLinkStatuses').disabled=!adminLinkMode()||!online||!linkTournament||linkStatusBusy||linkBusy;for(const b of $('adminAccessList').querySelectorAll('[data-access-team]')){const blocked=!adminLinkMode()||!online||busy||linkBusy||linkStatusBusy; b.disabled=b.classList.contains('access-details')?linkBusy:blocked||(b.classList.contains('access-pairing')&&b.dataset.settingKnown!=='true')||(b.classList.contains('access-revoke')&&linkStatuses.get(b.dataset.accessTeam)!==true);}}
+function adminButtonStates(){const ready=adminLinkMode()&&online&&!busy&&!linkBusy&&!!linkTeam&&data.teams.some(t=>t.id===linkTeam&&t.tournament_id===linkTournament);$('inviteCaptain').disabled=!ready;$('revokeCaptain').disabled=!ready;$('linkTournament').disabled=linkBusy;$('linkTeam').disabled=linkBusy||linkStatusBusy||!linkTournament||!online||$('linkTeam').options.length<=1;syncTeamPicker();$('generateNewTeamLink').disabled=linkBusy||linkStatusBusy||busy||!online||!$('linkTeam').value||linkStatuses.get($('linkTeam').value)!==false;$('refreshLinkStatuses').disabled=!adminLinkMode()||!online||!linkTournament||linkStatusBusy||linkBusy;for(const b of $('adminAccessList').querySelectorAll('[data-access-team]')){const blocked=!adminLinkMode()||!online||busy||linkBusy||linkStatusBusy; b.disabled=b.classList.contains('access-details')?linkBusy:blocked||(b.classList.contains('access-pairing')&&b.dataset.settingKnown!=='true')||(b.classList.contains('access-revoke')&&linkStatuses.get(b.dataset.accessTeam)!==true);}}
 function showAdminLink(){$('inviteResult').querySelector('small').textContent='Lien d’équipe à transmettre en privé à la personne chargée de l’équipe. Il reste valable jusqu’à sa désactivation ou son renouvellement.';const url=captainLinks.get(linkTeam)||'';$('inviteLink').value=url;$('inviteResult').hidden=!url;const help=$('adminLinkCopyHelp');if(help){help.hidden=!!url||linkStatuses.get(linkTeam)!==true;} }
 function selectAccessTeam(id){linkTeam=id;showAdminLink();$('invites').hidden=false;renderAdminAccessList();renderMembers();adminButtonStates();}
 async function toggleTeamPairing(id){
@@ -358,12 +308,12 @@ function renderAdminAccessList(){const box=$('adminAccessList'),host=$('adminInv
  for(const t of activeTeams){
   const member=data.members.find(m=>m.team_id===t.id&&m.role==='captain'),captain=member||(data.captains||[]).find(m=>m.team_id===t.id),p=captain&&roster(t.id).find(x=>x.id===captain.player_id),known=linkStatuses.get(t.id),group=el('div',null,'admin-team-group'),row=el('div',null,'tournament-item admin-access-item'),desc=el('div',null,'grow');desc.append(el('strong',t.name));const state=known===true?'Lien d’équipe actif':known===false?'Aucun lien d’équipe actif':'Statut non vérifié';desc.append(el('small',[state,p?'Capitaine : '+(p.nickname||p.name):captain?'Capitaine : profil à choisir':'Capitaine non identifié'].join(' · ')));if(t.id===linkTeam)row.classList.add('access-selected');row.append(desc);
   const actions=el('div',null,'access-actions');const button=(label,kind,fn,disabled=false)=>{const b=el('button',label,'access-action '+kind);b.type='button';b.dataset.accessTeam=t.id;b.disabled=disabled;b.onclick=fn;actions.append(b);return b;};
-  button(known===true?'Renouveler le lien':known===false?'Générer le lien':'Générer / renouveler','access-generate',()=>{selectAccessTeam(t.id);$('inviteCaptain').click();});
-  const revoke=button('Désactiver','access-revoke',()=>{selectAccessTeam(t.id);$('revokeCaptain').click();},known!==true);revoke.title='Désactiver le lien d’équipe sans révoquer les accès déjà activés';
   const enabled=t.pairing_enabled===true,settingKnown=typeof t.pairing_enabled==='boolean';
   const pairing=button(null,'access-pairing',()=>action(()=>toggleTeamPairing(t.id)),!settingKnown);pairing.setAttribute('aria-pressed',String(enabled));pairing.dataset.settingKnown=String(settingKnown);pairing.title=settingKnown?(enabled?'Désactiver l’assistant d’appariement pour cette équipe':'Activer l’assistant d’appariement pour cette équipe'):'Migration SQL v0.11.6 requise';pairing.setAttribute('aria-label','Assistant d’appariement — '+(enabled?'activé ; désactiver':'désactivé ; activer'));
   const premiumState=(label,kind,remove=false)=>{const span=el('span',null,'premium-state '+kind);span.setAttribute('aria-hidden','true');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.65');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',remove?'M6 6l12 12M18 6L6 18':'M2 5l5 4 5-6 5 6 5-4-3 13H5L2 5zM5 21h14');svg.append(path);span.append(svg,el('span',label));return span;};
   pairing.append(premiumState(enabled?'Assistant activé':'Activer l’assistant','premium-normal'),premiumState('Désactiver l’assistant','premium-remove',true));
+  button(known===true?'Renouveler le lien':known===false?'Générer le lien':'Générer / renouveler','access-generate',()=>{selectAccessTeam(t.id);$('inviteCaptain').click();});
+  const revoke=button('Désactiver','access-revoke',()=>{selectAccessTeam(t.id);$('revokeCaptain').click();},known!==true);revoke.title='Désactiver le lien d’équipe sans révoquer les accès déjà activés';
   button(t.id===linkTeam?'Masquer':'Détails','access-details',()=>{if(linkTeam===t.id){linkTeam='';$('invites').hidden=true;renderAdminAccessList();renderMembers();adminButtonStates();}else selectAccessTeam(t.id);});
   if(captainLinks.has(t.id))button('Copier','access-copy',()=>action(async()=>{try{await navigator.clipboard.writeText(captainLinks.get(t.id));notify('Lien d’équipe copié.');}catch{selectAccessTeam(t.id);$('inviteLink').focus();$('inviteLink').select();notify('Copie manuellement le lien sélectionné.');}}));
   row.append(actions);group.append(row);if(t.id===linkTeam)group.append(host);box.append(group);
@@ -379,6 +329,15 @@ function renderAdmin(){const enabled=!!(data?.admin&&!matrixMode),isLinks=enable
 for(const [tab,suffix] of Object.entries(adminTabs))$('adminTab'+suffix).onclick=()=>selectAdminTab(tab);
 $('adminTabs').addEventListener('keydown',e=>{const tabs=Object.entries(adminTabs),i=tabs.findIndex(([t,s])=>$('adminTab'+s)===document.activeElement);if(i<0)return;const j=e.key==='ArrowRight'?(i+1)%tabs.length:e.key==='ArrowLeft'?(i+tabs.length-1)%tabs.length:e.key==='Home'?0:e.key==='End'?tabs.length-1:-1;if(j<0)return;e.preventDefault();selectAdminTab(tabs[j][0]);$('adminTab'+tabs[j][1]).focus();});
 $('linkTournament').onchange=()=>{linkTournament=$('linkTournament').value;linkTeam='';linkStatusEpoch++;linkStatusBusy=false;renderAdminLinkSelectors();renderMembers();void refreshAdminLinkStatuses(true);};
+// Accessible, downward-only team picker; the select remains the canonical form state.
+let teamPickerSignature='';
+function closeTeamPicker(focus=false){const toggle=$('linkTeamToggle'),menu=$('linkTeamMenu');menu.hidden=true;toggle.setAttribute('aria-expanded','false');if(focus&&!toggle.disabled)toggle.focus();}
+function syncTeamPicker(){const select=$('linkTeam'),toggle=$('linkTeamToggle'),menu=$('linkTeamMenu');toggle.disabled=select.disabled;const selected=select.selectedOptions[0];$('linkTeamCurrent').textContent=selected?.textContent||'— Sélectionner une équipe —';const signature=JSON.stringify(Array.from(select.options,o=>[o.value,o.textContent]));if(signature!==teamPickerSignature){teamPickerSignature=signature;closeTeamPicker();menu.replaceChildren();for(const option of select.options){if(!option.value)continue;const item=el('button',option.textContent,'team-picker-option');item.type='button';item.setAttribute('role','option');item.dataset.value=option.value;item.tabIndex=-1;item.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));closeTeamPicker(true);};menu.append(item);}}for(const item of menu.children)item.setAttribute('aria-selected',String(item.dataset.value===select.value));if(select.disabled)closeTeamPicker();}
+function openTeamPicker(last=false){const toggle=$('linkTeamToggle'),menu=$('linkTeamMenu');if(toggle.disabled||!menu.children.length)return;menu.hidden=false;toggle.setAttribute('aria-expanded','true');const selected=Array.from(menu.children).find(b=>b.getAttribute('aria-selected')==='true');(selected||(last?menu.lastElementChild:menu.firstElementChild))?.focus({preventScroll:true});}
+$('linkTeamToggle').onclick=()=>{$('linkTeamMenu').hidden?openTeamPicker():closeTeamPicker(true);};
+$('linkTeamToggle').onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openTeamPicker(e.key==='ArrowUp');}else if(e.key==='Escape')closeTeamPicker(true);};
+$('linkTeamMenu').onkeydown=e=>{const menu=$('linkTeamMenu'),items=Array.from(menu.children),i=items.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();closeTeamPicker(true);}else if(e.key==='Tab'){closeTeamPicker(true);}else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?items.length-1:Math.max(0,Math.min(items.length-1,i+(e.key==='ArrowDown'?1:-1)));items[next]?.focus();}else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key!==' '){const found=items.slice(i+1).concat(items.slice(0,i+1)).find(b=>b.textContent.toLocaleLowerCase('fr').startsWith(e.key.toLocaleLowerCase('fr')));if(found){e.preventDefault();found.focus();}}};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.team-picker'))closeTeamPicker();});
 $('linkTeam').onchange=()=>adminButtonStates();
 $('generateNewTeamLink').onclick=()=>{const id=$('linkTeam').value;if($('generateNewTeamLink').disabled||linkStatuses.get(id)!==false)return;selectAccessTeam(id);$('inviteCaptain').click();};
 $('refreshLinkStatuses').onclick=()=>void refreshAdminLinkStatuses(true);
@@ -553,7 +512,7 @@ window.addEventListener('storage',e=>{if(localDemo)return;if(e.key===sessionKey)
 window.addEventListener('hashchange',()=>{if(localDemo||new URLSearchParams(location.hash.slice(1)).get('local')==='1')location.reload();});
 window.addEventListener('beforeunload',e=>{if(roundDrafts.size){e.preventDefault();e.returnValue='';}});
 window.addEventListener('online',()=>reload());window.addEventListener('offline',()=>{if(localDemo)return;online=false;status();renderConflict();window.PairingUI?.syncStatus()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.11.8',{updateViaCache:'none'}).catch(e=>notify('Cache hors ligne indisponible : '+e.message));
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.11.10',{updateViaCache:'none'}).catch(e=>notify('Cache hors ligne indisponible : '+e.message));
 function startLocalDemo(guided=false){
  const tid=localDemo,own=tid+'-lux',away=tid+'-tuc',mid=tid+'-match';
  const players=window.TMTDemoSeed.map(p=>({...p,id:(p.team==='Luxembourg'?own:away)+'-'+p.display_order,team_id:p.team==='Luxembourg'?own:away,name:p.nickname}));

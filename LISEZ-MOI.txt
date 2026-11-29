@@ -1,3 +1,16 @@
+VERSION 0.11.10 BETA
+- Matrices Résumé, Estimations et Appariement : pseudo sur une ligne, alignement gauche, bloc centré verticalement, abréviation de faction systématique.
+- Cartes : pseudo sur une ligne, faction complète, pools sur une rangée en paysage.
+- Sélecteur de ronde à droite des onglets. Mode vue centrée et barre de progression C sous le pool inférieur.
+- Notifications tactiques : 0–3 et 17–20 seulement, à la sélection (risque/opportunité) puis à la validation.
+- Aucun SQL supplémentaire si la migration v0.11.6 est déjà exécutée.
+
+VERSION 0.11.9 BETA
+- Menu équipes ancré sous le champ, chevron espacé, assistant doré avant Renouveler et rayon 10px.
+- Matrices : pseudonyme puis emblème | faction ; abréviation seulement si espace insuffisant.
+- Aucun SQL supplémentaire après migration v0.11.6.
+- Variante cartes à valider séparément.
+
 MISE À JOUR 0.11.8 : largeur stable des accordéons, diagnostic de requête Supabase sans identifiants ni paramètres, récupération de session admin expirée sur déconnexion explicite. Aucun SQL supplémentaire.
 
 MISE À JOUR 0.11.7 : bouton Assistant d’appariement Sceau doré, couronne, état actif doré, survol rouge avec libellé de désactivation. Aucun SQL supplémentaire ; migration v0.11.6 requise si non installée.

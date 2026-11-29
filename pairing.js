@@ -38,9 +38,9 @@ function select(side,i){const s=active.state,mine=side==='own';if(!eligible(side
  else if(s.phase==='accept'){const k=mine?'x':'y';s[k]=s[k]===i?null:i;selected=s[k]===i;}
  clearSelectionToast();if(selected)notifySelection(side,i);persist();render();}
 function eligible(side,i){const s=active.state,mine=side==='own';if(!remaining(side).includes(i))return false;if(s.phase==='def')return true;if(s.phase==='offer')return i!==(mine?s.d:s.e)&&((mine?s.ours:s.theirs).length<2||(mine?s.ours:s.theirs).includes(i));if(s.phase==='accept')return (mine?s.ours:s.theirs).includes(i);return false;}
-function card(side,i,central=false){const s=active.state,p=active[side][i],mine=side==='own',sel=i===(mine?s.d:s.e)||(s.phase==='offer'&&(mine?s.ours:s.theirs).includes(i))||(s.phase==='accept'&&i===(mine?s.x:s.y));const suggested=!!rec?.[side]?.includes(i)&&!sel;const b=button('',()=>select(side,i),'p-card'+(sel||central?' selected':'')+(suggested?' recommended':'')+(!eligible(side,i)&&!central?' ineligible':''));const code=factionCodes[p.faction]||'?';b.dataset.faction=code;b.style.setProperty('--faction-tint',factionTints[code]||'#ede9df');const nick=playerNameNode(p,'span','p-name');nick.dataset.armyPlayer=p.id;nick.dataset.nickname=nick.title;nick.title='';nick.querySelector('.captain-star')?.removeAttribute('title');b.append(el('span',null,'p-aura'),nick,iconFor(p),el('span',code,'p-code'));b.disabled=!eligible(side,i);if(central&&!b.disabled){b.classList.add('p-central-action');}b.setAttribute('aria-pressed',String(sel));b.setAttribute('aria-label',name(p)+' · '+factionLabel(p.faction)+(suggested?' · Recommandé':'')+(sel?' · Sélectionné':''));b.title=name(p)+' · '+factionLabel(p.faction)+(central&&!b.disabled?' · '+(sel?'Cliquer pour retirer cette sélection':'Cliquer pour retenir cet attaquant'):'');return b;}
+function card(side,i,central=false){const s=active.state,p=active[side][i],mine=side==='own',sel=i===(mine?s.d:s.e)||(s.phase==='offer'&&(mine?s.ours:s.theirs).includes(i))||(s.phase==='accept'&&i===(mine?s.x:s.y));const suggested=!!rec?.[side]?.includes(i)&&!sel;const b=button('',()=>select(side,i),'p-card'+(sel||central?' selected':'')+(suggested?' recommended':'')+(!eligible(side,i)&&!central?' ineligible':''));const code=factionCodes[p.faction]||'?';b.dataset.faction=code;b.style.setProperty('--faction-tint',factionTints[code]||'#ede9df');const nick=playerNameNode(p,'span','p-name');nick.dataset.armyPlayer=p.id;nick.dataset.nickname=nick.title;nick.title='';nick.querySelector('.captain-star')?.removeAttribute('title');b.append(el('span',null,'p-aura'),nick,iconFor(p),el('span',factionLabel(p.faction),'p-code'));b.disabled=!eligible(side,i);if(central&&!b.disabled){b.classList.add('p-central-action');}b.setAttribute('aria-pressed',String(sel));b.setAttribute('aria-label',name(p)+' · '+factionLabel(p.faction)+(suggested?' · Recommandé':'')+(sel?' · Sélectionné':''));b.title=name(p)+' · '+factionLabel(p.faction)+(central&&!b.disabled?' · '+(sel?'Cliquer pour retirer cette sélection':'Cliquer pour retenir cet attaquant'):'');return b;}
 function slot(label){const box=el('div',null,'p-slot');box.append(el('b','+'),el('span',label));return box;}
-function pool(side){const box=el('div',null,'p-pool '+side),a=remaining(side);const cards=el('div',null,'p-cards');cards.dataset.count=a.length;for(const i of a)cards.append(card(side,i));box.append(cards);recommendationNote(box,side);return box;}
+function pool(side){const box=el('div',null,'p-pool '+side),a=remaining(side);const cards=el('div',null,'p-cards');cards.dataset.count=a.length;cards.style.setProperty("--pool-count",String(a.length));for(const i of a)cards.append(card(side,i));box.append(cards);recommendationNote(box,side);return box;}
 function lane(attackSide) {
  const s=active.state, mine=attackSide==='own';
  const defenceSide=mine?'away':'own', defender=mine?s.e:s.d;
@@ -126,7 +126,7 @@ function decisionBar(){
  controls.append(back,progress,next);bar.append(controls);
  return bar;
 }
-function extremeTitle(i,kind,confirmed=false){const player=name(active.own[i]);return kind==='truck'?(confirmed?player+' a bien été jeté sous le bus pour le bien de l’équipe. Merci à lui 👍':'Jeter '+player+' sous le bus 👍'):(confirmed?player+' est officiellement chauffeur de bus. À lui de rouler sur son adversaire ! 👍':'Mettre '+player+' au volant du bus 👍');}
+function extremeTitle(i,kind,confirmed=false){const player=name(active.own[i]);return kind==='truck'?(confirmed?player+' a bien été jeté sous le bus pour le bien de l’équipe. Merci à lui 👍':'Risque : mettre '+player+' sous le bus 👍'):(confirmed?player+' est officiellement chauffeur de bus. À lui de rouler sur son adversaire ! 👍':'Opportunité : mettre '+player+' au volant du bus 👍');}
 // Transient feedback belongs to the explicit user action, never to render() or a stored state.
 let selectionToast=null,selectionTimer=null;
 function clearSelectionToast(){clearTimeout(selectionTimer);selectionTimer=null;selectionToast?.remove();selectionToast=null;}
@@ -136,62 +136,28 @@ function showSelectionToast(items){
  for(const item of items){const box=el('div',null,'p-selection-message '+(item.kind==='basher'?'p-selection-basher':'p-selection-truck'));box.append(el('strong',extremeTitle(item.i,item.kind,!!item.confirmed)),el('small',item.detail));overlay.append(box);}
  document.body.append(overlay);selectionToast=overlay;selectionTimer=setTimeout(clearSelectionToast,3200);
 }
-// At the defender step the opponent needs two distinct, available attackers to force a 0–3.
-function badReplies(defender,opponents){
- return defender==null?[]:opponents.filter(j=>score(defender,j)==='0-3');
-}
-// Given the opponent's retained attacker, try both legal choices our captain can still make.
-// resolve() includes the automatic pairings in the three- and four-player finals.
-function forcedAtAcceptance(s){
- if(s.x==null||s.theirs.length!==2)return [];
- const outcomes=s.theirs.map(y=>PairingEngine.resolve(active.n,{...s,y}));
- return outcomes[0].filter(([i])=>outcomes.every(pairs=>
-   pairs.some(([player,j])=>player===i&&score(i,j)==='0-3')
- )).map(([i])=>i);
-}
+// A warning describes a possible forced reply; only final validation confirms a pairing.
+const bandKind=v=>v==='0-3'?'truck':v==='17-20'?'basher':null;
 const warnedPlayers=new Set();
-function truckItem(i,detail,confirmed=false){
- const key=active.key+'|'+active.state.matches.length+'|'+i;
- if(warnedPlayers.has(key))return null;
- warnedPlayers.add(key);return {i,kind:'truck',detail,confirmed};
-}
 function notifySelection(side,i){
- const s=active.state,mine=side==='own',items=[];
- function addBasher(a,b,hypothetical=false){
-   if(a!=null&&b!=null&&score(a,b)==='17-20')items.push({i:a,kind:'basher',detail:(hypothetical?'Scénario possible : ':'')+name(active.away[b])+' · 17-20'});
+ const s=active.state,items=[];
+ function add(player,kind,detail){if(player==null||!kind)return;const key=JSON.stringify([active.key,s.matches.length,s.phase,s.d,s.e,s.ours,s.theirs,s.x,s.y,player,kind]);if(warnedPlayers.has(key))return;warnedPlayers.add(key);items.push({i:player,kind,detail});}
+ function checkDefender(opponents,offered){if(s.d==null)return;for(const kind of ['truck','basher']){const replies=opponents.filter(j=>bandKind(score(s.d,j))===kind);if(replies.length<2)continue;const list=replies.slice(0,2).map(j=>name(active.away[j])+' ('+score(s.d,j)+')').join(' et ');add(s.d,kind,(offered?'Les deux réponses proposées sont dans cette fourchette : ':'Risque / opportunité : l’adversaire peut proposer deux réponses de cette catégorie : ')+list);}}
+ if(s.phase==='def')checkDefender(remaining('away').filter(j=>j!==s.e),false);
+ if(s.phase==='offer'){
+   if(s.theirs.length===2)checkDefender(s.theirs,true);
+   if(s.e!=null&&s.ours.length===2){const kinds=s.ours.map(a=>bandKind(score(a,s.e)));if(kinds[0]&&kinds[0]===kinds[1])for(const a of s.ours)add(a,kinds[0],'Les deux attaquants proposés sont dans cette catégorie contre '+name(active.away[s.e])+' ; seul celui retenu sera confirmé.');}
  }
- function warnDefender(replies,offered){
-   const bad=badReplies(s.d,replies);
-   if(bad.length<2)return;
-   const pair=bad.slice(0,2).map(j=>name(active.away[j])).join(' et ');
-   const msg=offered?'Les deux attaquants proposés sont à 0–3.':'L’adversaire peut proposer deux attaquants à 0–3.';
-   items.push(truckItem(s.d,msg+' '+pair+'.'));
+ if(s.phase==='accept'){
+   const xs=s.x==null?s.ours:[s.x],ys=s.y==null?s.theirs:[s.y];
+   const outcomes=xs.flatMap(x=>ys.map(y=>PairingEngine.resolve(active.n,{...s,x,y})));
+   if(outcomes.length)for(const [a,b] of outcomes[0]){const kind=bandKind(score(a,b));if(kind&&outcomes.every(pairs=>pairs.some(([u,v])=>u===a&&bandKind(score(u,v))===kind)))add(a,kind,'Toutes les issues encore possibles pour ce joueur sont dans cette catégorie ; en attente de validation.');}
  }
- if(s.phase==='def'){
-   warnDefender(remaining('away').filter(j=>j!==s.e),false);
-   if(mine){const hint=extremeHints('basher').find(h=>h.i===i&&h.j!==s.e);if(hint)addBasher(i,hint.j,true);}
- }else if(s.phase==='offer'){
-   if(mine)addBasher(i,s.e,true);
-   else {addBasher(s.d,i,true);warnDefender(s.theirs,true);}
- }else if(s.phase==='accept'){
-   if(mine){
-     addBasher(i,s.e);
-     for(const player of forcedAtAcceptance(s)){
-       items.push(truckItem(player,'Avec le choix adverse, les deux réponses possibles donnent 0–3 à '+name(active.own[player])+'.'));
-     }
-   }else {addBasher(s.d,i);warnDefender(s.theirs,true);}
- }
- if(items.some(Boolean))showSelectionToast(items.filter(Boolean));
+ if(items.length)showSelectionToast(items);
 }
 
 function confirmRound(){const s=active.state,add=PairingEngine.resolve(active.n,s);const lines=add.map(([i,j])=>name(active.own[i])+' contre '+name(active.away[j])+' · '+(score(i,j)||'…'));const left=active.n-s.matches.length;const explanation=left===3?'Les deux attaquants refusés s’affrontent.':left===4?'Chaque attaquant refusé affronte le joueur adverse non proposé.':'Les attaquants refusés réintègrent le pool pour le cycle suivant.';clearSelectionToast();if(!confirm('Voulez-vous valider l’appariement ?\n\n'+lines.join('\n')+'\n\n'+explanation))return;
- const forced=forcedAtAcceptance(s);
- const notifications=add.flatMap(([i,j])=>{
-   const range=score(i,j),detail=name(active.away[j])+' · '+range+' · Appariement validé';
-   if(range==='17-20')return [{i,kind:'basher',confirmed:true,detail}];
-   if(range==='0-3'&&forced.includes(i))return [truckItem(i,detail,true)].filter(Boolean);
-   return [];
- });
+ const notifications=add.flatMap(([i,j])=>{const range=score(i,j),kind=bandKind(range);return kind?[{i,kind,confirmed:true,detail:name(active.away[j])+' · '+range+' · Appariement validé'}]:[];});
  snapshot();const matches=[...s.matches,...add];active.state={...fresh(),matches,phase:matches.length===active.n?'done':'def'};persist();render();updateAdvice();showSelectionToast(notifications);
 }
 function validate(){if(!valid())return;clearSelectionToast();const s=active.state;if(s.phase==='accept'){confirmRound();return;}snapshot();delete s.truckNotice;delete s.basherNotice;s.phase=s.phase==='def'?'offer':'accept';persist();render();updateAdvice();}
@@ -199,9 +165,12 @@ function results(){const s=active.state,box=el('details',null,'p-results');box.o
 function matrixPanel(){const panel=el('aside',null,'p-matrix-panel'),h=el('div',null,'p-matrix-heading');h.append(el('h3','Matrice de l’équipe'),el('span',localDemo?'Démonstration · données locales':online?'Synchronisation automatique':'Hors ligne · données locales','p-sync'));panel.dataset.size=String(active.n);panel.style.setProperty('--matrix-rows',String(active.own.length+1));panel.append(h,el('p',active.ownName+' / '+active.awayName,'p-footnote'));const wrap=el('div',null,'p-matrix-wrap matrix-scroll'),tbl=el('table',null,'p-matrix');wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Matrice des estimations, adversaires en colonnes');tbl.setAttribute('aria-label','Matrice de l’équipe — estimations');tbl.style.setProperty('--cols',active.away.length+1);const header=el('tr');header.append(el('th',''));const a=remaining('own'),b=remaining('away');for(let j=0;j<active.away.length;j++){const th=el('th');th.scope='col';th.append(person(active.away[j]));if(!b.includes(j))th.classList.add('p-paired');header.append(th)}const thead=el('thead');thead.append(header);tbl.append(thead);const body=el('tbody');for(let i=0;i<active.own.length;i++){const tr=el('tr'),th=el('th');th.scope='row';th.append(person(active.own[i]));if(!a.includes(i))th.classList.add('p-paired');tr.append(th);for(let j=0;j<active.away.length;j++){const v=score(i,j),needed=a.includes(i)&&b.includes(j),paired=active.state.matches.some(m=>m[0]===i&&m[1]===j);const td=el('td',v||'…',color(v)|| (v?'legacy':'empty'));if(!needed)td.classList.add('p-paired');if(needed&&!labels.includes(v))td.classList.add('p-missing');if(paired){td.classList.add('p-confirmed');td.append(el('span','✓','p-matrix-check'))}td.title=name(active.own[i])+' / '+name(active.away[j])+': '+(v||'à renseigner')+(v&&!labels.includes(v)?' (ancienne fourchette)':'');tr.append(td)}body.append(tr)}tbl.append(body);wrap.append(tbl);panel.append(wrap);panel.append(el('p','Contour rouge : estimation à actualiser. ✓ : match validé. Survole un pseudo pour lire sa liste d’armée, ou clique pour ouvrir la fiche.','p-footnote'));return panel;}
 let layoutRequest=0;
 function spacePoolNames(board){
- const names=Array.from(board.querySelectorAll('.p-pool .p-name'));
- const widest=Math.max(0,...names.map(n=>n.offsetWidth));
- board.style.setProperty('--pool-name-width',widest+'px');
+ for(const card of board.querySelectorAll('.p-card')){
+   const nick=card.querySelector('.p-name');if(!nick)continue;
+   const room=Math.max(1,card.clientWidth-10);nick.style.fontSize='12px';nick.style.transform='none';
+   const width=nick.scrollWidth;if(width>room)nick.style.fontSize=Math.max(7,12*room/width)+'px';
+   nick.style.transform='scaleX('+Math.min(1,room/Math.max(1,nick.scrollWidth))+')';
+ }
 }
 function scheduleBoardLayout(){
  if(layoutRequest)return;
@@ -224,9 +193,10 @@ function scheduleBoardLayout(){
        board.style.setProperty('--card-width',size+'px');
      }
    }
+   spacePoolNames(board);
    const top=topPool.getBoundingClientRect().top,bottom=bottomPool.getBoundingClientRect().bottom;
    const height=document.documentElement.clientHeight,span=bottom-top;
-   const pin=span>height&&height>=370;
+   const pin=span>height&&height>=370&&!window.matchMedia('(orientation:landscape) and (max-height:600px)').matches;
    board.style.setProperty('--pool-height',bottomPool.offsetHeight+'px');
    board.style.setProperty('--top-pool-height',topPool.offsetHeight+'px');
    board.classList.toggle('p-pin-pools',pin);
@@ -238,15 +208,26 @@ window.addEventListener('resize',()=>{
  scheduleBoardLayout();
 });
 
+function cycleProgress(n,s){
+ const count=n===8?3:n===4?1:2,done=s.phase==='done',cycle=done?count:Math.min(count,Math.floor(s.matches.length/2)+1),phase=done?3:['def','offer','accept'].indexOf(s.phase),labels=['Défenseurs','Attaquants','Appariement'],completed=done?count*3:(cycle-1)*3+phase;
+ const box=el('div',null,'p-cycle-progress');const top=el('div',null,'p-cycle-top');top.append(el('strong','Progression de l’appariement'),el('span',done?count+'/'+count+' cycles terminés':'Cycle '+cycle+' / '+count));box.append(top);
+ const gauge=el('div',null,'p-cycle-gauge');gauge.setAttribute('role','progressbar');gauge.setAttribute('aria-label','Progression de l’appariement');gauge.setAttribute('aria-valuemin','0');gauge.setAttribute('aria-valuemax',String(count*3));gauge.setAttribute('aria-valuenow',String(completed));const fill=el('i');fill.style.width=(100*completed/(count*3))+'%';gauge.append(fill);box.append(gauge);
+ const track=el('div',null,'p-cycle-track');const icons=['M12 2 3 6v6c0 5 5 9 9 10 4-1 9-5 9-10V6z','M3 3l7 7m4 4 7 7M21 3l-7 7m-4 4-7 7M3 7l4-4m10 18 4-4M17 3l4 4M3 17l4 4','M2 12l5-5 5 3 5-3 5 5-5 7-5-3-5 3z M9 13l3 3 3-3'];
+ for(let c=0;c<count;c++){const group=el('div',null,'p-cycle-group'+(c+1===cycle&&!done?' current':''));group.append(el('small','Cycle '+(c+1)));const row=el('div',null,'p-cycle-icons');labels.forEach((label,i)=>{const index=c*3+i,state=index<completed?'past':index===completed&&!done?'current':'future';const cell=el('span',null,'p-cycle-icon '+state);cell.title=label;cell.setAttribute('aria-label',label+' '+(state==='past'?'validé':state==='current'?'en cours':'à venir'));if(state==='current')cell.setAttribute('aria-current','step');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',state==='past'?'M5 12l4 4 10-10':icons[i]);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');svg.append(path);cell.append(svg,el('small',['Déf.','Att.','App.'][i]));row.append(cell);});group.append(row);track.append(group);}
+ box.append(track,el('div',done?'Tous les appariements sont validés':'Étape en cours : '+labels[phase]+' · '+s.matches.length+' / '+n+' matchs validés','p-cycle-status'));return box;
+}
+function syncPairingFocus(){const b=dlg.querySelector('.p-focus');if(!b)return;const focused=document.body.classList.contains('workspace-focused');b.setAttribute('aria-pressed',String(focused));b.querySelector('span').textContent=focused?'Quitter la vue':'Centrer la vue';b.title=focused?'Revenir aux onglets':'Agrandir et centrer le plateau';}
+function pairingFocusButton(){const b=button('',()=>{const focused=document.body.classList.toggle('workspace-focused');syncPairingFocus();syncWorkspaceFocus();scheduleBoardLayout();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!focused){window.scrollTo({top:0,behavior:'instant'});return;}const board=dlg.querySelector('.p-active-board');if(!board)return;const a=board.querySelector('.p-pool.away'),z=board.querySelector('.p-pool.own');board.classList.remove('p-pin-pools');const top=a.getBoundingClientRect().top+window.scrollY,bottom=z.getBoundingClientRect().bottom+window.scrollY;const start=top;const span=bottom-start;window.scrollTo({top:Math.max(0,span<=window.innerHeight?start-(window.innerHeight-span)/2:top-8),behavior:'instant'});scheduleBoardLayout();}));},'p-focus');b.type='button';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 20 20');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.6');svg.append(path);b.append(svg,el('span','Centrer la vue'));return b;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')syncPairingFocus();});
 function render(){if(!active||!isOpen())return;const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('.p-matrix-wrap'),matrixScroll=oldWrap?.scrollLeft||0,resultsOpen=dlg.querySelector('.p-results')?.open,guideOpen=dlg.querySelector('.p-demo-guide')?.open;
  const previousCardWidth=dlg.querySelector('.p-active-board')?.style.getPropertyValue('--card-width');
  const poolOffsets=Array.from(dlg.querySelectorAll('.p-pool .p-cards'),e=>e.scrollLeft);
- dlg.dataset.phase=s.phase;dlg.replaceChildren();const head=el('div',null,'p-head');head.append(el('h2','Assistant d’appariement'));if(!inWorkspace())head.append(button('Fermer',close));const headingRow=el('div',null,'p-heading-row');headingRow.append(head,el('p','Ronde '+context.r+(s.phase==='done'?' · Terminé':' · Cycle '+(Math.floor(s.matches.length/2)+1))+' · '+s.matches.length+'/'+n+' matchs validés','p-summary'));dlg.append(headingRow);
+ dlg.dataset.phase=s.phase;dlg.replaceChildren();const head=el('div',null,'p-head');head.append(el('h2','Assistant d’appariement'));if(!inWorkspace())head.append(button('Fermer',close));const headingRow=el('div',null,'p-heading-row');headingRow.append(head,el('p',inWorkspace()?'':'Ronde '+context.r,'p-summary'));dlg.append(headingRow);
  if(n!==active.away.length||![4,5,6,8].includes(n)){dlg.append(el('p','Format non pris en charge : les équipes doivent avoir chacune 4, 5, 6 ou 8 joueurs.','warning'));return;}
  const strategies=el('div',null,'p-strategies');strategies.setAttribute('role','radiogroup');strategies.setAttribute('aria-label','Stratégie d’appariement');const options=[['global','Défensive','Maximise le score collectif estimé.'],['balanced','Équilibrée','Privilégie le score collectif et les gros scores (+4 pour 17-20, +2 pour 14-16).'],['high','Offensive','Privilégie les 17-20, puis les 14-16, puis le total.']];for(const [v,t,desc] of options){const l=el('label'),r=el('input');r.type='radio';r.name='pairing-strategy';r.value=v;r.checked=active.strategy===v;r.onchange=()=>{active.strategy=v;persist();render();updateAdvice()};l.title=desc;const art=el('span',null,'p-strategy-art');const img=el('img',null,'p-strategy-emblem');img.alt='';img.src='./emblems/strategy-'+v+'.webp?v=0.10.37';art.append(img);const copy=el('span',null,'p-strategy-copy');copy.append(el('span',t,'p-strategy-name'),el('small',desc,'p-strategy-detail'));if(v==='balanced')copy.append(el('em','(Gregus approved)','p-strategy-credit'));l.append(r,art,copy);strategies.append(l)}dlg.append(strategies);
  if(localDemo){const guide=el('details',null,'demo-guide p-demo-guide');guide.open=!!guideOpen;guide.append(el('summary','Exemple guidé · Choisir les attaquants'));guide.append(el('p','Charge l’exemple guidé dans Estimations, ou renseigne deder avec les six valeurs suivantes (dans l’ordre de la liste adverse) : 7-9, 7-9, 14-16, 10, 14-16, 14-16.'));const ol=el('ol');for(const line of ['Choisis l’une des trois stratégies. Gregus doit être recommandé comme défenseur.','Défenseurs : Gregus (Luxembourg) et Cernunoob (TUC). Valide.','Attaquants Luxembourg : Skarloc the Wanderer et ZlatanLux. Attaquants TUC : Germ1painting et Souk. Valide.','Retenir Germ1painting contre Gregus (0-3) et indiquer que TUC retient ZlatanLux. Compare les deux estimations avant de valider.'])ol.append(el('li',line));guide.append(ol,el('small','Scénario fictif calculé par le moteur, pas une recommandation forcée. Si les estimations ou choix changent, le résultat peut changer.'));dlg.append(guide);}
 
- const phase=['def','offer','accept','done'].indexOf(s.phase),steps=el('div',null,'p-steps');['Défenseurs','Attaquants','Appariement'].forEach((t,i)=>steps.append(el('span',(i+1)+' '+t+(i<phase?' ✓':''),i===phase?'current':i<phase?'past':'')));dlg.append(steps);
+
  const board=el('div',null,'p-board');board.dataset.size=String(n);dlg.append(board);
  if(s.phase!=='done'){
    board.classList.add('p-active-board');if(previousCardWidth)board.style.setProperty('--card-width',previousCardWidth);
@@ -254,10 +235,12 @@ function render(){if(!active||!isOpen())return;const s=active.state,n=active.n,s
    const help=s.phase==='def'?'Choisis ton défenseur. Indique celui de l’adversaire après sa révélation.':s.phase==='offer'?'Choisis les deux attaquants de chaque équipe après la révélation réelle.':'Indique l’attaquant retenu par chaque équipe.';
    const bar=decisionBar();
    center.append(lane('away'),lane('own'),bar);layout.append(matrixPanel(),center);
-   board.append(pool('away'),el('div',active.awayName,'p-team-edge away'),layout,el('div',active.ownName,'p-team-edge own'),pool('own'),el('p',help,'p-help'));
+   const edge=el('div',null,'p-team-edge away');edge.append(el('span',active.awayName));if(inWorkspace())edge.append(pairingFocusButton());const rotate=el('p','Tourne ton téléphone en paysage pour voir tout le pool sur une ligne.','p-rotate-hint');
+   board.append(rotate,pool('away'),edge,layout,el('div',active.ownName,'p-team-edge own'),pool('own'),el('p',help,'p-help'));syncPairingFocus();
    spacePoolNames(board);
    board.querySelectorAll('.p-pool .p-cards').forEach((e,i)=>{e.scrollLeft=poolOffsets[i]||0;});
- }else board.append(matrixPanel(),el('p','Appariement terminé. Tous les matchs sont validés.'));
+ }else {document.body.classList.remove('workspace-focused');syncWorkspaceFocus();board.append(matrixPanel(),el('p','Appariement terminé. Tous les matchs sont validés.'));}
+ board.append(cycleProgress(n,s));
  const result=results();if(resultsOpen&&s.phase!=='done')result.open=true;board.append(result);
  if(s.phase==='done'){
    const controls=el('div',null,'p-controls');
