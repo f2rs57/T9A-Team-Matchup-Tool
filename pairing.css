@@ -726,15 +726,6 @@ main .matrix-pages button {min-height:30px;min-width:34px;padding:1px 8px;font:7
 .matrix-pages span {min-width:110px;text-align:center;font-variant-numeric:tabular-nums;}
 .p-pool-title {margin:0 0 4px;text-align:center;font:600 14px/1.2 Georgia,serif;color:#355a6d;}
 .away > .p-pool-title {color:#814b46;}
-body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) footer.site-brand {
-  display:flex;flex-direction:row;justify-content:center;align-items:center;gap:16px;
-  width:min(100%,1120px);max-width:1120px;min-height:0;height:auto;margin:8px auto 0;padding:5px 0;
-}
-body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) .site-brand .footer-flourish {display:none;}
-body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) .site-brand .t9a-footer-banner {width:auto;max-width:43%;height:24px;margin:0;object-fit:contain;}
-body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) .sponsor-footer {gap:5px;margin:0;}
-body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) .sponsor-footer img {height:22px;width:auto;}
-body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) .sponsor-divider {max-height:18px;}
 @media(max-width:650px) {
 body.team-workspace main > header {width:100%;padding:var(--corner-inset) var(--corner-inset) 6px;}
 }
@@ -773,12 +764,6 @@ body.team-workspace main > header {--corner-inset:15px;flex-wrap:nowrap;}
 body.team-workspace main > header #headerTitle {flex:1 1 auto;gap:4px;}
 body.team-workspace main > header .tmt-brand-logo {width:27px;height:27px;flex-basis:27px;}
 body.team-workspace main > header h1 {font-size:14px;}
-}
-body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) footer.site-brand::before {
-  left:0;bottom:0;width:clamp(23px,2.6vw,42px);height:clamp(23px,2.6vw,42px);
-}
-body:is([data-workspace-view=pairing],[data-workspace-view=summary],[data-workspace-view=matrix]) footer.site-brand::after {
-  right:0;bottom:0;width:clamp(23px,2.6vw,42px);height:clamp(23px,2.6vw,42px);
 }
 @media(max-width:650px) {
 body #matrixSection #matrix th .person {grid-template-rows:auto 11px;gap:0 3px;padding:1px 3px;}
@@ -1519,10 +1504,6 @@ body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .f
  body.summary-tight[data-workspace-view=summary] #matrixSection{padding-block:3px!important;}
  body.summary-tight[data-workspace-view=summary] #matrixSection #matrix th .person > .matrix-id:first-child{grid-template-rows:13px 10px;gap:1px;--emblem:10px;--faction-size:8px;}
  body.summary-tight[data-workspace-view=summary] #matrixSection #matrix .tmt-player-name{line-height:1!important;}
- body.summary-tight[data-workspace-view=summary] .site-brand{gap:2px;margin-top:3px;padding-bottom:0;min-height:0;}
- body.summary-tight[data-workspace-view=summary] .site-brand .footer-flourish{height:12px;margin-bottom:0;}
- body.summary-tight[data-workspace-view=summary] .site-brand > img:not(.footer-flourish){max-height:40px;width:auto;}
- body.summary-hide-decoration[data-workspace-view=summary] .site-brand{display:none;}
 }
 
 /* All action-specific instructions immediately above validation, not beneath pools. */
@@ -1535,4 +1516,51 @@ body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .f
 @media (orientation:landscape) and (max-height:600px){
  #pairingDialog .p-decision-hints{gap:2px;margin-bottom:3px;}
  #pairingDialog .p-decision-hints :is(.p-pool-advice,.p-pool-advice span,.p-help,.p-progress){font-size:10px;line-height:1.1;}
+}
+
+/* v0.11.13 — common footer, fixed faction baseline in both matrices. */
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .faction-line {
+ display:flex!important;align-items:center!important;justify-content:flex-start;align-self:center;gap:3px;
+ height:var(--emblem);min-height:var(--emblem);line-height:1!important;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .person .matrix-id .faction-line .faction-icon {
+ position:static!important;inset:auto!important;display:block!important;flex:0 0 var(--emblem);
+ width:var(--emblem)!important;height:var(--emblem)!important;max-width:none;max-height:none;
+ margin:0!important;padding:0!important;transform:none!important;object-fit:contain;object-position:center;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .faction-divider {
+ display:block!important;width:1px;height:calc(var(--emblem) * .75);flex:0 0 1px;background:#a89c87;
+ color:transparent;font-size:0!important;line-height:0!important;margin:0!important;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .faction-text {
+ display:flex!important;align-items:center!important;height:var(--emblem);line-height:1!important;margin:0!important;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .faction-code {
+ line-height:1!important;margin:0!important;padding:0!important;
+}
+@media(min-width:1024px){
+ body.summary-tight[data-workspace-view=summary] #matrixSection > h2{margin-bottom:2px;}
+ body.summary-tight[data-workspace-view=summary] #matrixSection > #matrixContext{margin-bottom:2px;}
+ body.summary-tight[data-workspace-view=summary] #matrixSection > small{margin-top:2px;}
+ body.summary-tight[data-workspace-view=summary] #captainControls{margin-block:0!important;padding-block:0!important;}
+}
+/* Keep the original Estimates footer intact. Save vertical space in the round controls instead. */
+@media(min-width:1024px){
+ body.summary-tight[data-workspace-view=summary] #captainControls > .scenario-panel{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:8px;align-items:end;
+ }
+ body.summary-tight[data-workspace-view=summary] #captainControls .scenario-heading{grid-column:1/-1;margin-bottom:1px;}
+ body.summary-tight[data-workspace-view=summary] #captainControls .scenario-panel > .grid{grid-column:1;grid-row:2;min-width:0;gap:6px;}
+ body.summary-tight[data-workspace-view=summary] #captainControls .scenario-panel > .row:last-child{grid-column:2;grid-row:2;margin:0!important;align-self:end;flex-direction:column;align-items:start;gap:0;}
+ body.summary-tight[data-workspace-view=summary] #captainControls #scenarioState:empty{display:none;}
+ body.summary-tight[data-workspace-view=summary] #captainControls #captainMatchForm{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px;}
+ body.summary-tight[data-workspace-view=summary] #captainControls #captainMatchForm button{white-space:nowrap;}
+ body.summary-tight[data-workspace-view=summary] #captainControls :is(select,button){min-height:28px;padding-block:3px;font-size:12px;}
+ body.summary-tight[data-workspace-view=summary] #captainControls :is(label,.scenario-heading){gap:2px;}
+ body.summary-tight[data-workspace-view=summary] #matrixSection > h2{display:inline-block;margin:0 12px 3px 0;vertical-align:baseline;}
+ body.summary-tight[data-workspace-view=summary] #matrixSection > #matrixContext{display:inline-block;margin:0 0 3px;vertical-align:baseline;}
+ body.summary-tight[data-workspace-view=summary] #matrixSection > small{margin-top:0;}
+ body.summary-tight[data-workspace-view=summary] #summaryPanel{gap:0;}
+ body.summary-tight[data-workspace-view=summary] main{margin-block:0;padding-top:3px;padding-bottom:12px;}
+ body.summary-tight[data-workspace-view=summary] #workspaceNavigation{margin-block:0;}
 }

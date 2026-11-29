@@ -1,3 +1,8 @@
+TMT v0.11.13 Beta — correctif graphique, aucun nouveau SQL.
+- Footer commun à tous les onglets, dimensions Estimations.
+- Alignement des emblèmes, séparateurs et abréviations dans les deux matrices.
+- Ajustement du Résumé sans masquer le footer.
+
 TMT v0.11.12 Beta — GitHub uniquement si la migration v0.11.11 est installée. Aucun nouveau SQL.
 - Matrices : hauteur adaptative, identité centrée, logos et abréviations alignés.
 - Plein écran : bouton dans le titre, jauge complète; chronologie fine en mode normal.

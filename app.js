@@ -190,7 +190,7 @@ function fitMatrix(frame){
 }
 function fitSummaryHeight(){
  const body=document.body, table=$('matrix');
- body.classList.remove('summary-tight','summary-hide-decoration');
+ body.classList.remove('summary-tight');
  if(!table)return;
  table.style.removeProperty('--summary-fit-row');
  if(body.dataset.workspaceView!=='summary'||!table.getClientRects().length||innerWidth<1024)return;
@@ -202,7 +202,6 @@ function fitSummaryHeight(){
  table.style.setProperty('--summary-fit-row',row+'px');
  if(excess()>0){body.classList.add('summary-tight');}
  if(excess()>0){row=Math.max(26,row-Math.ceil(excess()/rows));table.style.setProperty('--summary-fit-row',row+'px');}
- if(excess()>0){body.classList.add('summary-hide-decoration');}
  for(let j=0;j<3&&excess()>0&&row>26;j++){row=Math.max(26,row-Math.ceil(excess()/rows));table.style.setProperty('--summary-fit-row',row+'px');}
 }
 let matrixLayoutFrame=0;
@@ -540,7 +539,7 @@ window.addEventListener('storage',e=>{if(localDemo)return;if(e.key===sessionKey)
 window.addEventListener('hashchange',()=>{if(localDemo||new URLSearchParams(location.hash.slice(1)).get('local')==='1')location.reload();});
 window.addEventListener('beforeunload',e=>{if(roundDrafts.size){e.preventDefault();e.returnValue='';}});
 window.addEventListener('online',()=>reload());window.addEventListener('offline',()=>{if(localDemo)return;online=false;status();renderConflict();window.PairingUI?.syncStatus()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.11.12',{updateViaCache:'none'}).catch(e=>notify('Cache hors ligne indisponible : '+e.message));
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.11.13',{updateViaCache:'none'}).catch(e=>notify('Cache hors ligne indisponible : '+e.message));
 function startLocalDemo(guided=false){
  const tid=localDemo,own=tid+'-lux',away=tid+'-tuc',mid=tid+'-match';
  const players=window.TMTDemoSeed.map(p=>({...p,id:(p.team==='Luxembourg'?own:away)+'-'+p.display_order,team_id:p.team==='Luxembourg'?own:away,name:p.nickname}));
