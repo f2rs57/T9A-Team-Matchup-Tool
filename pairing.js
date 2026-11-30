@@ -201,19 +201,25 @@ function scheduleBoardLayout(){
    fitPhoneFocus(board);
    const topPool=board.querySelector('.p-pool.away'),bottomPool=board.querySelector('.p-pool.own');
    if(!topPool||!bottomPool)return;
-   if(window.matchMedia('(min-width:1024px)').matches){
-     const available=document.documentElement.clientHeight-12;
+   if(window.matchMedia('(min-width:1024px)').matches&&!phoneLayout()){
      const focused=document.body.classList.contains('workspace-focused');
-     const target=Math.max(50,Math.min(focused?124:108,Math.round(window.innerHeight*(focused?.110:.096)),Math.floor((board.clientWidth-100)/active.n)));
-     const extent=()=>bottomPool.getBoundingClientRect().bottom-topPool.getBoundingClientRect().top;
-     let size=target;
-     board.style.setProperty('--card-width',size+'px');
-     // Both 2:3 portraits together lose at least three vertical pixels per pixel of width.
-     const layout=board.querySelector('.p-layout'),panel=board.querySelector('.p-matrix-panel'),center=board.querySelector('.p-center');
-     const excess=focused?Math.max(0,Math.max(panel?.scrollHeight||0,center?.scrollHeight||0)-(layout?.clientHeight||0)):extent()-available;
-     if(excess>0){
-       size=Math.max(focused?40:Math.min(target,Math.round(window.innerHeight*.09)),size-Math.ceil(excess/(focused?5:3)));
-       board.style.setProperty('--card-width',size+'px');
+     // Preserve one row of cards, including the 10px gaps and 6px side margins.
+     const horizontal=Math.floor((board.clientWidth-24-12-(active.n-1)*10)/active.n);
+     const target=Math.max(32,Math.min(focused?136:118,Math.round(window.innerHeight*(focused?.120:.105)),horizontal));
+     const setSize=size=>board.style.setProperty('--card-width',size+'px');
+     setSize(target);
+     if(focused){
+       // Measure the actual rendered middle section instead of estimating its shrinkage.
+       const layout=board.querySelector('.p-layout'),panel=board.querySelector('.p-matrix-panel'),center=board.querySelector('.p-center');
+       const fits=size=>{
+         setSize(size);
+         const bounds=layout.getBoundingClientRect();
+         const decision=center.querySelector('.p-decision');
+         return Math.max(panel.getBoundingClientRect().bottom,center.getBoundingClientRect().bottom,decision?.getBoundingClientRect().bottom||0)<=bounds.bottom+0.5;
+       };
+       let low=Math.min(32,target),high=target,best=low;
+       while(low<=high){const mid=Math.floor((low+high)/2);if(fits(mid)){best=mid;low=mid+1;}else high=mid-1;}
+       setSize(best);
      }
    }
    if(document.body.classList.contains('workspace-focused')&&window.matchMedia('(orientation:landscape) and (any-pointer:coarse) and (max-width:950px) and (max-height:600px)').matches){

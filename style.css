@@ -594,3 +594,6 @@ body main>header .header-account{align-self:center!important;align-items:center!
 body>#notice{position:fixed!important;z-index:2147483640;inset:0!important;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:auto!important;max-width:none!important;margin:0!important;padding:18px!important;pointer-events:none;}
 body>#notice:empty{display:none!important;}
 #notice>.tmt-status-message{pointer-events:auto;cursor:pointer;touch-action:manipulation;box-sizing:border-box;width:max-content;max-width:min(460px,100%);max-height:calc(100dvh - 36px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:17px 22px;background:#f8efdd;border:1px solid #bca27b;border-radius:12px;box-shadow:0 10px 40px #48352245;text-align:center;color:#493b2d;font:700 19px/1.3 var(--tmt-serif);margin:0;}
+
+/* v0.13.12 — optical axis: account for the darker wordmark at the bottom of the logo. */
+body main>header #headerTitle .tmt-brand-logo{translate:0 -3.63%!important;}
