@@ -23,8 +23,10 @@ function previous(){if(!active.history.length)return;warnedPlayers.clear();clear
 function remaining(side){return active[side].map((p,i)=>i).filter(i=>!active.state.matches.some(m=>m[side==='own'?0:1]===i));}
 function score(i,j){return value(active.m.id,active.own[i].id,active.away[j].id);}
 function matrix(){return active.own.map((p,i)=>active.away.map((q,j)=>labels.indexOf(score(i,j)))).map(r=>r.map(v=>v<0?null:estimateMidpoints[v]));}
+function adviceDecisionKey(){const s=active.state;return JSON.stringify([active.key,active.strategy,s.phase,s.matches,s.phase==='def'?null:[s.d,s.e],s.phase==='accept'?[s.ours,s.theirs]:null]);}
+function currentAdvice(){return !loading&&!recError&&rec?.phase===active.state.phase&&decisionKey===adviceDecisionKey()?rec:null;}
 function updateAdvice(){if(!active||!isOpen())return;const s=active.state,mat=matrix(),n=active.n;
- const dk=JSON.stringify([active.key,active.strategy,s.phase,s.matches,s.phase==='def'?null:[s.d,s.e],s.phase==='accept'?[s.ours,s.theirs]:null]);
+ const dk=adviceDecisionKey();
  const pending=!localDemo&&Object.values(queue).some(q=>q.row?.matchup_id===active.m.id);
  const k=JSON.stringify([dk,mat,pending,localDemo||online]);
  if(k===recKey&&(!retryAfter||Date.now()<retryAfter))return;
@@ -32,7 +34,7 @@ function updateAdvice(){if(!active||!isOpen())return;const s=active.state,mat=ma
  if(s.phase==='done'||n!==active.away.length||![4,5,6,8].includes(n)){render();return;}
  const missing=remaining('own').flatMap(i=>remaining('away').map(j=>mat[i][j])).filter(v=>v===null).length;
  if(missing){recError=missing+' estimation(s) manquante(s) ou hors fourchette dans les joueurs restants. Suivi manuel possible ; aucune recommandation calculée.';render();return;}
- if(localDemo){const result=window.TMTDemoAdvice?.(mat,active.strategy,s);rec=result?{...result,phase:s.phase}:null;recError=result?'':'Démo locale : recommandations disponibles sur le parcours guidé. Le suivi manuel reste possible.';render();return;}
+ if(localDemo){const result=window.TMTDemoAdvice?.(mat,active.strategy,s);rec=result?{...result,phase:s.phase}:null;recError=result?'':'Démo locale : charge la matrice de l’exemple guidé pour obtenir les conseils à chaque étape. Suivi manuel possible.';render();return;}
  if(pending||!online||!navigator.onLine){recError=pending?'Synchronisation des estimations en attente.':'Hors connexion : recommandations serveur indisponibles.';render();return;}
  const snapshot=clone(s),strategy=active.strategy,ownIds=active.own.map(p=>p.id),awayIds=active.away.map(p=>p.id),matchupId=active.m.id;
  loading=true;render();
@@ -53,7 +55,7 @@ function select(side,i){if(matrixHolding)return;const s=active.state,mine=side==
  else if(s.phase==='accept'){const k=mine?'x':'y';s[k]=s[k]===i?null:i;selected=s[k]===i;}
  clearSelectionToast();if(selected)notifySelection(side,i);persist();render();}
 function eligible(side,i){const s=active.state,mine=side==='own';if(!remaining(side).includes(i))return false;if(s.phase==='def')return true;if(s.phase==='offer')return i!==(mine?s.d:s.e)&&((mine?s.ours:s.theirs).length<2||(mine?s.ours:s.theirs).includes(i));if(s.phase==='accept')return (mine?s.ours:s.theirs).includes(i);return false;}
-function card(side,i,central=false){const s=active.state,p=active[side][i],mine=side==='own',sel=i===(mine?s.d:s.e)||(s.phase==='offer'&&(mine?s.ours:s.theirs).includes(i))||(s.phase==='accept'&&i===(mine?s.x:s.y));const suggested=!!rec?.[side]?.includes(i)&&!sel;const b=button('',()=>select(side,i),'p-card'+(sel||central?' selected':'')+(suggested?' recommended':''));const code=factionCodes[p.faction]||'?';b.dataset.faction=code;b.style.setProperty('--faction-tint',factionTints[code]||'#ede9df');const nick=playerNameNode(p,'span','p-name');nick.dataset.armyPlayer=p.id;nick.dataset.nickname=nick.title;nick.title='';nick.querySelector('.captain-star')?.removeAttribute('title');b.append(el('span',null,'p-aura'),nick,iconFor(p),el('span',factionLabel(p.faction),'p-code'));b.disabled=central&&!eligible(side,i);if(!central&&!eligible(side,i))b.setAttribute('aria-disabled','true');if(central&&!b.disabled){b.classList.add('p-central-action');}b.setAttribute('aria-pressed',String(sel));b.setAttribute('aria-label',name(p)+' · '+factionLabel(p.faction)+(suggested?' · Recommandé':'')+(sel?' · Sélectionné':''));b.title=name(p)+' · '+factionLabel(p.faction)+(central&&!b.disabled?' · '+(sel?'Cliquer pour retirer cette sélection':'Cliquer pour retenir cet attaquant'):'');return b;}
+function card(side,i,central=false){const s=active.state,p=active[side][i],mine=side==='own',sel=i===(mine?s.d:s.e)||(s.phase==='offer'&&(mine?s.ours:s.theirs).includes(i))||(s.phase==='accept'&&i===(mine?s.x:s.y));const suggested=!!currentAdvice()?.[side]?.includes(i)&&!sel;const b=button('',()=>select(side,i),'p-card'+(sel||central?' selected':'')+(suggested?' recommended':''));const code=factionCodes[p.faction]||'?';b.dataset.faction=code;b.style.setProperty('--faction-tint',factionTints[code]||'#ede9df');const nick=playerNameNode(p,'span','p-name');nick.dataset.armyPlayer=p.id;nick.dataset.nickname=nick.title;nick.title='';nick.querySelector('.captain-star')?.removeAttribute('title');b.append(el('span',null,'p-aura'),nick,iconFor(p),el('span',factionLabel(p.faction),'p-code'));b.disabled=central&&!eligible(side,i);if(!central&&!eligible(side,i))b.setAttribute('aria-disabled','true');if(central&&!b.disabled){b.classList.add('p-central-action');}b.setAttribute('aria-pressed',String(sel));b.setAttribute('aria-label',name(p)+' · '+factionLabel(p.faction)+(suggested?' · Recommandé':'')+(sel?' · Sélectionné':''));b.title=name(p)+' · '+factionLabel(p.faction)+(central&&!b.disabled?' · '+(sel?'Cliquer pour retirer cette sélection':'Cliquer pour retenir cet attaquant'):'');return b;}
 function slot(label){const box=el('div',null,'p-slot');box.append(el('b','+'),el('span',label));return box;}
 function pool(side){const box=el('div',null,'p-pool '+side),a=remaining(side);const cards=el('div',null,'p-cards');cards.dataset.count=a.length;cards.style.setProperty("--pool-count",String(a.length));for(const i of a)cards.append(card(side,i));box.append(cards);return box;}
 function lane(attackSide) {
@@ -78,7 +80,7 @@ function lane(attackSide) {
    item.classList.add(k===0?'p-first-attacker':'p-second-attacker');
    if(i!=null&&s.phase==='accept'&&retained!==i){
      item.classList.remove('selected');item.classList.add('offered');
-     if(rec?.[attackSide]?.includes(i))item.classList.add('recommended');
+     if(currentAdvice()?.[attackSide]?.includes(i))item.classList.add('recommended');
    }
    row.append(item);
  }
@@ -108,17 +110,23 @@ function comparisonText(c){
  return 'Scénario défavorable : '+fmt(a[k])+' contre '+fmt(b[k])+' '+['match(s) à 17-20','match(s) à 14-16','points collectifs'][k]+'.';
 }
 function recommendationNote(pool,side){
- const source=active.state.phase==='accept'?'away':'own';
+ const s=active.state,source=s.phase==='accept'?'away':'own';
  if(side!==source)return;
- if(loading||recError){
-   pool.append(el('p',loading?'Calcul de la suggestion…':recError,'p-pool-advice'));return;
+ if(loading||decisionKey!==adviceDecisionKey()||recError){
+   pool.append(el('p',loading||decisionKey!==adviceDecisionKey()?'Calcul de la suggestion…':recError,'p-pool-advice'));return;
  }
- if(loading||recError||!rec||rec.phase!==active.state.phase||!rec.comparison)return;
- const s=active.state,own=rec.own||[],away=rec.away||[];
- const title=s.phase==='def'?'Défenseur conseillé : '+name(active.own[own[0]]):s.phase==='offer'?'Attaquants conseillés : '+own.map(i=>name(active.own[i])).join(' + '):'Attaquant adverse conseillé : '+name(active.away[away[0]]);
- const contextText=s.phase==='def'?'':s.phase==='offer'?'Contre '+name(active.away[s.e])+' : '+own.map(i=>name(active.own[i])+' ('+score(i,s.e)+')').join(' et ')+'. ':'Contre '+name(active.own[s.d])+' : '+score(s.d,away[0])+'. ';
+ const advice=currentAdvice();if(!advice)return;
+ const own=advice.own||[],away=advice.away||[],comparison=advice.comparison;
+ const offer=s.phase==='offer',accept=s.phase==='accept',chosen=accept?away:own;
+ if(chosen.length!==(offer?2:1)||chosen.some(i=>!remaining(source).includes(i)))return;
+ const title=s.phase==='def'?'Défenseur conseillé : '+name(active.own[own[0]]):offer?'Attaquants conseillés : '+own.map(i=>name(active.own[i])).join(' + '):'Attaquant adverse à retenir : '+name(active.away[away[0]]);
+ const alternative=comparison?.alternativeChoice;
+ const altNames=(Array.isArray(alternative)?alternative:alternative==null?[]:[alternative]).map(i=>name(active[source][i])).join(' + ');
+ const detail=comparisonText(comparison);
+ const contextText=s.phase==='def'?'':offer?'Contre '+name(active.away[s.e])+' : '+own.map(i=>score(i,s.e)).join(' / ')+'. ':'Contre '+name(active.own[s.d])+' : '+score(s.d,away[0])+'. ';
+ const altText=altNames?' Alternative : '+altNames+'.':'';
  const box=el('div',null,'p-pool-advice');
- box.append(el('strong','✧ '+title),el('span',contextText+comparisonText(rec.comparison)));
+ box.append(el('strong','✧ '+title),el('span',contextText+(detail||'Comparaison chiffrée non fournie par le moteur.')+altText));
  pool.append(box);
 }
 function selectionProgress(s){
@@ -320,7 +328,7 @@ function render(){if(!active||!isOpen())return;if(matrixHolding){renderPending=t
  if(s.phase!=='done'){
    board.classList.add('p-active-board');if(previousCardWidth)board.style.setProperty('--card-width',previousCardWidth);if(previousPhoneCard)board.style.setProperty('--phone-card',previousPhoneCard);
    const layout=el('div',null,'p-layout'),center=el('div',null,'p-center');
-   const help=s.phase==='def'?'Choisis ton défenseur. Indique celui de l’adversaire après sa révélation.':s.phase==='offer'?'Choisis les deux attaquants de chaque équipe après la révélation réelle.':'Indique l’attaquant retenu par chaque équipe.';
+   const help=s.phase==='def'?'Choisis ton défenseur. Indique celui de l’adversaire après sa révélation.':s.phase==='offer'?'Propose tes deux attaquants. Renseigne ceux révélés par l’adversaire.':'Retiens un attaquant adverse. Renseigne le choix réel de l’adversaire.';
    const bar=decisionBar(help);
    center.append(lane('away'),lane('own'),bar);layout.append(matrixPanel(),center);
    const edge=el('div',null,'p-team-edge away');edge.append(el('span',active.awayName));if(inWorkspace()){const exit=pairingFocusButton();exit.classList.add('p-focus-exit');const mobileHead=el('div',null,'p-mobile-focus-head');const mobileLogo=el('img',null,'p-mobile-focus-logo');mobileLogo.src='./tmt-logo.webp?v=0.10.37';mobileLogo.alt='TMT';mobileLogo.width=28;mobileLogo.height=28;mobileHead.append(mobileLogo,el('span','Team Matchup Tool'));board.append(mobileHead,exit);}
