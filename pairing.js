@@ -149,7 +149,7 @@ function showSelectionToast(items){
  clearSelectionToast();if(!items.length)return;
  const overlay=el('div',null,'p-selection-toast');overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');
  for(const item of items){const box=el('div',null,'p-selection-message '+(item.kind==='basher'?'p-selection-basher':'p-selection-truck'));box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label',extremeTitle(item.i,item.kind,!!item.confirmed)+' — Fermer');box.addEventListener('click',e=>{e.stopPropagation();clearSelectionToast();});box.addEventListener('keydown',e=>{if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();e.stopPropagation();clearSelectionToast();}});box.append(el('strong',extremeTitle(item.i,item.kind,!!item.confirmed)),el('small',item.detail));overlay.append(box);}
- document.body.append(overlay);selectionToast=overlay;selectionTimer=setTimeout(clearSelectionToast,3200);
+ document.body.append(overlay);selectionToast=overlay;selectionTimer=setTimeout(clearSelectionToast,5000);
 }
 // A warning describes a possible forced reply; only final validation confirms a pairing.
 const bandKind=v=>v==='0-3'?'truck':v==='17-20'?'basher':null;
