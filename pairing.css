@@ -2193,3 +2193,91 @@ body:not(.workspace-focused) main > .site-brand::after{right:calc(-1 * var(--tmt
  body.admin-workspace #admin{max-width:1120px;margin-inline:auto;}
 }
 @media(max-width:360px){body.admin-workspace main{padding:8px 10px 13px;}}
+
+/* v0.13.8 — centre the complete logo + title lockup, never the exit control. */
+@media(max-width:700px) and (orientation:portrait){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-mobile-focus-head{
+   grid-template-columns:minmax(0,1fr) auto max-content minmax(0,1fr);
+ }
+ #pairingDialog .p-mobile-focus-head::after{grid-area:1/4;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-top{margin-bottom:3px!important;}
+}
+/* Divider sits in the middle of the inter-cycle gap; identical insets on both sides. */
+#pairingDialog .p-active-board .p-bottom-dock .p-cycle-track{--cycle-gap:10px;--cycle-inset:8px;gap:var(--cycle-gap)!important;}
+#pairingDialog .p-active-board .p-bottom-dock .p-cycle-group{position:relative;box-sizing:border-box;padding-inline:var(--cycle-inset)!important;border-left:0!important;}
+#pairingDialog .p-active-board .p-bottom-dock .p-cycle-group+.p-cycle-group{border-left:0!important;}
+#pairingDialog .p-active-board .p-bottom-dock .p-cycle-group+.p-cycle-group::before{content:"";position:absolute;top:3px;bottom:3px;left:calc(-1 * var(--cycle-gap) / 2 - .5px);width:1px;background:#d6cbb6;pointer-events:none;}
+#pairingDialog .p-active-board .p-bottom-dock .p-cycle-icons{width:100%;min-width:0;justify-content:space-between!important;}
+@media(max-width:700px) and (orientation:portrait){
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-track{--cycle-gap:8px;--cycle-inset:4px;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon{height:auto!important;aspect-ratio:1;flex-shrink:1!important;min-width:0!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon svg{max-width:100%;max-height:100%;}
+ #pairingDialog .p-active-board[data-size="8"] .p-bottom-dock .p-cycle-icons{gap:1px!important;}
+}
+/* Keep the extra title spacing within the existing dock height; preserve circular markers. */
+@media(max-width:700px) and (orientation:portrait){
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-group{padding-block:1.5px!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icons{container-type:inline-size;--cycle-bubble:min(22px,calc((100cqi - 10px)/3));}
+ #pairingDialog .p-active-board[data-size="8"] .p-bottom-dock .p-cycle-icons{--cycle-bubble:min(clamp(13px,4.2vw,19px),calc((100cqi - 6px)/3));}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon,
+ #pairingDialog .p-active-board[data-size="8"] .p-bottom-dock .p-cycle-icon{width:var(--cycle-bubble)!important;height:var(--cycle-bubble)!important;min-height:0!important;flex:0 0 var(--cycle-bubble)!important;align-self:center;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon svg{width:min(18px,100%)!important;height:min(18px,100%)!important;}
+}
+
+/* v0.13.8 — stable shared page chrome; only the panel content changes. */
+body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main{
+ display:flex;flex-direction:column;position:relative;box-sizing:border-box;
+ --shell-top:12px;--shell-bottom:12px;--shell-padding-top:12px;--shell-padding-bottom:30px;--shell-padding-inline:28px;
+ margin-block:var(--shell-top) var(--shell-bottom)!important;
+ padding:var(--shell-padding-top) var(--shell-padding-inline) var(--shell-padding-bottom)!important;
+ min-height:calc(100vh - var(--shell-top) - var(--shell-bottom));
+ min-height:calc(100dvh - var(--shell-top) - var(--shell-bottom));
+}
+body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > *{flex-shrink:0;}
+body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > .site-brand{
+ position:static;width:100%;margin-top:auto!important;padding-top:10px;
+}
+body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > .site-brand::before,
+body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > .site-brand::after{
+ top:auto!important;bottom:2px!important;
+}
+body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > .site-brand::before{left:max(0px,calc(50% - var(--tmt-frame-half) - var(--tmt-frame-outset)))!important;}
+body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > .site-brand::after{right:max(0px,calc(50% - var(--tmt-frame-half) - var(--tmt-frame-outset)))!important;}
+/* Reserve the bold label's full width even when inactive. The gold underline is unchanged. */
+body:is(.team-workspace,.admin-workspace):not(.workspace-focused) :is(#workspaceNavigation,#admin) :is(#workspaceTabs,#adminTabs) .workspace-tab:not([hidden]){
+ display:grid!important;grid-template-columns:minmax(max-content,1fr);grid-template-rows:1fr;align-items:center!important;
+ justify-items:start!important;box-sizing:border-box;min-width:max-content!important;
+}
+body:is(.team-workspace,.admin-workspace):not(.workspace-focused) :is(#workspaceTabs,#adminTabs) .workspace-tab .tab-label,
+body:is(.team-workspace,.admin-workspace):not(.workspace-focused) :is(#workspaceTabs,#adminTabs) .workspace-tab::after{grid-area:1/1;white-space:nowrap;}
+body:is(.team-workspace,.admin-workspace):not(.workspace-focused) :is(#workspaceTabs,#adminTabs) .workspace-tab::after{content:attr(data-tab-label);font-weight:700;visibility:hidden;pointer-events:none;}
+body.team-workspace:not(.workspace-focused) #workspaceNavigation:not([hidden]){margin-block:0 12px!important;}
+body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs{margin-block:0!important;}
+@media (min-width:701px){
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) :is(#workspaceNavigation,#admin) :is(#workspaceTabs,#adminTabs) .workspace-tab:not([hidden]){height:32px!important;min-height:32px!important;}
+}
+@media (max-height:820px) and (min-width:701px){
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main{--shell-top:5px;--shell-bottom:5px;--shell-padding-top:5px;--shell-padding-bottom:12px;}
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > header{padding-block:var(--corner-inset) 8px!important;}
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > header .tmt-brand-logo{width:56px;height:56px;flex-basis:56px;}
+}
+@media (max-width:700px) and (orientation:portrait){
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main{--shell-top:4px;--shell-bottom:4px;--shell-padding-top:18px;--shell-padding-bottom:24px;--shell-padding-inline:15px;}
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) :is(#workspaceNavigation,#admin) :is(#workspaceTabs,#adminTabs) .workspace-tab:not([hidden]){height:28px!important;min-height:28px!important;}
+}
+@media (max-width:360px) and (orientation:portrait){
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main{--shell-padding-top:8px;--shell-padding-bottom:13px;--shell-padding-inline:8px;}
+}
+/* Pool cards no longer have a locked/greyed-out presentation. Central slots retain rules. */
+#pairingDialog .p-pool .p-card[aria-disabled=true]{opacity:1;cursor:pointer;filter:none;}
+/* An empty notification must never reserve space on only some tabs. */
+body:is(.team-workspace,.admin-workspace):not(.workspace-focused) #notice:empty{display:none!important;}
+@media (max-width:480px){
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main{--tmt-frame-outset:6px;}
+}
+@media (max-width:480px){
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > header::before{left:-6px!important;}
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > header::after{right:-6px!important;}
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > .site-brand::before{left:calc(var(--shell-padding-inline) - 6px)!important;}
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > .site-brand::after{right:calc(var(--shell-padding-inline) - 6px)!important;}
+}

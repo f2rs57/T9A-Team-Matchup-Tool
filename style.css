@@ -565,3 +565,15 @@ h1,h2,h3,h4,.brand-signature,#profileName{font-family:var(--tmt-serif)!important
  body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main>header .account-popup #profileIdentity:not(.profile-with-emblem) :is(#profileName,#profileRole){white-space:normal;overflow-wrap:anywhere;}
  body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main>header .account-popup #accountActions{width:auto;max-width:none;flex-wrap:nowrap;}
 }
+
+/* v0.13.8 — explicit shared header axis, independent of role. */
+@media (min-width:851px), (max-width:700px) and (orientation:portrait){
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main>header,
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main>header #headerTitle{align-items:center!important;align-self:center!important;}
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main>header .brand-copy{grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;align-self:center!important;}
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main>header .brand-title{align-self:end!important;}
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main>header .brand-meta{align-self:start!important;}
+ /* Original 420px logo: visible artwork spans y=0..411. Compensate for transparent padding. */
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main>header .tmt-brand-logo{align-self:center!important;translate:0 1.07142857%;}
+ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main>header .header-account{align-self:center!important;align-items:center!important;}
+}
