@@ -2121,3 +2121,39 @@ body:not(.workspace-focused) main > .site-brand::after{right:calc(-1 * var(--tmt
  #pairingDialog .p-active-board[data-size="8"] .p-bottom-dock .p-cycle-icon{width:clamp(15px,4.7vw,21px)!important;height:auto!important;flex:0 0 clamp(15px,4.7vw,21px)!important;}
  #pairingDialog .p-active-board .p-bottom-dock .p-cycle-connector{flex:1 1 2px!important;}
 }
+
+/* v0.13.4 — one visual vocabulary for both devices. */
+#pairingDialog .p-active-board .p-card.selected{--p-tint-strength:20%!important;}
+@media(any-hover:hover){#pairingDialog .p-active-board .p-card:not([disabled]):hover{--p-tint-strength:20%!important;}}
+#pairingDialog .p-cycle-icon .p-icon-mobile{display:block!important;}
+#pairingDialog .p-cycle-icon .p-icon-desktop{display:none!important;}
+@media(min-width:701px){
+ #pairingDialog .p-active-board .p-card.recommended{z-index:3;outline:1px solid #b98a30;outline-offset:0;box-shadow:0 0 0 1px #d5ab52,0 0 7px 2px #d5ab5299;}
+ #pairingDialog .p-active-board .p-card.recommended::before{inset:0!important;border:2px solid transparent!important;border-radius:inherit!important;opacity:1!important;z-index:5!important;pointer-events:none;background:conic-gradient(from var(--angle),#b1832f 0%,#ffedab 12%,#fffdf0 20%,#c18a2b 34%,#b1832f 68%,#fff5b3 85%,#b1832f 100%) border-box;}
+ #pairingDialog .p-active-board > .p-pool:is(.away,.own){border:0!important;box-shadow:none!important;}
+ #pairingDialog .p-active-board .p-team-edge::before,#pairingDialog .p-active-board .p-team-edge::after{display:none!important;}
+ #pairingDialog .p-active-board .p-card .p-code{font-family:var(--tmt-sans)!important;overflow-wrap:anywhere;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-group{display:grid!important;gap:5px!important;background:none!important;border:0!important;padding:4px 8px!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-group+.p-cycle-group{border-left:1px solid #d6cbb6!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icons{display:flex!important;gap:5px!important;align-items:center!important;justify-content:space-between!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon{--step-paper:#eee6d4;display:grid!important;place-items:center!important;width:26px!important;height:26px!important;flex:0 0 26px!important;border:1px solid transparent!important;border-radius:50%!important;background:var(--step-paper)!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon.current{--step-paper:#e3d3ac;border:1.5px solid #a68a4e!important;color:#76561e!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon.past{border-color:#c9b991!important;color:#92753d!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon svg{width:20px!important;height:20px!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon.future svg{opacity:.55;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon>small{display:none!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-connector{display:block!important;min-width:0!important;height:1px!important;flex:1 1 5px!important;background:#c9b991!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-gauge{display:none!important;}
+}
+
+
+@media(min-width:701px){
+ #pairingDialog .p-active-board > .p-pool:is(.away,.own) > .p-cards{border:0!important;box-shadow:none!important;}
+ #pairingDialog .p-active-board .p-card.selected::after{bottom:auto!important;top:calc(50% + 8px);right:4px;}
+}
+/* The rotated nickname must start inside the fixed cell, even when its natural width is larger. */
+@media (max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) thead th .person > .matrix-id:first-child{grid-template-columns:minmax(0,1fr)!important;}
+ body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) thead .matrix-id .tmt-player-name{width:100%!important;max-width:100%!important;min-width:0!important;justify-self:start!important;text-align:left!important;}
+ body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) thead .matrix-id .index-handle{display:block!important;left:0!important;margin:0!important;transform-origin:left center!important;}
+}

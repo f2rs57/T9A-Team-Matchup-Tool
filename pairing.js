@@ -187,7 +187,7 @@ function spacePoolNames(board){
    const mobile=phoneLayout(),base=mobile?Math.min(11,card.clientWidth*.17):document.body.classList.contains('workspace-focused')&&innerHeight>=700?14:12;const room=Math.max(1,card.clientWidth-6);nick.style.fontSize=base+'px';nick.style.transform='none';
    const width=nick.scrollWidth;if(width>room)nick.style.fontSize=Math.max(mobile?6:7,base*room/width)+'px';
    nick.style.transform='scaleX('+Math.min(1,room/Math.max(1,nick.scrollWidth))+')';
-   const caption=card.querySelector('.p-code');if(caption&&mobile){let size=Math.min(9,card.clientWidth*.145);caption.style.setProperty('font-size',size+'px','important');for(let i=0;i<16&&(caption.scrollWidth>caption.clientWidth+1||caption.scrollHeight>caption.clientHeight+1);i++){size=Math.max(3.8,size-.25);caption.style.setProperty('font-size',size+'px','important');}}
+   const caption=card.querySelector('.p-code');if(caption){let size=mobile?Math.min(9,card.clientWidth*.145):Math.min(11,card.clientWidth*.125);const floor=mobile?3.8:5;const fits=()=>{const r=document.createRange();r.selectNodeContents(caption);const a=caption.getBoundingClientRect(),t=r.getBoundingClientRect();return t.left>=a.left-1&&t.right<=a.right+1&&t.top>=a.top-1&&t.bottom<=a.bottom+1;};caption.style.setProperty('font-size',size+'px','important');for(let i=0;i<28&&size>floor&&!fits();i++){size=Math.max(floor,size-.25);caption.style.setProperty('font-size',size+'px','important');}}
 
  }
 }
@@ -205,7 +205,7 @@ function scheduleBoardLayout(){
    if(window.matchMedia('(min-width:1024px)').matches){
      const available=document.documentElement.clientHeight-12;
      const focused=document.body.classList.contains('workspace-focused');
-     const target=Math.max(50,Math.min(focused?112:96,Math.round(window.innerHeight*(focused?.100:.085)),Math.floor((board.clientWidth-100)/active.n)));
+     const target=Math.max(50,Math.min(focused?124:108,Math.round(window.innerHeight*(focused?.110:.096)),Math.floor((board.clientWidth-100)/active.n)));
      const extent=()=>bottomPool.getBoundingClientRect().bottom-topPool.getBoundingClientRect().top;
      let size=target;
      board.style.setProperty('--card-width',size+'px');
@@ -213,7 +213,7 @@ function scheduleBoardLayout(){
      const layout=board.querySelector('.p-layout'),panel=board.querySelector('.p-matrix-panel'),center=board.querySelector('.p-center');
      const excess=focused?Math.max(0,Math.max(panel?.scrollHeight||0,center?.scrollHeight||0)-(layout?.clientHeight||0)):extent()-available;
      if(excess>0){
-       size=Math.max(40,size-Math.ceil(excess/(focused?5:3)));
+       size=Math.max(focused?40:Math.min(target,Math.round(window.innerHeight*.09)),size-Math.ceil(excess/(focused?5:3)));
        board.style.setProperty('--card-width',size+'px');
      }
    }

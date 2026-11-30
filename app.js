@@ -190,12 +190,12 @@ function fitMatrix(frame){
  for(const button of buttons){
    button.classList.remove('coded');
    const identity=button.querySelector('.matrix-id'),nick=button.querySelector('.tmt-player-name'),handle=nick.querySelector('.index-handle');
-   if((table.closest('.p-show-matrix')||table.id==='matrix')&&button.closest('thead')&&matchMedia('(max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px)').matches){const vertical=getComputedStyle(nick).writingMode.startsWith('vertical');const room=Math.max(1,vertical?nick.clientHeight:identity.clientWidth-4);nick.style.setProperty('font-size','11px','important');handle.style.transform='none';const extent=()=>vertical?handle.scrollHeight:handle.scrollWidth;const w=extent();if(w>room)nick.style.setProperty('font-size',Math.max(6,11*room/w)+'px','important');if(!vertical)handle.style.transform='scaleX('+Math.min(1,room/Math.max(1,extent()))+')';continue;}
+   if((table.closest('.p-show-matrix')||table.id==='matrix')&&button.closest('thead')&&matchMedia('(max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px)').matches){const vertical=getComputedStyle(nick).writingMode.startsWith('vertical');const room=Math.max(1,vertical?nick.clientHeight-4:identity.clientWidth-10);nick.style.setProperty('font-size','11px','important');handle.style.setProperty('transform','none','important');const extent=()=>vertical?handle.scrollHeight:handle.scrollWidth;const w=extent();if(w>room)nick.style.setProperty('font-size',Math.max(6,11*room/w)+'px','important');if(!vertical)handle.style.setProperty('transform','scaleX('+Math.min(1,room/Math.max(1,extent()))+')','important');continue;}
    const room=Math.max(1,identity.clientWidth-8);
-   nick.style.fontSize=base+'px';handle.style.transform='none';
+   nick.style.setProperty('font-size',base+'px','important');handle.style.setProperty('transform','none','important');
    const width=handle.scrollWidth;
-   if(width>room){nick.style.fontSize=Math.max(8,base*room/width)+'px';}
-   handle.style.transform='scaleX('+Math.min(1,room/Math.max(1,handle.scrollWidth))+')';
+   if(width>room){nick.style.setProperty('font-size',Math.max(7,base*room/width)+'px','important');}
+   handle.style.setProperty('transform','scaleX('+Math.min(1,room/Math.max(1,handle.scrollWidth))+')','important');
    button.classList.add('short-faction');
  }
  key?.remove();
@@ -594,7 +594,7 @@ window.addEventListener('storage',e=>{if(localDemo)return;if(e.key===sessionKey)
 window.addEventListener('hashchange',()=>{const next=new URLSearchParams(location.hash.slice(1));if(localDemo||inviteToken||teamToken||next.get('local')==='1'||next.has('invite')||next.has('join'))location.reload();});
 window.addEventListener('beforeunload',e=>{if(roundDrafts.size){e.preventDefault();e.returnValue='';}});
 window.addEventListener('online',()=>reload());window.addEventListener('offline',()=>{if(localDemo)return;online=false;status();renderConflict();window.PairingUI?.syncStatus()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.13.3',{updateViaCache:'none'}).catch(e=>notify('Cache hors ligne indisponible : '+e.message));
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.13.4',{updateViaCache:'none'}).catch(e=>notify('Cache hors ligne indisponible : '+e.message));
 function startLocalDemo(guided=false){
  const tid=localDemo,own=tid+'-lux',away=tid+'-tuc',mid=tid+'-match';
  const players=window.TMTDemoSeed.map(p=>({...p,id:(p.team==='Luxembourg'?own:away)+'-'+p.display_order,team_id:p.team==='Luxembourg'?own:away,name:p.nickname}));
