@@ -353,3 +353,52 @@ body main>header #headerTitle{align-items:center}body main>header .tmt-brand-log
 .tournament-toggle[aria-expanded=false] .tournament-chevron svg{transform:rotate(-90deg);}
 .tournament-toggle[aria-expanded=true] .tournament-chevron svg{transform:rotate(0);}
 @media(prefers-reduced-motion:reduce){.supplement-chevron svg,.tournament-chevron svg,#linkTeamToggle svg{transition:none;}}
+
+/* v0.12.1: common corners, compact identities, scoped estimate comparison. */
+body:not(.workspace-focused) main{--tmt-corner-size:62px;}
+@media(max-width:480px){body:not(.workspace-focused) main{--tmt-corner-size:34px;}}
+body:not(.workspace-focused) main > header::before,body:not(.workspace-focused) main > header::after,body:not(.workspace-focused) main > .site-brand::before,body:not(.workspace-focused) main > .site-brand::after{width:var(--tmt-corner-size)!important;height:var(--tmt-corner-size)!important;opacity:.62!important;background-size:contain!important;}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+.list-identity{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;color:#253b4c;line-height:1.2;}
+.list-identity .tmt-player-name{font-weight:700;font-size:13px;white-space:normal;overflow-wrap:anywhere;}
+.list-faction{display:flex;align-items:center;gap:5px;font:12px/1.2 Arial,sans-serif;color:var(--muted);}
+.list-faction .faction-icon{display:block;width:17px;height:17px;flex:0 0 17px;object-fit:contain;}
+.list-faction-divider{color:#a89c87;}
+#members .row{min-height:0!important;padding:9px 0!important;gap:8px;align-items:center;}
+#members .member-role{margin-left:auto;white-space:nowrap;}
+#estimateDialog .estimate-armies{grid-template-columns:minmax(0,1fr);}
+#estimateDialog.estimate-comparison .estimate-armies{grid-template-columns:repeat(2,minmax(0,1fr));}
+#estimateDialog .estimate-own[hidden],#estimateAwayName[hidden]{display:none!important;}
+#estimateDialog .estimate-away{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;}
+#estimateDialog .estimate-away .army,#estimateDialog .estimate-own .army{flex:1;min-height:0;}
+#estimateDialog .estimate-armies .list-title{display:block;font-size:12px;min-height:44px;padding:4px 0;flex-shrink:0;}
+#estimateDialog:not(.estimate-comparison) .estimate-armies .unit{font-size:13px;}
+#estimateDialog.estimate-comparison .detailhead > .list-title{display:none;}
+#estimateDialog:not(.estimate-comparison)[open]{width:min(620px,96vw);}
+@media(max-width:700px), (any-pointer:coarse) and (max-width:950px){body[data-workspace-view=summary] #matrixSection > .workspace-focus{display:none!important;}}
+@media(max-width:600px){
+ body.team-workspace main>header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding-inline:5px;}
+ body.team-workspace main>header #headerTitle{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:5px;padding:0;}
+ body.team-workspace main>header .tmt-brand-logo{width:38px;height:38px;justify-self:center;align-self:center;}
+ body.team-workspace main>header .brand-meta{flex-wrap:nowrap;white-space:nowrap;gap:3px;}
+ body.team-workspace main>header .brand-meta>small{font-size:8px;}
+ body.team-workspace main>header .brand-meta .brand-signature{font-size:7px;padding-inline-start:3px;gap:2px;}
+ body.team-workspace main>header .brand-title h1{font-size:15px;line-height:1.13;}
+ body.team-workspace main>header .header-account{max-width:none;min-width:0;}
+ body.team-workspace #accountToggle{max-width:25vw;padding-inline:6px;}
+ #estimateDialog:not(.estimate-comparison)[open],#estimateDialog.estimate-comparison[open]{width:100vw;}
+}
+@media (orientation:landscape) and (any-pointer:coarse) and (max-width:950px) and (max-height:420px){
+ #estimateDialog[open]{height:100dvh;max-height:100dvh;width:100vw;padding-inline:8px;}
+ #estimateDialog .detailhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:3px 0;}
+ #estimateDialog .detailhead .identity{margin:0;gap:5px;min-width:0;}
+ #estimateDialog .detailhead .identity h2{font-size:16px;margin:0;}
+ #estimateDialog .detailhead .identity .emblem{width:28px;height:28px;flex-basis:28px;}
+ #estimateDialog .detailhead .back{min-height:28px;padding:3px 6px;font-size:10px;}
+ #estimateDialog #estimateFor{display:none;}
+ #estimateDialog .bottom{padding:3px 0;}
+ #estimateDialog .bottomtitle{margin-bottom:3px;}
+ #estimateDialog .score{min-height:30px;height:30px;padding:2px;}
+ #estimateDialog .hint{margin:2px 0;}
+ #estimateDialog .estimate-armies .list-title{min-height:35px;padding:2px 0;}
+}

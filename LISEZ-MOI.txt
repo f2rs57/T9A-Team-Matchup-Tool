@@ -272,3 +272,44 @@ VERSION 0.10.2 BETA
 - État des liens via t9a_list_invitations ; jetons en mémoire uniquement, renouvellement si perdu.
 - Les tournois démo ne figurent pas dans les sélecteurs de liens réels. Gestion via Démonstrations.
 - Aucune migration supplémentaire si SQL 01 à 08 déjà installés.
+
+
+# TMT v0.12.1 Beta — checklist de validation
+
+Mise à jour depuis la v0.12 Beta consolidée. Aucun SQL, aucune Edge Function à modifier.
+
+## Installation
+- [ ] Sauvegarder la version en ligne (commit/tag de référence).
+- [ ] Remplacer à la racine du dépôt les six fichiers du correctif : app.js, index.html, style.css, pairing.css, pairing.js, sw.js (et LISEZ-MOI.txt si souhaité).
+- [ ] Commit : Release v0.12.1 Beta - Mobile layout fixes.
+- [ ] Attendre GitHub Pages et actualiser la page ; vérifier Version 0.12.1 Beta.
+
+## Contrôles sur iPhone (portrait et paysage)
+- [ ] Quatre fioritures : même taille, opacité et alignement (toutes pages).
+- [ ] En-tête : logo centré à gauche, version et signature sur la même ligne, bouton profil accessible.
+- [ ] Résumé : matrice intégrée, aucun bouton plein écran sur smartphone.
+- [ ] Appariement : mode normal, passage plein écran, vrai logo, croix haut droit.
+- [ ] Plein écran : progression et bouton Matrice en bas, jamais sur le pool adverse.
+- [ ] Safari : toute la vue dans la surface visible, y compris si les barres du navigateur restent affichées.
+- [ ] Deux zones défenseurs/attaquants superposées, conseils compacts, pas de compteurs redondants.
+- [ ] Paysage : slots de même taille que les cartes, marges centrales conservées.
+- [ ] Portrait : séparation visible conseils/validation.
+- [ ] Aucun pool, bouton, texte ou carte rogné ; toutes les phases jusqu'aux résultats.
+- [ ] Maintenir Matrice : matrice complète, fond parchemin commun, bandeau fixe ; relâcher pour revenir.
+- [ ] Rotation dans les deux sens : état conservé ; pas de défilement en plein écran ; fermeture par la croix.
+- [ ] Liens : pseudo en gras, logo | nom complet faction dessous, rôle à droite, lignes compactes (démo et réel).
+- [ ] Estimations personnelles du joueur ET du capitaine : seule la liste adverse, pleine largeur.
+- [ ] Compléter les estimations : deux listes uniquement pour un coéquipier, noms et factions au-dessus, scores et retour fonctionnels.
+
+## Non-régression
+- [ ] PC : Résumé, Estimations, Liens, Appariement et mode plein écran.
+- [ ] Les dégradés des bandeaux et les états du bouton assistant sont conservés.
+- [ ] Liens récupérables par l'administrateur, invitation bloquée en session admin, profil initial du capitaine.
+- [ ] Démo locale sans serveur ; parcours guidé disponible.
+- [ ] Moteur Supabase : capitaine autorisé 200, assistant désactivé et joueur 403.
+- [ ] Tests sur Android si disponible.
+
+## Validation effectuée avant livraison
+- Syntaxe JavaScript vérifiée avec node --check.
+- Chromium en émulation tactile : sources chargées dans la page de test (navigation réseau locale bloquée). Démo à 6 joueurs : 390×664, 360×600, 844×390 et 844×275. Vérifications initiales du placement du dock, des deux pools, du Résumé et des identités Liens, de la fenêtre d'estimation simple et du maintien/retrait de la matrice. Fixture à 8 joueurs : 390×664, 844×390 et 844×275, contrôle initial du placement et de la matrice. Comparatif de listes vérifié via appel local de detail() sur un coéquipier.
+- Limites : Safari iOS et production non testés ; les images et le service worker ne sont pas validés par le chargement direct de sources. Les phases avancées, la rotation réelle et le verrouillage tactile restent à contrôler. La hauteur disponible très réduite déclenche une mise à l'échelle de la vue ; la lisibilité et les cibles tactiles peuvent être réduites. Les barres Safari ne peuvent pas être garanties masquées par le site.
