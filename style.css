@@ -482,3 +482,9 @@ h1,h2,h3,h4,.brand-signature,#profileName{font-family:var(--tmt-serif)!important
 @media(max-width:700px) and (orientation:portrait){body.team-workspace:not(.workspace-focused) main>header #accountToggle[aria-expanded=true]~.account-popup{display:grid!important;}}
 
 @media(max-width:360px) and (orientation:portrait){body.team-workspace:not(.workspace-focused) main>header{--logo:38px;}}
+
+/* v0.13.1 — mobile tabs sized to their labels, equally spaced. */
+@media(max-width:700px) and (orientation:portrait){
+ body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs{justify-content:space-between!important;gap:4px!important;}
+ body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs .workspace-tab:not([hidden]){flex:1 1 auto!important;min-width:max-content!important;font-size:clamp(10px,2.7vw,11.5px)!important;padding-inline:5px!important;justify-content:flex-start!important;text-align:left!important;}
+}

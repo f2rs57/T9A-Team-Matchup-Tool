@@ -2068,3 +2068,30 @@ body:not(.workspace-focused) main > .site-brand::after{right:calc(-1 * var(--tmt
 #pairingDialog .p-cycle-icon .p-icon-mobile{display:none!important;}
 @media(max-width:700px) and (orientation:portrait){#pairingDialog .p-cycle-icon .p-icon-mobile{display:block!important;}#pairingDialog .p-cycle-icon .p-icon-desktop{display:none!important;}}
 #pairingDialog .p-vs{font-family:var(--tmt-serif)!important;}
+
+/* v0.13.1 — corrections ciblées, portrait smartphone uniquement. */
+@media (max-width:700px) and (orientation:portrait){
+ html:has(body[data-workspace-view=pairing]:not(.workspace-focused)){overflow-anchor:none;}
+ /* The orbit must be inside the clipping boundary and above all card art. */
+ #pairingDialog .p-active-board .p-card.recommended{z-index:3;outline:1px solid #b98a30;outline-offset:0;box-shadow:0 0 0 1px #d5ab52,0 0 7px 2px #d5ab5299;}
+ #pairingDialog .p-active-board .p-card.recommended::before{inset:0!important;border:2px solid transparent!important;border-radius:inherit!important;opacity:1!important;z-index:5!important;pointer-events:none;background:conic-gradient(from var(--angle),#b1832f 0%,#ffedab 12%,#fffdf0 20%,#c18a2b 34%,#b1832f 68%,#fff5b3 85%,#b1832f 100%) border-box;}
+ #pairingDialog .p-active-board .p-card.selected{--p-tint-strength:18%;}
+ @media(any-hover:hover){#pairingDialog .p-active-board .p-card:not([disabled]):hover{--p-tint-strength:18%;}}
+ /* Stronger than legacy fullscreen lane rules; all cards and slots share one geometry. */
+ body #pairingDialog .p-active-board .p-center .p-lane > :is(.p-card,.p-slot),
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane > :is(.p-card,.p-slot){box-sizing:border-box!important;width:var(--phone-card)!important;min-width:var(--phone-card)!important;max-width:var(--phone-card)!important;height:var(--phone-card-h)!important;min-height:var(--phone-card-h)!important;max-height:var(--phone-card-h)!important;aspect-ratio:2/3!important;justify-self:center!important;align-self:center!important;}
+ #pairingDialog .p-active-board .p-center .p-lane{grid-template-columns:minmax(var(--phone-card),1fr) 40px repeat(2,minmax(var(--phone-card),1.05fr))!important;grid-template-areas:'defhead . atthead atthead' 'defender versus first second'!important;}
+ #pairingDialog .p-active-board .p-center .p-lane .p-role.defence{grid-area:defhead!important;}
+ #pairingDialog .p-active-board .p-center .p-lane .p-role.attack{grid-area:atthead!important;}
+ body #pairingDialog .p-active-board .p-center .p-decision .p-controls,
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision .p-controls{min-height:28px!important;}
+ body #pairingDialog .p-active-board .p-center .p-decision .p-controls button,
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision .p-controls button{min-height:28px!important;padding-block:2px!important;}
+ #pairingDialog .p-active-board > .p-team-edge.own{margin-top:9px!important;}
+ #pairingDialog .p-active-board > .p-bottom-dock,
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-bottom-dock{margin-top:10px!important;column-gap:12px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{padding-top:calc(max(4px,var(--focus-safe-top,0px)) + 36px)!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;top:calc(max(4px,var(--focus-safe-top,0px)) + 4px)!important;right:calc(max(0px,var(--focus-safe-right,0px)) + 8px)!important;padding:4px!important;border-radius:5px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit::after{inset:-12px -10px -8px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit svg{width:14px!important;height:14px!important;}
+}

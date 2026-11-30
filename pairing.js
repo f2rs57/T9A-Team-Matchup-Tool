@@ -301,7 +301,9 @@ function matrixHoldButton(board){const b=button('',null,'p-matrix-hold');b.setAt
 }
 window.addEventListener('blur',releaseMatrix);window.addEventListener('resize',releaseMatrix);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseMatrix();});document.addEventListener('keydown',e=>{if(e.key==='Escape')releaseMatrix();});
 function render(){if(!active||!isOpen())return;if(matrixHolding){renderPending=true;return;}const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('.p-matrix-wrap'),matrixScroll=oldWrap?.scrollLeft||0,resultsOpen=dlg.querySelector('.p-results')?.open,guideOpen=dlg.querySelector('.p-demo-guide')?.open;
- const previousCardWidth=dlg.querySelector('.p-active-board')?.style.getPropertyValue('--card-width');
+ const previousBoard=dlg.querySelector('.p-active-board');
+ const previousCardWidth=previousBoard?.style.getPropertyValue('--card-width'),previousPhoneCard=previousBoard?.style.getPropertyValue('--phone-card');
+ const pageScroll=previousBoard&&phoneLayout()&&!document.body.classList.contains('workspace-focused')?window.scrollY:null;
  const poolOffsets=Array.from(dlg.querySelectorAll('.p-pool .p-cards'),e=>e.scrollLeft);
  dlg.dataset.phase=s.phase;dlg.replaceChildren();const head=el('div',null,'p-head');head.append(el('h2','Assistant d’appariement'));if(!inWorkspace())head.append(button('Fermer',close));const headingRow=el('div',null,'p-heading-row');headingRow.append(head,el('p',inWorkspace()?'':'Ronde '+context.r,'p-summary'));if(inWorkspace()&&s.phase!=='done')headingRow.append(pairingFocusButton());dlg.append(headingRow);
  if(n!==active.away.length||![4,5,6,8].includes(n)){dlg.append(el('p','Format non pris en charge : les équipes doivent avoir chacune 4, 5, 6 ou 8 joueurs.','warning'));return;}
@@ -311,7 +313,7 @@ function render(){if(!active||!isOpen())return;if(matrixHolding){renderPending=t
 
  const board=el('div',null,'p-board');board.dataset.size=String(n);dlg.append(board);
  if(s.phase!=='done'){
-   board.classList.add('p-active-board');if(previousCardWidth)board.style.setProperty('--card-width',previousCardWidth);
+   board.classList.add('p-active-board');if(previousCardWidth)board.style.setProperty('--card-width',previousCardWidth);if(previousPhoneCard)board.style.setProperty('--phone-card',previousPhoneCard);
    const layout=el('div',null,'p-layout'),center=el('div',null,'p-center');
    const help=s.phase==='def'?'Choisis ton défenseur. Indique celui de l’adversaire après sa révélation.':s.phase==='offer'?'Choisis les deux attaquants de chaque équipe après la révélation réelle.':'Indique l’attaquant retenu par chaque équipe.';
    const bar=decisionBar(help);
@@ -334,6 +336,6 @@ function render(){if(!active||!isOpen())return;if(matrixHolding){renderPending=t
    const back=button('← Retour',previous);back.disabled=!active.history.length;
    controls.append(back);if(!completedFocus)controls.append(button(inWorkspace()?'Retour au résumé':'Fermer',close,'primary'));board.append(controls);
  }
- board.append(el('div','✓ Sélectionnée · ✧ Recommandée (doré) · Teinte de faction : 5 % / 10 % au survol ou à la sélection','p-legend'),el('p','Suivi sauvegardé sur cet appareil uniquement. Recommandations : Maximin à choix purs, à partir de la matrice. '+(n===4?'Format 4 : finale croisée (4 matchs).':n===8?'Format 8 : deux ouvertures (2 + 2 matchs), puis finale croisée (4 matchs), Rules Pack ETC 2026, p. 3–4.':n===6?'Format 6 : une ouverture (2 matchs), puis finale croisée (4 matchs).':'Format 5 : une ouverture (2 matchs), puis finale (3 matchs) ; les deux attaquants refusés s’affrontent.'),'p-footnote'));if(active.storageError)board.append(el('p',active.storageError,'warning'));dlg.scrollTop=scroll;const newWrap=dlg.querySelector('.p-matrix-wrap');if(newWrap)newWrap.scrollLeft=matrixScroll;updateMatrixLayout();scheduleBoardLayout();}
+ board.append(el('div','✓ Sélectionnée · ✧ Recommandée (doré) · Teinte de faction : 5 % / '+(phoneLayout()?'18':'10')+' % au survol ou à la sélection','p-legend'),el('p','Suivi sauvegardé sur cet appareil uniquement. Recommandations : Maximin à choix purs, à partir de la matrice. '+(n===4?'Format 4 : finale croisée (4 matchs).':n===8?'Format 8 : deux ouvertures (2 + 2 matchs), puis finale croisée (4 matchs), Rules Pack ETC 2026, p. 3–4.':n===6?'Format 6 : une ouverture (2 matchs), puis finale croisée (4 matchs).':'Format 5 : une ouverture (2 matchs), puis finale (3 matchs) ; les deux attaquants refusés s’affrontent.'),'p-footnote'));if(active.storageError)board.append(el('p',active.storageError,'warning'));dlg.scrollTop=scroll;const newWrap=dlg.querySelector('.p-matrix-wrap');if(newWrap)newWrap.scrollLeft=matrixScroll;updateMatrixLayout();scheduleBoardLayout();if(pageScroll!==null&&window.scrollY!==pageScroll)window.scrollTo({top:pageScroll,behavior:'instant'});}
 open.onclick=launch;window.PairingUI={refresh,isOpen,syncStatus:()=>{const t=dlg.querySelector('.p-sync');if(t)t.textContent=localDemo?'Démonstration · données locales':online?'Synchronisation automatique':'Hors ligne · données locales';if(isOpen())updateAdvice();}};if(session&&data)refresh();
 })();
