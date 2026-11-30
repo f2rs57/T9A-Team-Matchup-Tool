@@ -28,7 +28,8 @@ function storeSession(s){session=s;write(sessionKey,s)}
 function loadLocal(){data=read(cacheKey(),null);queue=read(queueKey(),{});context=read(contextKey(),{});if(matrixMode)for(const k of ['t','team','r','away'])if(params.has(k))context[k]=params.get(k)}
 function saveContext(){if(!matrixMode)write(contextKey(),context)}
 function status(){renderDemoBanner();updateFormButtons();conflictStatus();const n=Object.keys(queue).length;$('status').textContent=n?n+' saisie(s) en attente de synchronisation':'';$('status').hidden=!n;renderIdentity();}
-function renderIdentity(){const box=$('profileIdentity');box.hidden=true;const badge=$('profileEmblem');badge.hidden=true;badge.replaceChildren();box.classList.remove('profile-with-emblem');$('profileName').textContent='';$('profileRole').textContent='';$('accountToggle').textContent='Compte ▾';if(!session||!data||inviteToken||teamToken)return;const w=who(),p=w&&roster(w.team_id).find(x=>x.id===w.player_id),team=w&&data.teams.find(t=>t.id===w.team_id);if(w&&!data.admin){$('profileName').replaceChildren(playerNameNode(p,'span','',w.role==='captain',roleLabel(w.role)));$('profileRole').textContent=[p?roleLabel(w.role):'Profil à sélectionner',team?.name,p?factionLabel(p.faction):''].filter(Boolean).join(' · ');}else if(data.admin){const u=session.user, m=u.user_metadata||{}; $('profileName').textContent=m.preferred_username||m.user_name||m.username||m.display_name||m.full_name||m.name||u.email?.split('@')[0]||'Administrateur';$('profileRole').textContent='Administrateur · Gestion du tournoi';}else return;const dest=document.querySelector('.account-popup');if(box.parentElement!==dest)dest.prepend(box);if(p){badge.append(iconFor(p));badge.hidden=false;box.classList.add('profile-with-emblem');}box.hidden=false;$('accountToggle').textContent=$('profileName').textContent+' ▾';}
+function setProfileIcon(label="Compte"){const b=$('accountToggle');b.innerHTML="<svg class=\"tmt-profile-icon\" viewBox=\"0 0 48 48\" aria-hidden=\"true\" focusable=\"false\"><g fill=\"currentColor\" fill-rule=\"evenodd\"><path d=\"M23 3 Q9 4 11 20 L15 29 L26 33 L33 28 L31 23 L39 17 L35 10 Q31 3 23 3Z M17 18 L33 12 L35 16 L19 22Z\"/><path d=\"M16 32 L23 37 L30 33 L40 35 L46 43 L39 45 H9 L2 43 L8 35Z\"/></g></svg>";b.setAttribute("aria-label",label+" — menu profil");b.title=label;}
+function renderIdentity(){const box=$('profileIdentity');box.hidden=true;const badge=$('profileEmblem');badge.hidden=true;badge.replaceChildren();box.classList.remove('profile-with-emblem');$('profileName').textContent='';$('profileRole').textContent='';setProfileIcon();if(!session||!data||inviteToken||teamToken)return;const w=who(),p=w&&roster(w.team_id).find(x=>x.id===w.player_id),team=w&&data.teams.find(t=>t.id===w.team_id);if(w&&!data.admin){$('profileName').replaceChildren(playerNameNode(p,'span','',w.role==='captain',roleLabel(w.role)));$('profileRole').textContent=[p?roleLabel(w.role):'Profil à sélectionner',team?.name,p?factionLabel(p.faction):''].filter(Boolean).join(' · ');}else if(data.admin){const u=session.user, m=u.user_metadata||{}; $('profileName').textContent=m.preferred_username||m.user_name||m.username||m.display_name||m.full_name||m.name||u.email?.split('@')[0]||'Administrateur';$('profileRole').textContent='Administrateur · Gestion du tournoi';}else return;const dest=document.querySelector('.account-popup');if(box.parentElement!==dest)dest.prepend(box);if(p){badge.append(iconFor(p));badge.hidden=false;box.classList.add('profile-with-emblem');}box.hidden=false;setProfileIcon($('profileName').textContent);}
 
 // Error diagnostics contain a resource name, not a URL, query parameters or credentials.
 function requestResource(path){return path.split('?')[0].replace(/^\/(rest|auth)\/v1\//,'$1/');}
@@ -189,7 +190,7 @@ function fitMatrix(frame){
  for(const button of buttons){
    button.classList.remove('coded');
    const identity=button.querySelector('.matrix-id'),nick=button.querySelector('.tmt-player-name'),handle=nick.querySelector('.index-handle');
-   if((table.closest('.p-show-matrix')||table.id==='matrix')&&button.closest('thead')&&matchMedia('(max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px)').matches){const room=Math.max(1,identity.clientWidth-4);nick.style.fontSize='11px';handle.style.transform='none';if(handle.scrollWidth>room)nick.style.fontSize=Math.max(8,11*room/handle.scrollWidth)+'px';handle.style.transform='scaleX('+Math.min(1,room/Math.max(1,handle.scrollWidth))+')';continue;}
+   if((table.closest('.p-show-matrix')||table.id==='matrix')&&button.closest('thead')&&matchMedia('(max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px)').matches){const vertical=getComputedStyle(nick).writingMode.startsWith('vertical');const room=Math.max(1,vertical?nick.clientHeight:identity.clientWidth-4);nick.style.setProperty('font-size','11px','important');handle.style.transform='none';const extent=()=>vertical?handle.scrollHeight:handle.scrollWidth;const w=extent();if(w>room)nick.style.setProperty('font-size',Math.max(6,11*room/w)+'px','important');if(!vertical)handle.style.transform='scaleX('+Math.min(1,room/Math.max(1,extent()))+')';continue;}
    const room=Math.max(1,identity.clientWidth-8);
    nick.style.fontSize=base+'px';handle.style.transform='none';
    const width=handle.scrollWidth;
@@ -225,6 +226,7 @@ function updateMatrixLayout(){
  });
 }
 window.addEventListener('resize',updateMatrixLayout);
+document.fonts?.ready.then(()=>{updateMatrixLayout();window.dispatchEvent(new Event('resize'));});
 
 // Captain supplement uses the same modal and score controls as personal estimates.
 let supplementOpen=false,supplementPlayer='',supplementContext='',supplementSaving=false;
@@ -592,7 +594,7 @@ window.addEventListener('storage',e=>{if(localDemo)return;if(e.key===sessionKey)
 window.addEventListener('hashchange',()=>{const next=new URLSearchParams(location.hash.slice(1));if(localDemo||inviteToken||teamToken||next.get('local')==='1'||next.has('invite')||next.has('join'))location.reload();});
 window.addEventListener('beforeunload',e=>{if(roundDrafts.size){e.preventDefault();e.returnValue='';}});
 window.addEventListener('online',()=>reload());window.addEventListener('offline',()=>{if(localDemo)return;online=false;status();renderConflict();window.PairingUI?.syncStatus()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.12.2-reprise1',{updateViaCache:'none'}).catch(e=>notify('Cache hors ligne indisponible : '+e.message));
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.13.0',{updateViaCache:'none'}).catch(e=>notify('Cache hors ligne indisponible : '+e.message));
 function startLocalDemo(guided=false){
  const tid=localDemo,own=tid+'-lux',away=tid+'-tuc',mid=tid+'-match';
  const players=window.TMTDemoSeed.map(p=>({...p,id:(p.team==='Luxembourg'?own:away)+'-'+p.display_order,team_id:p.team==='Luxembourg'?own:away,name:p.nickname}));

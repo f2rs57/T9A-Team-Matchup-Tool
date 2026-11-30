@@ -1,0 +1,18 @@
+TMT v0.13.0 Beta — mise à jour smartphone (30 novembre 2026)
+Base: v0.12.2-reprise1, elle-même issue de v0.12.1 Beta. Aucun changement Supabase, SQL, moteur public ou données de démonstration.
+
+1. En-tête : logo, deux lignes sur axe commun, version et signature sur une ligne, bouton profil 05B identique pour tous les joueurs mobiles. Menu compact, pseudo Linux Libertine et actions à droite, séparation 7 px.
+2. Espacements du plateau en portrait, en normal et plein écran.
+3. Bouton Matrice conservé, maintien/relâchement, neutralisation sélection et menu contextuel.
+4. Cartes portrait et slots 2:3, une ligne par pool, textes centrés comme sur PC. Rotation paysage téléphone: écran de demande de portrait.
+5. Sortie plein écran: visuel 32 px, zone tactile étendue.
+6. Suppression des bordures des pools et des traits décoratifs des noms d'équipes; gradients conservés.
+7. Frise 01 avec pictogrammes Blason 05 en mobile; progression métier inchangée.
+8. Onglets à ligne dorée, distribution égale, texte à gauche avec retrait.
+9. Linux Libertine et Lato intégrées au CSS, chargement local (aucune requête externe). Recalcul des noms et légendes après chargement des polices. Licences incluses; pictogrammes shield-halved et handshake dérivés de Font Awesome Free (CC BY 4.0).
+
+Contrôles réalisés: syntaxe JS; exécution Chromium du code intégré dans un document de test, assets locaux intégrés au document, paramètres de démonstration forcés et service worker neutralisé dans le banc de test uniquement. Navigation directe bloquée par l'environnement. 6 joueurs: 320×568, 390×664, 430×800, 1440×900. 8 joueurs: 320×568, 390×664 (jeu de données de test étendu). Chargement des polices confirmé; cartes et slots de même format; captions sans débordement mesuré; matrices 7×7/9×9 (en-têtes inclus) sans débordement horizontal; appui/relâchement en normal et plein écran; événement tactile Chromium à 390 px; validation des défenseurs, passage aux attaquants puis retour à 390 px. Test menu profil avec pseudonyme long. Les légendes très longues restent petites sur un écran 320 px en 8 joueurs: compromis imposé par une seule rangée de cartes. La démo et le moteur public sont identiques octet pour octet à la base.
+
+Recette restante: Safari iOS sur appareil réel (sélection, zones sûres, barre d'adresse), rotation et service worker en déploiement, parcours complet de tous les formats et synchronisation serveur réelle. Pas de modification de la configuration Supabase. Ne pas déployer d'ancienne archive de passation ni remplacer les fonctions serveur.
+
+Déploiement: décompresser l'archive patch à la racine du dépôt GitHub par-dessus la version v0.12.2 (ou prendre l'archive complète des fichiers publics). Conserver le reste du dépôt, ne pas supprimer les autres fichiers. Le cache shell passe à t9a-shell-v0.13.0-beta. Vérifier la version visible après actualisation. Aucun changement de base de données requis.
