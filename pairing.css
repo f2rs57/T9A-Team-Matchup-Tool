@@ -2095,3 +2095,29 @@ body:not(.workspace-focused) main > .site-brand::after{right:calc(-1 * var(--tmt
  body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit::after{inset:-12px -10px -8px!important;}
  body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit svg{width:14px!important;height:14px!important;}
 }
+
+/* v0.13.2 — redistribute the saved navigation height on the normal portrait board. */
+@media (max-width:700px) and (orientation:portrait){
+ body:not(.workspace-focused) #pairingDialog .p-active-board .p-center{gap:12px!important;}
+ body:not(.workspace-focused) #pairingDialog .p-active-board > .p-team-edge.own{margin-top:12px!important;}
+ body:not(.workspace-focused) #pairingDialog .p-active-board > .p-bottom-dock{margin-top:13px!important;}
+}
+
+/* v0.13.2 — dismiss a notice without selecting the card beneath it. */
+.p-selection-toast .p-selection-message{pointer-events:auto;cursor:pointer;touch-action:manipulation;}
+
+/* v0.13.3 — reserve the allied team label in both portrait views. */
+@media (max-width:700px) and (orientation:portrait){
+ #pairingDialog .p-active-board > .p-team-edge.own{flex:0 0 auto!important;height:auto!important;min-height:15px!important;max-height:none!important;overflow:visible!important;position:static!important;}
+ body:not(.workspace-focused) #pairingDialog .p-active-board > .p-layout{flex:0 0 auto!important;height:auto!important;max-height:none!important;}
+}
+
+/* v0.13.3 — legible cycle spacing; fit keeps the allied label clear. */
+@media (max-width:700px) and (orientation:portrait){
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-track{gap:4px!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-group{padding:3px 2px!important;gap:4px!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icons{gap:2px!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon{width:22px!important;height:22px!important;flex:0 1 22px!important;aspect-ratio:1;}
+ #pairingDialog .p-active-board[data-size="8"] .p-bottom-dock .p-cycle-icon{width:clamp(15px,4.7vw,21px)!important;height:auto!important;flex:0 0 clamp(15px,4.7vw,21px)!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-connector{flex:1 1 2px!important;}
+}
