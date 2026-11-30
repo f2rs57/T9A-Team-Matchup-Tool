@@ -22,7 +22,17 @@ const demoMemory=new Map();
 function read(k,d){if(localDemo&&demoMemory.has(k))return structuredClone(demoMemory.get(k));try{return JSON.parse((localDemo?sessionStorage:localStorage).getItem(localDemo?'tmt-demo:'+localDemo+':'+k:k))??d}catch{return d}}
 function write(k,v){if(localDemo){demoMemory.set(k,structuredClone(v));try{sessionStorage.setItem('tmt-demo:'+localDemo+':'+k,JSON.stringify(v))}catch{}return;}localStorage.setItem(k,JSON.stringify(v))}
 let session=localDemo?{user:{id:'local-'+localDemo,is_anonymous:true},access_token:'local-only'}:read(sessionKey,null),data=null,context={},queue={},busy=false,flushing=false,online=!!localDemo;
-const notify=t=>{$('notice').textContent=t||''};
+// Status messages are transient, outside the page flow, on every screen.
+let noticeTimer=null;
+function notify(t){
+ const host=$('notice');clearTimeout(noticeTimer);noticeTimer=null;host.replaceChildren();
+ if(!t)return;
+ const button=el('button',String(t),'tmt-status-message');button.type='button';
+ button.setAttribute('aria-label',String(t)+' — Fermer');
+ button.addEventListener('click',()=>notify(''));
+ button.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();notify('');}});
+ host.append(button);noticeTimer=setTimeout(()=>notify(''),5000);
+}
 const cacheKey=()=>prefix+'cache:'+session?.user?.id,queueKey=()=>prefix+'queue:'+session?.user?.id,contextKey=()=>prefix+'context:'+session?.user?.id;
 function storeSession(s){session=s;write(sessionKey,s)}
 function loadLocal(){data=read(cacheKey(),null);queue=read(queueKey(),{});context=read(contextKey(),{});if(matrixMode)for(const k of ['t','team','r','away'])if(params.has(k))context[k]=params.get(k)}
@@ -88,31 +98,36 @@ function installArmyTooltip(){
    owner?.removeAttribute('aria-describedby');anchor=null;owner=null;tip.hidden=true;
  }
  function place(){
-   if(!anchor)return;
+   if(!anchor||tip.hidden)return;
    const a=anchor.getBoundingClientRect(),v=window.visualViewport;
-   const left=v?.offsetLeft||0,top=v?.offsetTop||0,w=v?.width||innerWidth,h=v?.height||innerHeight;
-   if(!anchor.isConnected||!a.width||!a.height||a.bottom<=top||a.top>=top+h||a.right<=left||a.left>=left+w){hide();return;}
-   const margin=8,limit=Math.max(1,h-2*margin);
-   // Fit the content before positioning; a long list may use columns.
+   const left=v?.offsetLeft||0,top=v?.offsetTop||0;
+   const right=Math.min(left+(v?.width||innerWidth),document.documentElement.clientWidth);
+   const bottom=Math.min(top+(v?.height||innerHeight),document.documentElement.clientHeight);
+   if(!anchor.isConnected||!a.width||!a.height||a.bottom<=top||a.top>=bottom||a.right<=left||a.left>=right){hide();return;}
+   const margin=8,availW=Math.max(1,right-left-2*margin),availH=Math.max(1,bottom-top-2*margin);
    tip.classList.remove('tip-columns','tip-flow','tip-overflow');
-   tip.style.maxWidth=Math.max(1,w-2*margin)+'px';tip.style.maxHeight='none';
-   for(let count=2;tip.offsetHeight>limit&&count<=Math.floor((w-2*margin)/300);count++){
-     tip.style.setProperty('--tip-columns',count);tip.classList.add('tip-columns');
+   Object.assign(tip.style,{left:'0px',top:'0px',width:'max-content',maxWidth:availW+'px',maxHeight:'none'});
+   // Try additional columns before allowing vertical scrolling on exceptional lists.
+   if(tip.getBoundingClientRect().height>availH){
+     for(let count=2;count<=Math.max(1,Math.floor(availW/260));count++){
+       tip.style.width=availW+'px';tip.style.setProperty('--tip-columns',count);tip.classList.add('tip-columns');
+       if(tip.getBoundingClientRect().height<=availH)break;
+     }
    }
-   // Only exceptionally tall lists need a scrollbar, never horizontal scrolling.
-   if(tip.offsetHeight>limit){tip.classList.remove('tip-columns');tip.classList.add('tip-overflow');tip.style.maxHeight=limit+'px';}
-   // Fixed positioning is offset by scrollbar-gutter on desktop; measure the
-   // actual origin rather than assuming CSS left:0 is the visible left edge.
-   tip.style.left='0px';tip.style.top='0px';
+   if(tip.getBoundingClientRect().height>availH){tip.classList.remove('tip-columns');tip.classList.add('tip-overflow');tip.style.width='max-content';tip.style.maxHeight=availH+'px';}
    const origin=tip.getBoundingClientRect(),width=origin.width,height=origin.height;
    const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,Math.max(lo,hi)));
-   let x=clamp(a.left+(a.width-width)/2,left+margin,left+w-width-margin),y;
-   if(a.bottom+height+margin<=top+h)y=a.bottom;
+   let x=clamp(a.left+(a.width-width)/2,left+margin,right-width-margin),y;
+   if(a.bottom+height+margin<=bottom)y=a.bottom;
    else if(a.top-height>=top+margin)y=a.top-height;
-   else if(a.right+width+margin<=left+w){x=a.right;y=clamp(a.top,top+margin,top+h-height-margin);}
-   else if(a.left-width>=left+margin){x=a.left-width;y=clamp(a.top,top+margin,top+h-height-margin);}
-   else y=clamp(a.bottom,top+margin,top+h-height-margin);
+   else if(a.right+width+margin<=right){x=a.right;y=clamp(a.top,top+margin,bottom-height-margin);}
+   else if(a.left-width>=left+margin){x=a.left-width;y=clamp(a.top,top+margin,bottom-height-margin);}
+   else y=clamp(a.bottom,top+margin,bottom-height-margin);
    tip.style.left=(x-origin.left)+'px';tip.style.top=(y-origin.top)+'px';
+   // Verify the actual rendered rectangle, including scrollbars and fractional pixels.
+   const box=tip.getBoundingClientRect();
+   tip.style.left=(parseFloat(tip.style.left)+clamp(box.left,left+margin,right-width-margin)-box.left)+'px';
+   tip.style.top=(parseFloat(tip.style.top)+clamp(box.top,top+margin,bottom-height-margin)-box.top)+'px';
  }
  function show(target){
    clearTimeout(closeTimer);if(target===anchor&&!tip.hidden)return;hide();
@@ -235,6 +250,7 @@ function renderArmy(army,p){army.replaceChildren();for(const line of String(p.ar
 function markCaptainEstimate(td,m,p,q){if(record(m,p,q)?.source==='captain'&&!queue[key(m,p,q)]){td.classList.add('captain-estimate');const tag=el('span','♛','captain-estimate-mark');tag.title='Estimation renseignée par le capitaine';tag.setAttribute('aria-label',tag.title);td.append(tag);}}
 function estimateRow(m,p,q,delegated=false){const v=value(m.id,p.id,q.id),source=record(m.id,p.id,q.id)?.source,row=el('button',null,'foe '+(labels.includes(v)?'done':'todo')),identity=el('span');row.type='button';identity.append(playerNameNode(q,'strong'),el('small',factionLabel(q.faction)));if(source==='captain')identity.append(el('small','♛ Capitaine','estimate-origin'));const mark=el('span',v||'…','mark '+(color(v)||''));if(v&&!labels.includes(v))mark.title='Ancienne estimation à actualiser';row.append(emblem(q),identity,mark);row.onclick=()=>detail(m,p,q);return row;}
 function dropdownChevron(cls){const span=el('span',null,cls);span.setAttribute('aria-hidden','true');span.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';return span;}
+$('importTournamentPanel').querySelector('summary').append(dropdownChevron('supplement-chevron tmt-import-chevron'));
 function renderSupplement(m,p,opps,w){const host=$('captainSupplement');host.replaceChildren();host.hidden=!(m&&p&&w?.role==='captain'&&!matrixMode);if(host.hidden)return;const scope=m.id+':'+w.id;if(scope!==supplementContext){supplementContext=scope;supplementOpen=false;supplementPlayer='';}const wrap=el('div',null,'supplement-toggle-row'),button=el('button',null,'supplement-toggle');button.type='button';button.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M15 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></svg>';button.append(document.createTextNode('Compléter les estimations'),dropdownChevron('supplement-chevron'));button.setAttribute('aria-expanded',String(supplementOpen));button.onclick=()=>{supplementOpen=!supplementOpen;renderSupplement(m,p,opps,w)};wrap.append(button);host.append(wrap);if(!supplementOpen)return;
  let count=0;for(const player of roster(context.team).filter(x=>x.id!==w.player_id)){const eligible=opps.filter(q=>{const r=record(m.id,player.id,q.id);return !r||r.source==='captain'});if(!eligible.length)continue;count++;const valid=opps.filter(q=>labels.includes(value(m.id,player.id,q.id))).length,missing=eligible.filter(q=>!record(m.id,player.id,q.id)).length;const panel=el('div',null,'supplement-panel'),head=el('button',null,'supplement-head'),identity=el('span',null,'supplement-identity'),progress=el('span',null,'supplement-progress'),track=el('span',null,'track'),fill=el('i');identity.append(playerNameNode(player,'strong'),el('small',factionLabel(player.faction)));fill.style.width=(opps.length?100*valid/opps.length:0)+'%';track.append(fill);progress.append(el('small',valid+'/'+opps.length+' estimations'),track);head.type='button';head.setAttribute('aria-expanded',String(supplementPlayer===player.id));head.append(emblem(player),identity,progress,dropdownChevron('supplement-chevron'));head.onclick=()=>{supplementPlayer=supplementPlayer===player.id?'':player.id;renderSupplement(m,p,opps,w)};panel.append(head);if(supplementPlayer===player.id){const rows=el('div',null,'supplement-rows');rows.append(el('small',missing+' estimation(s) manquante(s)','muted'));for(const q of eligible)rows.append(estimateRow(m,player,q,true));panel.append(rows)}host.append(panel)}if(!count)host.append(el('p','Toutes les estimations des coéquipiers sont renseignées par les joueurs.','muted'));}
 async function saveSupplement(m,p,q,v){if(supplementSaving||!isDelegated(p)||!labels.includes(v))return false;if(!localDemo&&!online){$('estimateHint').textContent='Connexion nécessaire pour compléter les estimations des coéquipiers.';return false;}supplementSaving=true;const k=key(m.id,p.id,q.id);try{const existing=record(m.id,p.id,q.id);if(existing&&existing.source!=='captain')throw Error('Le joueur a déjà renseigné cette estimation.');let row;if(localDemo){row={matchup_id:m.id,own_team_id:m.own_team_id,opponent_team_id:m.opponent_team_id,player_id:p.id,opponent_player_id:q.id,estimate:v,source:'captain',updated_at:new Date().toISOString()};}else{row=await rpc('t9a_captain_estimate',{p_matchup:m.id,p_player:p.id,p_opponent:q.id,p_estimate:v});if(!row||row.source!=='captain'||row.player_id!==p.id||row.opponent_player_id!==q.id||row.matchup_id!==m.id)throw Error('Enregistrement non confirmé par le serveur.');}cacheEstimate(k,row);show();return true;}catch(e){$('estimateHint').textContent=e.message;notify(e.message);if(!localDemo)void reload({quiet:true});return false;}finally{supplementSaving=false;}}
@@ -594,7 +610,7 @@ window.addEventListener('storage',e=>{if(localDemo)return;if(e.key===sessionKey)
 window.addEventListener('hashchange',()=>{const next=new URLSearchParams(location.hash.slice(1));if(localDemo||inviteToken||teamToken||next.get('local')==='1'||next.has('invite')||next.has('join'))location.reload();});
 window.addEventListener('beforeunload',e=>{if(roundDrafts.size){e.preventDefault();e.returnValue='';}});
 window.addEventListener('online',()=>reload());window.addEventListener('offline',()=>{if(localDemo)return;online=false;status();renderConflict();window.PairingUI?.syncStatus()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.13.8',{updateViaCache:'none'}).catch(e=>notify('Cache hors ligne indisponible : '+e.message));
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.13.11',{updateViaCache:'none'}).catch(e=>notify('Cache hors ligne indisponible : '+e.message));
 function startLocalDemo(guided=false){
  const tid=localDemo,own=tid+'-lux',away=tid+'-tuc',mid=tid+'-match';
  const players=window.TMTDemoSeed.map(p=>({...p,id:(p.team==='Luxembourg'?own:away)+'-'+p.display_order,team_id:p.team==='Luxembourg'?own:away,name:p.nickname}));

@@ -813,19 +813,6 @@ body.workspace-focused[data-workspace-view]:is(.team-workspace,.matrix-mode) mai
   #pairingDialog .p-active-board {--card-width:48px;}
   #pairingDialog .p-active-board .p-center .p-lane .p-name {max-width:calc((100vw - 105px)/2);}
 }
-#pairingDialog .p-active-board.p-pin-pools > .p-pool {
-  position:sticky;z-index:4;
-}
-#pairingDialog .p-pin-pools > .p-pool.away {top:env(safe-area-inset-top,0px);}
-#pairingDialog .p-pin-pools > .p-pool.own {bottom:env(safe-area-inset-bottom,0px);}
-#pairingDialog .p-pin-pools .p-decision {
-  bottom:calc(var(--pool-height) + env(safe-area-inset-bottom,0px));
-}
-#pairingDialog .p-pin-pools :is(.person,.p-central-action) {
-  scroll-margin-block-start:calc(var(--top-pool-height) + 6px);
-  scroll-margin-block-end:calc(var(--pool-height) + 100px);
-}
-
 /* Equal score cells; the crest sits behind the single-line player name. */
 body #summaryPanel > #matrixSection {width:min(100%,760px);min-width:0;max-width:100%;}
 #matrixSection .matrix-scroll,#pairingDialog .p-board .matrix-scroll {
@@ -1792,7 +1779,7 @@ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-boa
  body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-pool-advice{line-height:1.05!important;}
  body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-pool-advice span{font-size:10px!important;line-height:1.05!important;}
  body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-progress{font-size:10px!important;line-height:1.05!important;}
- body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision:has(.primary:not(:disabled)) .p-help{display:none!important;}
+ /* Keep the instruction in flow when validation becomes enabled: avoid shifting the lanes. */
  body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{stroke-linecap:round;}
 }
 @media (orientation:portrait) and (max-width:700px){
@@ -2281,3 +2268,8 @@ body:is(.team-workspace,.admin-workspace):not(.workspace-focused) #notice:empty{
  body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > .site-brand::before{left:calc(var(--shell-padding-inline) - 6px)!important;}
  body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > .site-brand::after{right:calc(var(--shell-padding-inline) - 6px)!important;}
 }
+
+/* v0.13.11 — tooltip bounds must use the visible viewport, not the table or page. */
+body>#armyTooltip{position:fixed!important;right:auto!important;bottom:auto!important;z-index:2147483639;box-sizing:border-box;min-width:0!important;min-height:0!important;max-inline-size:100%;margin:0!important;}
+body>#armyTooltip .army-tooltip-entry{max-width:100%;overflow-wrap:anywhere;white-space:normal;}
+body>#armyTooltip.tip-overflow{overflow-y:auto;overflow-x:hidden;}

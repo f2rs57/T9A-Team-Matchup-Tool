@@ -200,7 +200,6 @@ function scheduleBoardLayout(){
    if(phoneLayout()){const w=Math.min(board.clientWidth||innerWidth,innerWidth);board.style.setProperty("--phone-card",Math.max(28,Math.min(50,Math.floor((w-18-(active.n-1)*3)/active.n)))+"px");}
    fitPhoneFocus(board);
    const topPool=board.querySelector('.p-pool.away'),bottomPool=board.querySelector('.p-pool.own');
-   board.classList.remove('p-pin-pools');
    if(!topPool||!bottomPool)return;
    if(window.matchMedia('(min-width:1024px)').matches){
      const available=document.documentElement.clientHeight-12;
@@ -222,12 +221,6 @@ function scheduleBoardLayout(){
      if(ref){board.style.setProperty('--landscape-slot-width',ref.offsetWidth+'px');board.style.setProperty('--landscape-slot-height',ref.offsetHeight+'px');}
    }
    spacePoolNames(board);
-   const top=topPool.getBoundingClientRect().top,bottom=bottomPool.getBoundingClientRect().bottom;
-   const height=document.documentElement.clientHeight,span=bottom-top;
-   const pin=!phoneLayout()&&!document.body.classList.contains('workspace-focused')&&span>height&&height>=370&&!window.matchMedia('(orientation:landscape) and (max-height:600px)').matches;
-   board.style.setProperty('--pool-height',bottomPool.offsetHeight+'px');
-   board.style.setProperty('--top-pool-height',topPool.offsetHeight+'px');
-   board.classList.toggle('p-pin-pools',pin);
  });
 }
 window.addEventListener('resize',()=>{
@@ -245,7 +238,7 @@ function cycleProgress(n,s){
  box.append(track,el('div',done?'Appariement terminé':labels[phase],'p-cycle-status'));return box;
 }
 function syncPairingFocus(){const focused=document.body.classList.contains('workspace-focused');for(const b of dlg.querySelectorAll('.p-focus')){b.setAttribute('aria-pressed',String(focused));b.querySelector('span').textContent=focused?'Quitter le plein écran':'Plein écran';b.title=focused?'Quitter le plein écran':'Plein écran';b.setAttribute('aria-label',b.title);b.querySelector('path').setAttribute('d',focused?'M5 5l10 10M15 5L5 15':'M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6');}}
-function pairingFocusButton(){const b=button('',()=>{releaseMatrix();const focused=document.body.classList.toggle('workspace-focused');if(active?.state.phase==='done')render();syncPairingFocus();syncWorkspaceFocus();scheduleBoardLayout();if(phoneLayout()){window.scrollTo(0,0);return;}requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!focused){window.scrollTo({top:0,behavior:'instant'});return;}const board=dlg.querySelector('.p-active-board');if(!board)return;const a=board.querySelector('.p-pool.away'),z=board.querySelector('.p-pool.own');if(!a||!z)return;board.classList.remove('p-pin-pools');const top=a.getBoundingClientRect().top+window.scrollY,bottom=z.getBoundingClientRect().bottom+window.scrollY;const start=top;const span=bottom-start;window.scrollTo({top:Math.max(0,span<=window.innerHeight?start-(window.innerHeight-span)/2:top-8),behavior:'instant'});scheduleBoardLayout();}));},'p-focus');b.type='button';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 20 20');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.6');svg.append(path);b.append(svg,el('span','Plein écran'));return b;}
+function pairingFocusButton(){const b=button('',()=>{releaseMatrix();const focused=document.body.classList.toggle('workspace-focused');if(active?.state.phase==='done')render();syncPairingFocus();syncWorkspaceFocus();scheduleBoardLayout();if(phoneLayout()){window.scrollTo(0,0);return;}requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!focused){window.scrollTo({top:0,behavior:'instant'});return;}const board=dlg.querySelector('.p-active-board');if(!board)return;const a=board.querySelector('.p-pool.away'),z=board.querySelector('.p-pool.own');if(!a||!z)return;const top=a.getBoundingClientRect().top+window.scrollY,bottom=z.getBoundingClientRect().bottom+window.scrollY;const start=top;const span=bottom-start;window.scrollTo({top:Math.max(0,span<=window.innerHeight?start-(window.innerHeight-span)/2:top-8),behavior:'instant'});scheduleBoardLayout();}));},'p-focus');b.type='button';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 20 20');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.6');svg.append(path);b.append(svg,el('span','Plein écran'));return b;}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')syncPairingFocus();});
 const phoneLayout=()=>matchMedia('(max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px)').matches;
 function fitPhoneFocus(board){
@@ -308,7 +301,8 @@ window.addEventListener('blur',releaseMatrix);window.addEventListener('resize',r
 function render(){if(!active||!isOpen())return;if(matrixHolding){renderPending=true;return;}const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('.p-matrix-wrap'),matrixScroll=oldWrap?.scrollLeft||0,resultsOpen=dlg.querySelector('.p-results')?.open,guideOpen=dlg.querySelector('.p-demo-guide')?.open;
  const previousBoard=dlg.querySelector('.p-active-board');
  const previousCardWidth=previousBoard?.style.getPropertyValue('--card-width'),previousPhoneCard=previousBoard?.style.getPropertyValue('--phone-card');
- const pageScroll=previousBoard&&phoneLayout()&&!document.body.classList.contains('workspace-focused')?window.scrollY:null;
+ // Preserve the current document position on both desktop and mobile while replacing the board.
+ const pageScroll=previousBoard?window.scrollY:null;
  const poolOffsets=Array.from(dlg.querySelectorAll('.p-pool .p-cards'),e=>e.scrollLeft);
  dlg.dataset.phase=s.phase;dlg.replaceChildren();const head=el('div',null,'p-head');head.append(el('h2','Assistant d’appariement'));if(!inWorkspace())head.append(button('Fermer',close));const headingRow=el('div',null,'p-heading-row');headingRow.append(head,el('p',inWorkspace()?'':'Ronde '+context.r,'p-summary'));if(inWorkspace()&&s.phase!=='done')headingRow.append(pairingFocusButton());dlg.append(headingRow);
  if(n!==active.away.length||![4,5,6,8].includes(n)){dlg.append(el('p','Format non pris en charge : les équipes doivent avoir chacune 4, 5, 6 ou 8 joueurs.','warning'));return;}
