@@ -1,3 +1,16 @@
+TMT v0.12 Beta — LIVRAISON CONSOLIDÉE (30/11/2026)
+Révision de cache 0.12.0-release2 ; version affichée 0.12 Beta.
+- Base v0.11.13 : remplacer les huit fichiers du correctif. Écraser impérativement pairing-engine.js : règles manuelles uniquement.
+- Backend : migrations v0.11.11, 202611300001_tmt_pairing.sql et 202611300002_tmt_liens.sql, Edge Function privée tmt-pairing (vérification JWT legacy désactivée car vérification Auth et droits propres). Sur le projet de l'utilisateur, ces opérations ont déjà été effectuées. Ne pas les relancer.
+- Admin : refus d'une invitation en session administrateur (utiliser une fenêtre privée), récupération et copie des nouveaux liens actifs depuis Vault, aucun jeton d'invitation stocké en clair dans le stockage navigateur. Les anciens liens non récupérables restent valides jusqu'à révocation ; renouveler une seule fois si nécessaire. Un renouvellement invalide l'ancien lien, pas les accès déjà établis.
+- Capitaine : sélection du profil à la première connexion, profils déjà attribués indisponibles, aucune réattribution silencieuse.
+- Quatre états du bouton assistant : rouge transparent / or au survol / or actif / rouge au survol actif. Dégradé des fonds des pools et des bandeaux de noms vers le transparent, en normal et plein écran. Fioritures d'angles alignées.
+- Smartphone : portrait et paysage automatiques, logo réel, croix en haut à droite, deux lignes d'appariement superposées, marges paysage, slots à taille de carte, conseils aérés, compteurs redondants masqués. Matrice au maintien sur fond commun, bloc d'identité adverse pivoté, progression et bouton brun/or. Plein écran mobile verrouillé jusqu'à la croix, même après le dernier appariement.
+- Démo locale : parcours guidé précalculé, autres situations manuelles, sans serveur ; anciennes copies publiques de l'optimiseur impossibles à révoquer. New Recruit non intégré.
+- Tests : les contrôles du moteur et des invitations SQL ont été exécutés par l'utilisateur en production ; contrôles front-end de cette révision sous Chromium avec données, stockage, URL et API simulés. Anciennes comparaisons moteur 144/144 et HTTP simulé 12/12 inchangées (moteur non modifié). Tests réels du site après publication, Safari iOS et Android Chrome encore nécessaires. Écrans plus petits que 360x600 / 740x360 non garantis, risque de rognage en plein écran sans défilement.
+- Ne pas déposer le SQL de référence ni le paquet privé dans le dépôt GitHub public. TMT_SCHEMA_REFERENCE est destiné à une installation neuve ou à la documentation ; ne jamais l'exécuter sur la base de production existante.
+- Préserver les données de navigation locales et les estimations non synchronisées. Voir la liste de suivi livrée séparément.
+
 TMT v0.11.13 Beta — correctif graphique, aucun nouveau SQL.
 - Footer commun à tous les onglets, dimensions Estimations.
 - Alignement des emblèmes, séparateurs et abréviations dans les deux matrices.

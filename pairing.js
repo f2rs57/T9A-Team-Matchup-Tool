@@ -1,12 +1,12 @@
 /* Pairing board: local captain workflow, separate from synchronized estimates. */
 (function(){'use strict';
 const dlg=$('pairingDialog'),open=$('openPairing');
-let active=null,worker=null,serial=0,rec=null,recKey='',decisionKey='',recError='',loading=false,confirming=false;
+let active=null,serial=0,rec=null,recKey='',decisionKey='',recError='',loading=false,confirming=false,matrixHolding=false,renderPending=false,retryAfter=0;
 const clone=x=>JSON.parse(JSON.stringify(x));
 const name=p=>p?.nickname||p?.name||'—';
 const fresh=()=>({phase:'def',d:null,e:null,ours:[],theirs:[],x:null,y:null,matches:[]});
 function getContext(){const m=match(),w=who();if(!m||w?.role!=='captain'||!pairingEnabled())return null;const own=roster(context.team),away=roster(context.away);return {m,own,away,n:own.length,ownName:teams().find(t=>t.id===context.team)?.name||'Équipe',awayName:teams().find(t=>t.id===context.away)?.name||'Équipe adverse',key:prefix+'pairing09:'+session.user.id+':'+m.id};}
-function stop(){clearSelectionToast();serial++;worker?.terminate();worker=null;recKey='';decisionKey='';rec=null;loading=false;active=null;dlg.hidden=true;dlg.replaceChildren();}
+function stop(){clearSelectionToast();matrixHolding=false;renderPending=false;serial++;recKey='';decisionKey='';rec=null;loading=false;retryAfter=0;active=null;dlg.hidden=true;dlg.replaceChildren();}
 function isOpen(){return !dlg.hidden&&!!active;}
 function close(){stop();if(inWorkspace()&&workspaceTab==='pairing')selectWorkspaceTab('summary');}
 function refresh(){const c=getContext(),workspace=inWorkspace();open.hidden=workspace||matrixMode||!pairingEnabled();open.disabled=!c;
@@ -24,15 +24,30 @@ function remaining(side){return active[side].map((p,i)=>i).filter(i=>!active.sta
 function score(i,j){return value(active.m.id,active.own[i].id,active.away[j].id);}
 function matrix(){return active.own.map((p,i)=>active.away.map((q,j)=>labels.indexOf(score(i,j)))).map(r=>r.map(v=>v<0?null:estimateMidpoints[v]));}
 function updateAdvice(){if(!active||!isOpen())return;const s=active.state,mat=matrix(),n=active.n;
- const dk=JSON.stringify([active.key,active.strategy,s.phase,s.matches,s.phase==='def'?null:[s.d,s.e],s.phase==='accept'?[s.ours,s.theirs]:null]);const k=JSON.stringify([dk,active.own.map((p,i)=>active.away.map((q,j)=>score(i,j)))]);if(k===recKey)return;recKey=k;if(dk!==decisionKey)rec=null;decisionKey=dk;recError='';loading=false;serial++;if(worker){worker.terminate();worker=null;}
+ const dk=JSON.stringify([active.key,active.strategy,s.phase,s.matches,s.phase==='def'?null:[s.d,s.e],s.phase==='accept'?[s.ours,s.theirs]:null]);
+ const pending=!localDemo&&Object.values(queue).some(q=>q.row?.matchup_id===active.m.id);
+ const k=JSON.stringify([dk,mat,pending,localDemo||online]);
+ if(k===recKey&&(!retryAfter||Date.now()<retryAfter))return;
+ recKey=k;decisionKey=dk;rec=null;recError='';loading=false;retryAfter=0;const id=++serial;
  if(s.phase==='done'||n!==active.away.length||![4,5,6,8].includes(n)){render();return;}
  const missing=remaining('own').flatMap(i=>remaining('away').map(j=>mat[i][j])).filter(v=>v===null).length;
- if(missing){rec=null;recError=missing+' estimation(s) manquante(s) ou hors fourchette dans les joueurs restants. Suivi manuel possible ; aucune recommandation calculée.';render();return;}
- // Cells for players already paired are never consulted by the solver.
- const complete=mat.map(r=>r.map(v=>v??10));loading=true;render();const id=serial;
- try{worker=new Worker('./pairing-engine.js?v=0.10.37');worker.onmessage=e=>{if(id!==serial||!isOpen())return;loading=false;rec=e.data.result?{...e.data.result,phase:s.phase}:null;recError=e.data.error||'';worker?.terminate();worker=null;render();};worker.onerror=()=>{if(id!==serial)return;loading=false;rec=null;recError='Calcul indisponible. Le suivi manuel reste possible.';render();worker?.terminate();worker=null;};worker.postMessage({id,matrix:complete,strategy:active.strategy,state:clone(s)});}catch{loading=false;rec=null;recError='Calcul indisponible. Le suivi manuel reste possible.';render();}}
+ if(missing){recError=missing+' estimation(s) manquante(s) ou hors fourchette dans les joueurs restants. Suivi manuel possible ; aucune recommandation calculée.';render();return;}
+ if(localDemo){const result=window.TMTDemoAdvice?.(mat,active.strategy,s);rec=result?{...result,phase:s.phase}:null;recError=result?'':'Démo locale : recommandations disponibles sur le parcours guidé. Le suivi manuel reste possible.';render();return;}
+ if(pending||!online||!navigator.onLine){recError=pending?'Synchronisation des estimations en attente.':'Hors connexion : recommandations serveur indisponibles.';render();return;}
+ const snapshot=clone(s),strategy=active.strategy,ownIds=active.own.map(p=>p.id),awayIds=active.away.map(p=>p.id),matchupId=active.m.id;
+ loading=true;render();
+ void (async()=>{try{
+   const response=await request('/functions/v1/tmt-pairing',{method:'POST',token:await token(),body:{matchupId,ownIds,awayIds,strategy,state:snapshot}});
+   if(id!==serial||!isOpen())return;
+   // The server never trusts a matrix supplied by a browser. Do not mix a stale response with local scores.
+   if(JSON.stringify(response?.matrix)!==JSON.stringify(mat)){recError='Matrice actualisée sur le serveur. Synchronisation en cours…';retryAfter=Date.now()+5000;}
+   else if(response?.result){rec={...response.result,phase:snapshot.phase};}
+   else throw Error('Réponse serveur incomplète.');
+ }catch(e){if(id!==serial||!isOpen())return;rec=null;recError=e.status===403||e.status===401?'Recommandations non autorisées pour cette équipe.':e.status===429?'Limite temporaire de calcul. Réessaie dans un instant.':'Calcul serveur indisponible. Le suivi manuel reste possible.';retryAfter=Date.now()+(e.status===429?60000:15000);}
+ if(id===serial&&isOpen()){loading=false;render();}
+ })();}
 function button(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b;}
-function select(side,i){const s=active.state,mine=side==='own';if(!eligible(side,i))return;let selected=false;
+function select(side,i){if(matrixHolding)return;const s=active.state,mine=side==='own';if(!eligible(side,i))return;let selected=false;
  if(s.phase==='def'){const k=mine?'d':'e';s[k]=s[k]===i?null:i;selected=s[k]===i;}
  else if(s.phase==='offer'){const arr=mine?s.ours:s.theirs;const k=arr.indexOf(i);if(k>=0)arr.splice(k,1);else if(arr.length<2){arr.push(i);selected=true;}}
  else if(s.phase==='accept'){const k=mine?'x':'y';s[k]=s[k]===i?null:i;selected=s[k]===i;}
@@ -150,25 +165,25 @@ function notifySelection(side,i){
  }
  if(s.phase==='accept'){
    const xs=s.x==null?s.ours:[s.x],ys=s.y==null?s.theirs:[s.y];
-   const outcomes=xs.flatMap(x=>ys.map(y=>PairingEngine.resolve(active.n,{...s,x,y})));
+   const outcomes=xs.flatMap(x=>ys.map(y=>PairingRules.resolve(active.n,{...s,x,y})));
    if(outcomes.length)for(const [a,b] of outcomes[0]){const kind=bandKind(score(a,b));if(kind&&outcomes.every(pairs=>pairs.some(([u,v])=>u===a&&bandKind(score(u,v))===kind)))add(a,kind,'Toutes les issues encore possibles pour ce joueur sont dans cette catégorie ; en attente de validation.');}
  }
  if(items.length)showSelectionToast(items);
 }
 
-function confirmRound(){const s=active.state,add=PairingEngine.resolve(active.n,s);const lines=add.map(([i,j])=>name(active.own[i])+' contre '+name(active.away[j])+' · '+(score(i,j)||'…'));const left=active.n-s.matches.length;const explanation=left===3?'Les deux attaquants refusés s’affrontent.':left===4?'Chaque attaquant refusé affronte le joueur adverse non proposé.':'Les attaquants refusés réintègrent le pool pour le cycle suivant.';clearSelectionToast();if(!confirm('Voulez-vous valider l’appariement ?\n\n'+lines.join('\n')+'\n\n'+explanation))return;
+function confirmRound(){const s=active.state,add=PairingRules.resolve(active.n,s);const lines=add.map(([i,j])=>name(active.own[i])+' contre '+name(active.away[j])+' · '+(score(i,j)||'…'));const left=active.n-s.matches.length;const explanation=left===3?'Les deux attaquants refusés s’affrontent.':left===4?'Chaque attaquant refusé affronte le joueur adverse non proposé.':'Les attaquants refusés réintègrent le pool pour le cycle suivant.';clearSelectionToast();if(!confirm('Voulez-vous valider l’appariement ?\n\n'+lines.join('\n')+'\n\n'+explanation))return;
  const notifications=add.flatMap(([i,j])=>{const range=score(i,j),kind=bandKind(range);return kind?[{i,kind,confirmed:true,detail:name(active.away[j])+' · '+range+' · Appariement validé'}]:[];});
  snapshot();const matches=[...s.matches,...add];active.state={...fresh(),matches,phase:matches.length===active.n?'done':'def'};persist();render();updateAdvice();showSelectionToast(notifications);
 }
-function validate(){if(!valid())return;clearSelectionToast();const s=active.state;if(s.phase==='accept'){confirmRound();return;}snapshot();delete s.truckNotice;delete s.basherNotice;s.phase=s.phase==='def'?'offer':'accept';persist();render();updateAdvice();}
+function validate(){if(matrixHolding||!valid())return;clearSelectionToast();const s=active.state;if(s.phase==='accept'){confirmRound();return;}snapshot();delete s.truckNotice;delete s.basherNotice;s.phase=s.phase==='def'?'offer':'accept';persist();render();updateAdvice();}
 function results(){const s=active.state,box=el('details',null,'p-results');box.open=s.phase==='done';box.append(el('summary',s.matches.length+' / '+active.n+' matchs validés'));let lo=0,hi=0,known=0;for(const [i,j] of s.matches){const v=score(i,j),index=labels.indexOf(v),row=el('div',null,'p-result');if(index>=0){lo+=estimateBounds[index][0];hi+=estimateBounds[index][1];known++;}row.append(el('span',name(active.own[i])),el('span',name(active.away[j])),el('span',v||'…',color(v)));box.append(row);}if(s.matches.length)box.append(el('p',known===s.matches.length?'Somme des fourchettes : '+lo+'–'+hi+' / '+(20*active.n):'Total non calculable : estimation(s) manquante(s).','p-footnote'));return box;}
 function matrixPanel(){const panel=el('aside',null,'p-matrix-panel'),h=el('div',null,'p-matrix-heading');h.append(el('h3','Matrice de l’équipe'),el('span',localDemo?'Démonstration · données locales':online?'Synchronisation automatique':'Hors ligne · données locales','p-sync'));panel.dataset.size=String(active.n);panel.style.setProperty('--matrix-rows',String(active.own.length+1));panel.append(h,el('p',active.ownName+' / '+active.awayName,'p-footnote'));const wrap=el('div',null,'p-matrix-wrap matrix-scroll'),tbl=el('table',null,'p-matrix');wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Matrice des estimations, adversaires en colonnes');tbl.setAttribute('aria-label','Matrice de l’équipe — estimations');tbl.style.setProperty('--cols',active.away.length+1);const header=el('tr');header.append(el('th',''));const a=remaining('own'),b=remaining('away');for(let j=0;j<active.away.length;j++){const th=el('th');th.scope='col';th.append(person(active.away[j]));if(!b.includes(j))th.classList.add('p-paired');header.append(th)}const thead=el('thead');thead.append(header);tbl.append(thead);const body=el('tbody');for(let i=0;i<active.own.length;i++){const tr=el('tr'),th=el('th');th.scope='row';th.append(person(active.own[i]));if(!a.includes(i))th.classList.add('p-paired');tr.append(th);for(let j=0;j<active.away.length;j++){const v=score(i,j),needed=a.includes(i)&&b.includes(j),paired=active.state.matches.some(m=>m[0]===i&&m[1]===j);const td=el('td',v||'…',color(v)|| (v?'legacy':'empty'));if(!needed)td.classList.add('p-paired');if(needed&&!labels.includes(v))td.classList.add('p-missing');markCaptainEstimate(td,active.m.id,active.own[i].id,active.away[j].id);if(paired){td.classList.add('p-confirmed');td.append(el('span','✓','p-matrix-check'))}td.title=name(active.own[i])+' / '+name(active.away[j])+': '+(v||'à renseigner')+(v&&!labels.includes(v)?' (ancienne fourchette)':'');tr.append(td)}body.append(tr)}tbl.append(body);wrap.append(tbl);panel.append(wrap);panel.append(el('p','Contour rouge : estimation à actualiser. ✓ : match validé. Survole un pseudo pour lire sa liste d’armée, ou clique pour ouvrir la fiche.','p-footnote'));return panel;}
 let layoutRequest=0;
 function spacePoolNames(board){
  for(const card of board.querySelectorAll('.p-card')){
    const nick=card.querySelector('.p-name');if(!nick)continue;
-   const base=document.body.classList.contains('workspace-focused')&&innerHeight>=700?14:12;const room=Math.max(1,card.clientWidth-10);nick.style.fontSize=base+'px';nick.style.transform='none';
-   const width=nick.scrollWidth;if(width>room)nick.style.fontSize=Math.max(7,base*room/width)+'px';
+   const mobile=phoneLayout(),base=mobile?11:document.body.classList.contains('workspace-focused')&&innerHeight>=700?14:12;const room=Math.max(1,mobile?card.clientWidth-31:card.clientWidth-10);nick.style.fontSize=base+'px';nick.style.transform='none';
+   const width=nick.scrollWidth;if(width>room)nick.style.fontSize=Math.max(mobile?8:7,base*room/width)+'px';
    nick.style.transform='scaleX('+Math.min(1,room/Math.max(1,nick.scrollWidth))+')';
  }
 }
@@ -180,6 +195,7 @@ function scheduleBoardLayout(){
    if(!board||dlg.hidden)return;
    const topPool=board.querySelector('.p-pool.away'),bottomPool=board.querySelector('.p-pool.own');
    board.classList.remove('p-pin-pools');
+   if(!topPool||!bottomPool)return;
    if(window.matchMedia('(min-width:1024px)').matches){
      const available=document.documentElement.clientHeight-12;
      const focused=document.body.classList.contains('workspace-focused');
@@ -195,10 +211,14 @@ function scheduleBoardLayout(){
        board.style.setProperty('--card-width',size+'px');
      }
    }
+   if(document.body.classList.contains('workspace-focused')&&window.matchMedia('(orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px)').matches){
+     const ref=topPool.querySelector('.p-card')||bottomPool.querySelector('.p-card');
+     if(ref){const rect=ref.getBoundingClientRect();board.style.setProperty('--landscape-slot-width',rect.width+'px');board.style.setProperty('--landscape-slot-height',rect.height+'px');}
+   }
    spacePoolNames(board);
    const top=topPool.getBoundingClientRect().top,bottom=bottomPool.getBoundingClientRect().bottom;
    const height=document.documentElement.clientHeight,span=bottom-top;
-   const pin=!document.body.classList.contains('workspace-focused')&&span>height&&height>=370&&!window.matchMedia('(orientation:landscape) and (max-height:600px)').matches;
+   const pin=!phoneLayout()&&!document.body.classList.contains('workspace-focused')&&span>height&&height>=370&&!window.matchMedia('(orientation:landscape) and (max-height:600px)').matches;
    board.style.setProperty('--pool-height',bottomPool.offsetHeight+'px');
    board.style.setProperty('--top-pool-height',topPool.offsetHeight+'px');
    board.classList.toggle('p-pin-pools',pin);
@@ -218,10 +238,27 @@ function cycleProgress(n,s){
  for(let c=0;c<count;c++){const group=el('div',null,'p-cycle-group'+(c+1===cycle&&!done?' current':''));group.append(el('small','Cycle '+(c+1)));const row=el('div',null,'p-cycle-icons');labels.forEach((label,i)=>{const index=c*3+i,state=index<completed?'past':index===completed&&!done?'current':'future';const cell=el('span',null,'p-cycle-icon '+state);cell.title=label;cell.setAttribute('aria-label',label+' '+(state==='past'?'validé':state==='current'?'en cours':'à venir'));if(state==='current')cell.setAttribute('aria-current','step');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',icons[i]);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');svg.append(path);cell.append(svg,el('small',['Déf.','Att.','App.'][i]));row.append(cell);if(i<2)row.append(el('i',null,'p-cycle-connector'+(index<completed?' past':'')));});group.append(row);track.append(group);}
  box.append(track,el('div',done?'Appariement terminé':'Cycle '+cycle+'/'+count+' · '+labels[phase],'p-cycle-status'));return box;
 }
-function syncPairingFocus(){const focused=document.body.classList.contains('workspace-focused');for(const b of dlg.querySelectorAll('.p-focus')){b.setAttribute('aria-pressed',String(focused));b.querySelector('span').textContent=focused?'Quitter le plein écran':'Plein écran';b.title=focused?'Quitter le plein écran':'Plein écran';b.setAttribute('aria-label',b.title);b.querySelector('path').setAttribute('d',focused?'M2 8h6V2m4 0v6h6m0 4h-6v6m-4 0v-6H2':'M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6');}}
-function pairingFocusButton(){const b=button('',()=>{const focused=document.body.classList.toggle('workspace-focused');syncPairingFocus();syncWorkspaceFocus();scheduleBoardLayout();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!focused){window.scrollTo({top:0,behavior:'instant'});return;}const board=dlg.querySelector('.p-active-board');if(!board)return;const a=board.querySelector('.p-pool.away'),z=board.querySelector('.p-pool.own');board.classList.remove('p-pin-pools');const top=a.getBoundingClientRect().top+window.scrollY,bottom=z.getBoundingClientRect().bottom+window.scrollY;const start=top;const span=bottom-start;window.scrollTo({top:Math.max(0,span<=window.innerHeight?start-(window.innerHeight-span)/2:top-8),behavior:'instant'});scheduleBoardLayout();}));},'p-focus');b.type='button';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 20 20');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.6');svg.append(path);b.append(svg,el('span','Plein écran'));return b;}
+function syncPairingFocus(){const focused=document.body.classList.contains('workspace-focused');for(const b of dlg.querySelectorAll('.p-focus')){b.setAttribute('aria-pressed',String(focused));b.querySelector('span').textContent=focused?'Quitter le plein écran':'Plein écran';b.title=focused?'Quitter le plein écran':'Plein écran';b.setAttribute('aria-label',b.title);b.querySelector('path').setAttribute('d',focused?'M5 5l10 10M15 5L5 15':'M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6');}}
+function pairingFocusButton(){const b=button('',()=>{releaseMatrix();const focused=document.body.classList.toggle('workspace-focused');if(active?.state.phase==='done')render();syncPairingFocus();syncWorkspaceFocus();scheduleBoardLayout();if(phoneLayout()){window.scrollTo(0,0);return;}requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!focused){window.scrollTo({top:0,behavior:'instant'});return;}const board=dlg.querySelector('.p-active-board');if(!board)return;const a=board.querySelector('.p-pool.away'),z=board.querySelector('.p-pool.own');if(!a||!z)return;board.classList.remove('p-pin-pools');const top=a.getBoundingClientRect().top+window.scrollY,bottom=z.getBoundingClientRect().bottom+window.scrollY;const start=top;const span=bottom-start;window.scrollTo({top:Math.max(0,span<=window.innerHeight?start-(window.innerHeight-span)/2:top-8),behavior:'instant'});scheduleBoardLayout();}));},'p-focus');b.type='button';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 20 20');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.6');svg.append(path);b.append(svg,el('span','Plein écran'));return b;}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')syncPairingFocus();});
-function render(){if(!active||!isOpen())return;const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('.p-matrix-wrap'),matrixScroll=oldWrap?.scrollLeft||0,resultsOpen=dlg.querySelector('.p-results')?.open,guideOpen=dlg.querySelector('.p-demo-guide')?.open;
+const phoneLayout=()=>matchMedia('(max-width:700px), (pointer:coarse) and (max-width:950px) and (max-height:600px)').matches;
+function positionMatrix(board){const panel=board.querySelector('.p-matrix-panel'),dock=board.querySelector('.p-bottom-dock');if(!panel||!dock)return;
+ const focused=document.body.classList.contains('workspace-focused');
+ const top=focused?0:6,bottom=Math.min(innerHeight,dock.getBoundingClientRect().top-(focused?0:6));
+ panel.style.setProperty('--hold-top',Math.round(top)+'px');panel.style.setProperty('--hold-bottom',Math.max(0,Math.round(innerHeight-bottom))+'px');
+}
+function releaseMatrix(){if(!matrixHolding)return;matrixHolding=false;const board=dlg.querySelector('.p-active-board');board?.classList.remove('p-show-matrix');const b=board?.querySelector('.p-matrix-hold');b?.setAttribute('aria-pressed','false');if(renderPending){renderPending=false;render();}}
+function matrixHoldButton(board){const b=button('',null,'p-matrix-hold');b.setAttribute('aria-label','Afficher la matrice tant que le bouton est maintenu');b.setAttribute('aria-pressed','false');
+ b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 2h5v5H2zM9.5 2h5v5h-5zM17 2h5v5h-5zM2 9.5h5v5H2zM9.5 9.5h5v5h-5zM17 9.5h5v5h-5zM2 17h5v5H2zM9.5 17h5v5h-5zM17 17h5v5h-5z"/></svg><span><b>MATRICE</b><small>Maintenir</small></span>';
+ function show(){if(!phoneLayout()||!isOpen()||matrixHolding)return;matrixHolding=true;board.classList.add('p-show-matrix');b.setAttribute('aria-pressed','true');positionMatrix(board);requestAnimationFrame(()=>{const w=board.querySelector('.p-matrix-wrap');if(matrixHolding&&w)fitMatrix(w);});}
+ b.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch{}show();});
+ for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])b.addEventListener(event,releaseMatrix);
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();show();}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();releaseMatrix();}});
+ return b;
+}
+window.addEventListener('blur',releaseMatrix);window.addEventListener('resize',releaseMatrix);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseMatrix();});document.addEventListener('keydown',e=>{if(e.key==='Escape')releaseMatrix();});
+function render(){if(!active||!isOpen())return;if(matrixHolding){renderPending=true;return;}const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('.p-matrix-wrap'),matrixScroll=oldWrap?.scrollLeft||0,resultsOpen=dlg.querySelector('.p-results')?.open,guideOpen=dlg.querySelector('.p-demo-guide')?.open;
  const previousCardWidth=dlg.querySelector('.p-active-board')?.style.getPropertyValue('--card-width');
  const poolOffsets=Array.from(dlg.querySelectorAll('.p-pool .p-cards'),e=>e.scrollLeft);
  dlg.dataset.phase=s.phase;dlg.replaceChildren();const head=el('div',null,'p-head');head.append(el('h2','Assistant d’appariement'));if(!inWorkspace())head.append(button('Fermer',close));const headingRow=el('div',null,'p-heading-row');headingRow.append(head,el('p',inWorkspace()?'':'Ronde '+context.r,'p-summary'));if(inWorkspace()&&s.phase!=='done')headingRow.append(pairingFocusButton());dlg.append(headingRow);
@@ -237,18 +274,24 @@ function render(){if(!active||!isOpen())return;const s=active.state,n=active.n,s
    const help=s.phase==='def'?'Choisis ton défenseur. Indique celui de l’adversaire après sa révélation.':s.phase==='offer'?'Choisis les deux attaquants de chaque équipe après la révélation réelle.':'Indique l’attaquant retenu par chaque équipe.';
    const bar=decisionBar(help);
    center.append(lane('away'),lane('own'),bar);layout.append(matrixPanel(),center);
-   const edge=el('div',null,'p-team-edge away');edge.append(el('span',active.awayName));if(inWorkspace()){const exit=pairingFocusButton();exit.classList.add('p-focus-exit');edge.append(exit);}const rotate=el('p','Tourne ton téléphone en paysage pour voir tout le pool sur une ligne.','p-rotate-hint');
-   board.append(rotate,pool('away'),edge,layout,el('div',active.ownName,'p-team-edge own'),pool('own'));syncPairingFocus();
+   const edge=el('div',null,'p-team-edge away');edge.append(el('span',active.awayName));if(inWorkspace()){const exit=pairingFocusButton();exit.classList.add('p-focus-exit');const mobileHead=el('div',null,'p-mobile-focus-head');const mobileLogo=el('img',null,'p-mobile-focus-logo');mobileLogo.src='./tmt-logo.webp?v=0.10.37';mobileLogo.alt='TMT';mobileLogo.width=28;mobileLogo.height=28;mobileHead.append(mobileLogo,el('span','Team Matchup Tool'));board.append(mobileHead,exit);}
+   board.append(pool('away'),edge,layout,el('div',active.ownName,'p-team-edge own'),pool('own'));syncPairingFocus();
    spacePoolNames(board);
    board.querySelectorAll('.p-pool .p-cards').forEach((e,i)=>{e.scrollLeft=poolOffsets[i]||0;});
+ }else if(document.body.classList.contains('workspace-focused')&&inWorkspace()&&phoneLayout()){
+   board.classList.add('p-active-board','p-focus-completed');
+   const exit=pairingFocusButton();exit.classList.add('p-focus-exit');
+   const mobileHead=el('div',null,'p-mobile-focus-head');const mobileLogo=el('img',null,'p-mobile-focus-logo');mobileLogo.src='./tmt-logo.webp?v=0.10.37';mobileLogo.alt='TMT';mobileLogo.width=28;mobileLogo.height=28;mobileHead.append(mobileLogo,el('span','Team Matchup Tool'));board.append(mobileHead,exit);
+   const layout=el('div',null,'p-layout');layout.append(matrixPanel());board.append(layout,el('p','Appariement terminé. Tous les matchs sont validés.','p-completed-message'));syncPairingFocus();
  }else {document.body.classList.remove('workspace-focused');syncWorkspaceFocus();board.append(matrixPanel(),el('p','Appariement terminé. Tous les matchs sont validés.'));}
- board.append(cycleProgress(n,s));
- const result=results();if(resultsOpen&&s.phase!=='done')result.open=true;board.append(result);
+ const completedFocus=board.classList.contains('p-focus-completed');
+ const dock=el('div',null,'p-bottom-dock');dock.append(cycleProgress(n,s));if(s.phase!=='done'||completedFocus)dock.append(matrixHoldButton(board));board.append(dock);
+ const result=results();if(resultsOpen&&s.phase!=='done')result.open=true;if(completedFocus){const rows=el('div',null,'p-completed-rows');for(const row of result.querySelectorAll('.p-result'))rows.append(row);result.querySelector('summary').after(rows);}board.append(result);
  if(s.phase==='done'){
    const controls=el('div',null,'p-controls');
    const back=button('← Retour',previous);back.disabled=!active.history.length;
-   controls.append(back,button(inWorkspace()?'Retour au résumé':'Fermer',close,'primary'));board.append(controls);
+   controls.append(back);if(!completedFocus)controls.append(button(inWorkspace()?'Retour au résumé':'Fermer',close,'primary'));board.append(controls);
  }
  board.append(el('div','✓ Sélectionnée · ✧ Recommandée (doré) · Teinte de faction : 5 % / 10 % au survol ou à la sélection','p-legend'),el('p','Suivi sauvegardé sur cet appareil uniquement. Recommandations : Maximin à choix purs, à partir de la matrice. '+(n===4?'Format 4 : finale croisée (4 matchs).':n===8?'Format 8 : deux ouvertures (2 + 2 matchs), puis finale croisée (4 matchs), Rules Pack ETC 2026, p. 3–4.':n===6?'Format 6 : une ouverture (2 matchs), puis finale croisée (4 matchs).':'Format 5 : une ouverture (2 matchs), puis finale (3 matchs) ; les deux attaquants refusés s’affrontent.'),'p-footnote'));if(active.storageError)board.append(el('p',active.storageError,'warning'));dlg.scrollTop=scroll;const newWrap=dlg.querySelector('.p-matrix-wrap');if(newWrap)newWrap.scrollLeft=matrixScroll;updateMatrixLayout();scheduleBoardLayout();}
-open.onclick=launch;window.PairingUI={refresh,isOpen,syncStatus:()=>{const t=dlg.querySelector('.p-sync');if(t)t.textContent=localDemo?'Démonstration · données locales':online?'Synchronisation automatique':'Hors ligne · données locales';}};if(session&&data)refresh();
+open.onclick=launch;window.PairingUI={refresh,isOpen,syncStatus:()=>{const t=dlg.querySelector('.p-sync');if(t)t.textContent=localDemo?'Démonstration · données locales':online?'Synchronisation automatique':'Hors ligne · données locales';if(isOpen())updateAdvice();}};if(session&&data)refresh();
 })();

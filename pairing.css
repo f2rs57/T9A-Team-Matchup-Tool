@@ -1564,3 +1564,403 @@ body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .f
  body.summary-tight[data-workspace-view=summary] main{margin-block:0;padding-top:3px;padding-bottom:12px;}
  body.summary-tight[data-workspace-view=summary] #workspaceNavigation{margin-block:0;}
 }
+
+/* v0.12 — one phone layout (portrait), momentary matrix, standalone fullscreen exit. */
+#pairingDialog .p-bottom-dock{width:100%;order:8;flex-shrink:0;min-width:0;}
+#pairingDialog .p-matrix-hold{display:none;}
+body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{padding-top:46px!important;}
+body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{display:inline-flex!important;position:absolute!important;top:max(5px,env(safe-area-inset-top))!important;right:max(12px,env(safe-area-inset-right))!important;transform:none!important;min-height:34px;z-index:28;align-items:center;justify-content:center;}
+#pairingDialog .p-rotate-hint{display:none!important;}
+@media (max-width:700px), (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ #pairingDialog .p-active-board{--card-width:72px!important;width:100%!important;max-width:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:3px!important;padding:5px!important;box-sizing:border-box!important;overflow:visible!important;position:relative;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{position:fixed!important;inset:0!important;height:100dvh!important;max-height:100dvh!important;padding:calc(max(4px,env(safe-area-inset-top)) + 44px) max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))!important;overflow:auto!important;justify-content:flex-start!important;gap:3px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{top:max(3px,env(safe-area-inset-top))!important;right:max(5px,env(safe-area-inset-right))!important;min-height:44px;min-width:44px;padding:8px;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit span{font-size:11px;}
+ #pairingDialog .p-active-board > .p-pool{width:100%!important;max-width:500px!important;padding:0!important;position:static!important;}
+ #pairingDialog .p-active-board .p-pool .p-cards{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important;padding:3px!important;width:100%!important;overflow:visible!important;justify-items:stretch!important;}
+ #pairingDialog .p-active-board .p-pool .p-cards[data-count='2']{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+ #pairingDialog .p-active-board .p-pool .p-cards[data-count='3']{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+ #pairingDialog .p-active-board .p-pool .p-card,#pairingDialog .p-active-board .p-center .p-card{width:100%!important;max-width:none!important;height:clamp(44px,7dvh,56px)!important;min-height:44px!important;max-height:none!important;aspect-ratio:auto!important;display:grid!important;grid-template-columns:25px minmax(0,1fr)!important;grid-template-rows:1fr 1fr!important;align-items:center!important;padding:3px!important;gap:0 2px!important;}
+ #pairingDialog .p-active-board .p-card .p-name{grid-column:2!important;grid-row:1!important;justify-self:center;max-width:none!important;width:max-content!important;overflow:visible!important;white-space:nowrap!important;min-height:0!important;}
+ #pairingDialog .p-active-board .p-card .faction-icon{grid-column:1!important;grid-row:1/3!important;width:23px!important;height:27px!important;max-height:none!important;object-fit:contain!important;}
+ #pairingDialog .p-active-board .p-card .p-code{grid-column:2!important;grid-row:2!important;font-size:8px!important;padding:0!important;height:auto!important;min-height:0!important;max-height:none!important;line-height:1!important;overflow-wrap:normal!important;align-self:start;}
+ #pairingDialog .p-active-board .p-card .p-code::before{display:none!important;}
+ #pairingDialog .p-active-board .p-team-edge{min-height:15px!important;font-size:11px!important;padding:0!important;width:100%!important;}
+ #pairingDialog .p-active-board > .p-layout{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;justify-content:center!important;width:100%!important;min-height:0!important;gap:2px!important;overflow:visible!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-layout{flex:1 0 auto!important;}
+ #pairingDialog .p-active-board .p-center{display:flex!important;flex-direction:column!important;gap:3px!important;min-height:0!important;width:100%!important;justify-content:center!important;padding:0!important;overflow:visible!important;}
+ #pairingDialog .p-active-board .p-center .p-lane{margin:0 auto!important;max-width:440px!important;width:100%!important;gap:3px!important;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:'defhead . atthead atthead' 'defender versus first second'!important;grid-template-rows:auto auto!important;}
+ #pairingDialog .p-active-board .p-center .p-lane > :is(.p-card,.p-slot){height:clamp(44px,7dvh,58px)!important;min-height:44px!important;width:100%!important;aspect-ratio:auto!important;max-width:none!important;}
+ #pairingDialog .p-active-board .p-center .p-role{font-size:11px!important;line-height:1.04!important;min-height:0!important;}
+ #pairingDialog .p-active-board .p-center .p-role span{font-size:9px!important;}
+ #pairingDialog .p-active-board .p-center .p-slot span{font-size:10px!important;}
+ #pairingDialog .p-active-board .p-decision{padding:0!important;margin:0!important;gap:3px!important;position:static!important;width:100%;}
+ #pairingDialog .p-active-board .p-decision-hints{gap:2px!important;margin:0!important;padding:0!important;}
+ #pairingDialog .p-active-board .p-decision-hints :is(p,span){font-size:10px!important;line-height:1.15!important;margin:0!important;}
+ #pairingDialog .p-active-board .p-controls{padding:0!important;margin:0!important;gap:4px!important;}
+ #pairingDialog .p-active-board .p-controls button{min-height:44px!important;font-size:12px!important;padding:3px 7px!important;}
+ #pairingDialog .p-active-board .p-layout > .p-matrix-panel{display:none!important;}
+ #pairingDialog .p-active-board.p-show-matrix .p-layout > .p-matrix-panel{display:flex!important;position:fixed!important;inset:var(--hold-top,6px) max(3px,env(safe-area-inset-right)) var(--hold-bottom,75px) max(3px,env(safe-area-inset-left))!important;z-index:60!important;width:auto!important;height:auto!important;max-height:none!important;align-items:stretch!important;justify-content:center!important;padding:5px!important;overflow:auto!important;background:#faf7ee!important;box-shadow:none!important;pointer-events:none;}
+ #pairingDialog .p-active-board .p-matrix-wrap{width:100%!important;min-height:0!important;flex:0 0 auto!important;overflow:visible!important;container-type:normal!important;}
+ #pairingDialog .p-active-board .p-matrix{width:100%!important;min-width:0!important;table-layout:fixed!important;--matrix-row-height:clamp(27px,5.1dvh,42px)!important;border-spacing:1px!important;--matrix-name-size:11px!important;}
+ #pairingDialog .p-active-board .p-matrix :is(td,th){height:var(--matrix-row-height)!important;font-size:clamp(10px,2.85vw,12px)!important;padding:1px!important;}
+ #pairingDialog .p-active-board .p-matrix th:first-child{width:clamp(65px,21vw,84px)!important;min-width:0!important;}
+ #pairingDialog .p-active-board .p-matrix thead th{height:clamp(76px,15dvh,115px)!important;vertical-align:bottom!important;}
+ #pairingDialog .p-active-board .p-matrix th .person{min-width:0!important;max-width:100%!important;overflow:hidden!important;height:100%!important;width:100%!important;padding:0!important;}
+ #pairingDialog .p-active-board .p-matrix thead th .person > .matrix-id:first-child{display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:center!important;height:100%!important;gap:3px!important;padding:0!important;}
+ #pairingDialog .p-active-board .p-matrix thead .tmt-player-name{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap!important;width:auto!important;max-width:100%!important;max-height:clamp(53px,11dvh,85px);overflow:hidden!important;font-size:11px!important;line-height:1.1;}
+ #pairingDialog .p-active-board .p-matrix thead .tmt-player-name .index-handle{transform:none!important;width:auto!important;max-height:100%;font-size:inherit!important;}
+ #pairingDialog .p-active-board .p-matrix thead .faction-line{justify-content:center!important;gap:1px!important;--emblem:9px;--faction-size:8px;}
+ #pairingDialog .p-active-board .p-matrix tbody .matrix-id{--emblem:11px;--faction-size:9px;grid-template-rows:13px 11px!important;padding:0 1px!important;}
+ #pairingDialog .p-active-board .p-matrix-panel .p-footnote{font-size:10px!important;line-height:1.2!important;margin:2px 0!important;}
+ #pairingDialog .p-active-board .p-matrix-panel .p-matrix-heading h3{font-size:16px!important;margin:0!important;}
+ #pairingDialog .p-active-board .p-matrix-panel .p-sync{font-size:9px!important;}
+ #pairingDialog .p-active-board .p-bottom-dock{display:grid;grid-template-columns:minmax(0,2fr) minmax(95px,1fr);gap:5px;align-items:stretch;position:sticky;bottom:max(0px,env(safe-area-inset-bottom));z-index:65;background:#faf7ee;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-bottom-dock{position:sticky;bottom:0;}
+ #pairingDialog .p-active-board .p-matrix-hold{display:flex;align-items:center;justify-content:center;gap:5px;background:#493a27!important;color:#fff4dc!important;border:2px solid #a18448!important;border-radius:7px;min-height:48px;min-width:0;padding:4px;box-shadow:0 1px 3px #49372133;touch-action:none;user-select:none;-webkit-touch-callout:none;}
+ #pairingDialog .p-active-board .p-matrix-hold svg{flex:0 0 19px;color:#e4d3a9;}
+ #pairingDialog .p-active-board .p-matrix-hold b{display:block;font:700 12px Georgia,serif;letter-spacing:.25px;}
+ #pairingDialog .p-active-board .p-matrix-hold small{display:block;font:10px Arial,sans-serif;color:#e4d3a9;margin-top:3px;}
+ #pairingDialog .p-active-board .p-matrix-hold[aria-pressed=true]{border-color:#e4c47d!important;box-shadow:0 0 8px #c5a15e,inset 0 0 5px #c5a15e77;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-timeline{width:100%!important;margin:0!important;padding:3px!important;gap:2px!important;max-width:none!important;min-width:0;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-top{display:flex!important;padding:0!important;gap:2px;font-size:9px!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-top strong{font-size:10px!important;line-height:1!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-top > span{white-space:nowrap;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-gauge{display:block!important;height:4px!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-track{gap:2px!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-group{display:grid!important;padding:1px 2px!important;gap:2px!important;min-width:0;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icons{gap:1px!important;justify-content:space-evenly!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon{width:16px!important;height:16px!important;display:grid!important;place-items:center!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon svg{width:12px!important;height:12px!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon small,#pairingDialog .p-active-board .p-bottom-dock .p-cycle-connector{display:none!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-status{font-size:9px!important;line-height:1!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-group>small{font-size:9px!important;line-height:1!important;}
+ #pairingDialog .p-active-board .p-matrix th .person .faction-code{font-size:8px!important;}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ #pairingDialog .p-active-board .p-rotate-hint{display:block!important;order:-1;line-height:1.1;font-size:11px;margin:0;color:#79633b;}
+}
+@media (max-width:700px), (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ #pairingDialog .p-active-board.p-show-matrix .p-layout > .p-matrix-panel{flex-direction:column!important;justify-content:center!important;gap:4px!important;}
+ #pairingDialog .p-active-board.p-show-matrix .p-matrix-panel .p-matrix-heading{display:flex!important;justify-content:space-between!important;align-items:center!important;flex-wrap:wrap!important;gap:4px!important;}
+ #pairingDialog .p-active-board.p-show-matrix .p-matrix-wrap{margin:0!important;align-self:stretch!important;}
+ #pairingDialog .p-active-board.p-show-matrix .p-matrix-panel .p-footnote:last-child{display:none!important;}
+ #pairingDialog .p-active-board.p-show-matrix .p-matrix-panel{pointer-events:none;}
+}
+@media (max-width:700px), (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{position:fixed!important;z-index:70;}
+ #pairingDialog .p-active-board.p-show-matrix > .p-focus-exit{visibility:hidden!important;}
+ #pairingDialog .p-active-board .p-center .p-role{padding:0 0 2px!important;margin:0!important;gap:0!important;min-height:0!important;}
+ #pairingDialog .p-active-board .p-center .p-role b{line-height:1.04!important;}
+ #pairingDialog .p-active-board .p-center .p-role span{line-height:1!important;}
+ #pairingDialog .p-active-board > .p-pool:is(.away,.own){padding:0 2px!important;}
+ #pairingDialog .p-active-board > .p-pool:is(.away,.own) > .p-cards{padding:2px!important;}
+ #pairingDialog .p-active-board .p-pool .p-card{margin:0!important;}
+ #pairingDialog .p-active-board .p-matrix tbody td{font-variant-numeric:tabular-nums;}
+}
+@media (max-width:700px) and (max-height:650px){
+ #pairingDialog .p-active-board .p-decision-hints .p-help{display:none!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-top strong{font-size:9px!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-status{display:none!important;}
+ #pairingDialog .p-active-board .p-team-edge{min-height:12px!important;font-size:10px!important;}
+}
+@media (max-width:700px), (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ #pairingDialog .p-active-board.p-show-matrix .p-matrix-panel[data-size] .p-matrix tbody :is(td,th){height:clamp(30px,6.3dvh,44px)!important;font-size:clamp(10px,3vw,12px)!important;}
+}
+/* Desktop: the exit icon sits in the lateral gutter, not in either pool. Keep the v0.11.13 vertical budget. */
+@media (min-width:701px) and (pointer:fine), (min-width:951px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{padding-top:7px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-pool{width:min(calc(100% - 96px),1120px)!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{width:40px;height:40px;min-height:40px;padding:8px;top:7px!important;right:9px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit span{display:none!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit svg{width:21px;height:21px;}
+}
+@media (max-width:700px) and (max-height:650px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{gap:2px!important;}
+ #pairingDialog .p-active-board .p-center{gap:2px!important;}
+}
+@media (max-width:700px), (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ #pairingDialog .p-active-board.p-show-matrix .p-layout > .p-matrix-panel{pointer-events:auto!important;top:max(var(--hold-top,6px),env(safe-area-inset-top))!important;}
+}
+/* Mobile summary uses the same readable column headings as the temporary matrix. */
+@media (max-width:700px){
+ #matrixSection #matrix{width:100%!important;min-width:0!important;table-layout:fixed!important;--matrix-name-size:11px!important;}
+ #matrixSection #matrix th:first-child{width:clamp(65px,21vw,84px)!important;}
+ #matrixSection #matrix thead th{height:clamp(85px,15dvh,115px)!important;vertical-align:bottom!important;padding:1px!important;}
+ #matrixSection #matrix tbody :is(td,th){height:clamp(34px,6.3dvh,44px)!important;font-size:clamp(10px,3vw,12px)!important;padding:1px!important;}
+ #matrixSection #matrix th .person{min-width:0!important;max-width:100%!important;overflow:hidden!important;height:100%!important;width:100%!important;padding:0!important;}
+ #matrixSection #matrix thead th .person > .matrix-id:first-child{display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:center!important;height:100%!important;gap:3px!important;padding:0!important;}
+ #matrixSection #matrix thead .tmt-player-name{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap!important;width:auto!important;max-width:100%!important;max-height:clamp(55px,11dvh,85px);overflow:hidden!important;font-size:11px!important;line-height:1.1;}
+ #matrixSection #matrix thead .tmt-player-name .index-handle{transform:none!important;width:auto!important;max-height:100%;font-size:inherit!important;}
+ #matrixSection #matrix thead .faction-line{justify-content:center!important;gap:1px!important;--emblem:9px;--faction-size:8px;}
+ #matrixSection #matrix tbody .matrix-id{--emblem:11px;--faction-size:9px;grid-template-rows:13px 11px!important;padding:0 1px!important;}
+ #matrixSection #matrix .person .faction-code{font-size:8px!important;}
+}
+
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px){
+body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board {padding:5px 5px 5px!important;gap:3px!important;overflow:auto!important;}
+body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit {width:44px!important;height:44px!important;padding:7px!important;right:5px!important;top:5px!important;}
+#pairingDialog .p-active-board > .p-focus-exit span{display:none!important;}
+#pairingDialog .p-active-board .p-rotate-hint{display:none!important;}
+#pairingDialog .p-active-board > .p-pool{width:calc(100% - 104px)!important;max-width:none!important;}
+#pairingDialog .p-active-board .p-pool .p-cards{grid-template-columns:repeat(var(--pool-count),minmax(0,1fr))!important;}
+#pairingDialog .p-active-board .p-pool .p-card{height:48px!important;min-height:44px!important;}
+#pairingDialog .p-active-board .p-team-edge{min-height:12px!important;font-size:11px!important;}
+#pairingDialog .p-active-board .p-center{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:12px!important;row-gap:5px!important;align-content:center!important;}
+#pairingDialog .p-active-board .p-center .p-lane{max-width:none!important;margin:0!important;}
+#pairingDialog .p-active-board .p-center .p-decision{grid-column:1/-1!important;width:min(100%,560px)!important;justify-self:center;}
+#pairingDialog .p-active-board .p-center .p-lane > :is(.p-card,.p-slot){height:48px!important;}
+#pairingDialog .p-active-board .p-bottom-dock{grid-template-columns:minmax(0,1fr) 145px!important;max-width:740px;}
+#pairingDialog .p-active-board .p-bottom-dock .p-cycle-status{display:none!important;}
+#pairingDialog .p-active-board .p-bottom-dock .p-cycle-top strong{font-size:11px!important;}
+#pairingDialog .p-active-board .p-bottom-dock .p-cycle-group{display:flex!important;align-items:center;justify-content:center;gap:8px!important;}
+#pairingDialog .p-active-board .p-bottom-dock .p-cycle-icons{gap:7px!important;}
+#pairingDialog .p-active-board.p-show-matrix .p-layout > .p-matrix-panel{inset:5px 5px var(--hold-bottom,62px)!important;justify-content:center!important;padding:3px 7px!important;gap:2px!important;}
+#pairingDialog .p-active-board .p-matrix{--matrix-name-size:11px!important;}
+#pairingDialog .p-active-board .p-matrix th:first-child{width:114px!important;}
+#pairingDialog .p-active-board .p-matrix thead th{height:33px!important;}
+#pairingDialog .p-active-board .p-matrix thead .tmt-player-name{writing-mode:horizontal-tb!important;transform:none!important;max-height:none!important;font-size:11px!important;}
+#pairingDialog .p-active-board .p-matrix thead th .person > .matrix-id:first-child{justify-content:center!important;align-items:flex-start!important;gap:2px!important;padding-left:3px!important;}
+#pairingDialog .p-active-board.p-show-matrix .p-matrix-panel[data-size] .p-matrix tbody :is(td,th){height:clamp(23px,7.2dvh,29px)!important;font-size:12px!important;}
+#pairingDialog .p-active-board .p-matrix tbody .matrix-id{grid-template-rows:11px 9px!important;gap:1px!important;--emblem:9px;}
+#pairingDialog .p-active-board .p-matrix-panel .p-footnote{display:none!important;}
+#pairingDialog .p-active-board .p-pool .p-card{height:44px!important;}
+#pairingDialog .p-active-board .p-center .p-lane > :is(.p-card,.p-slot){height:44px!important;}
+#pairingDialog .p-active-board .p-center .p-decision{border-radius:7px;}
+#pairingDialog .p-active-board .p-decision-hints .p-help{display:none!important;}
+#pairingDialog .p-active-board .p-team-edge{margin:0!important;min-height:12px!important;line-height:12px!important;}
+#pairingDialog .p-active-board .p-center{row-gap:2px!important;}
+body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{gap:2px!important;}
+#pairingDialog .p-active-board .p-center .p-role{font-size:11px!important;}
+#pairingDialog .p-active-board .p-center .p-role span{font-size:9px!important;}
+#pairingDialog .p-active-board .p-decision-hints{gap:1px!important;}
+
+}
+/* Preview: whole identity block rotated counterclockwise, aligned to the bottom. */
+@media (max-width:700px), (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ #pairingDialog .p-active-board .p-matrix,#matrixSection #matrix{--phone-head:clamp(85px,15dvh,115px);}
+ body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) thead th{height:var(--phone-head)!important;vertical-align:bottom!important;}
+ body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) thead th .person{position:relative!important;height:calc(var(--phone-head) - 2px)!important;width:100%!important;overflow:hidden!important;}
+ body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) thead th .person > .matrix-id:first-child{position:absolute!important;inset:auto!important;left:calc(50% + 13px)!important;bottom:2px!important;display:grid!important;grid-template-areas:'name' 'faction'!important;grid-template-columns:1fr!important;grid-template-rows:13px 11px!important;align-content:center!important;align-items:center!important;justify-items:start!important;gap:1px!important;padding:0 1px!important;width:calc(var(--phone-head) - 4px)!important;max-width:none!important;height:26px!important;transform-origin:left bottom!important;transform:rotate(-90deg)!important;--emblem:11px;--faction-size:9px;overflow:visible!important;}
+ body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) thead .matrix-id .tmt-player-name{writing-mode:horizontal-tb!important;transform:none!important;max-height:none!important;width:max-content!important;max-width:none!important;overflow:visible!important;line-height:1!important;}
+ body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) thead .matrix-id .index-handle{width:max-content!important;max-width:none!important;transform-origin:left center!important;}
+ body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) thead .matrix-id .faction-line{justify-content:flex-start!important;justify-self:start!important;gap:3px!important;--emblem:11px;--faction-size:9px;}
+ body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) thead .matrix-id .faction-code{font-size:8px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{width:44px!important;height:44px!important;min-height:44px!important;padding:8px!important;border-radius:8px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit span{display:none!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit svg{width:21px!important;height:21px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-layout{justify-content:stretch!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center{flex:1 0 auto!important;justify-content:space-evenly!important;gap:4px!important;}
+}
+@media (orientation:portrait) and (max-width:700px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane > :is(.p-card,.p-slot){height:clamp(44px,9dvh,76px)!important;}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center{align-content:space-evenly!important;grid-template-rows:auto auto!important;row-gap:3px!important;}
+ #pairingDialog .p-active-board .p-center .p-lane > :is(.p-card,.p-slot){height:clamp(44px,13dvh,52px)!important;}
+ #pairingDialog .p-active-board .p-center .p-decision{width:100%!important;max-width:none!important;}
+ #pairingDialog .p-active-board .p-bottom-dock{width:100%!important;max-width:none!important;grid-template-columns:minmax(0,3fr) minmax(140px,1fr)!important;gap:8px!important;padding:2px 3px!important;background:#faf7ee!important;box-shadow:0 0 0 5px #faf7ee;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-group{max-width:none!important;justify-content:space-around!important;}
+ #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icons{flex:1;justify-content:space-evenly!important;}
+ #pairingDialog .p-active-board .p-matrix{--phone-head:clamp(73px,22dvh,90px);}
+ #pairingDialog .p-active-board.p-show-matrix .p-matrix-panel[data-size] .p-matrix tbody :is(td,th){height:clamp(20px,5.8dvh,23px)!important;}
+}
+@media (orientation:portrait) and (max-width:700px) and (max-height:650px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane > :is(.p-card,.p-slot){height:44px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center{gap:2px!important;}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:375px){
+ #pairingDialog .p-active-board .p-bottom-dock{padding-block:1px!important;}
+ #pairingDialog .p-active-board .p-matrix{--phone-head:73px;}
+ #pairingDialog .p-active-board.p-show-matrix .p-matrix-panel[data-size] .p-matrix tbody :is(td,th){height:20px!important;}
+}
+
+/* v0.12 preview: same parchment surface, no dark veil or independent modal frame. */
+@media (max-width:700px), (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ #pairingDialog .p-active-board.p-show-matrix .p-layout > .p-matrix-panel{border:0!important;border-radius:0!important;box-shadow:none!important;background:#faf7ee!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board.p-show-matrix .p-layout > .p-matrix-panel{inset:0 0 var(--hold-bottom,75px) 0!important;top:0!important;max-width:none!important;margin:0!important;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))!important;box-sizing:border-box!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board.p-show-matrix .p-bottom-dock{background:#faf7ee!important;box-shadow:none!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board.p-show-matrix .p-bottom-dock .p-timeline{background:transparent!important;border-color:transparent!important;box-shadow:none!important;}
+}
+/* Final layout proposal: compact controls, two stacked lanes, slim portrait frame. */
+#pairingDialog .p-mobile-focus-head{display:none;}
+@media (max-width:700px), (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision{padding:3px!important;gap:2px!important;box-shadow:none!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints{gap:0!important;line-height:1!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-pool-advice{line-height:1.05!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-pool-advice span{font-size:10px!important;line-height:1.05!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-progress{font-size:10px!important;line-height:1.05!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision:has(.primary:not(:disabled)) .p-help{display:none!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{stroke-linecap:round;}
+}
+@media (orientation:portrait) and (max-width:700px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{padding-top:calc(max(4px,env(safe-area-inset-top)) + 36px)!important;box-shadow:inset 0 0 0 1px #bda87c,inset 0 0 0 3px #eee2c9;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-mobile-focus-head{display:flex;position:absolute;top:max(4px,env(safe-area-inset-top));left:8px;right:53px;height:32px;align-items:center;justify-content:center;gap:7px;color:#70572e;pointer-events:none;}
+ #pairingDialog .p-mobile-focus-head b{font:700 19px/1 Georgia,serif;letter-spacing:1px;}
+ #pairingDialog .p-mobile-focus-head span{font:600 11px/1 Georgia,serif;}
+ #pairingDialog .p-mobile-focus-head::before,#pairingDialog .p-mobile-focus-head::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#b59a60);}
+ #pairingDialog .p-mobile-focus-head::after{transform:rotate(180deg);}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{top:max(2px,env(safe-area-inset-top))!important;right:max(4px,env(safe-area-inset-right))!important;width:44px!important;height:36px!important;min-height:36px!important;border-radius:8px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit svg{width:18px!important;height:18px!important;}
+ #pairingDialog .p-active-board.p-show-matrix > .p-mobile-focus-head{visibility:hidden;}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center{display:flex!important;flex-direction:column!important;justify-content:space-evenly!important;gap:2px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane{width:100%!important;max-width:none!important;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr) minmax(0,1fr)!important;gap:2px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-role{display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:baseline!important;gap:5px!important;padding-bottom:1px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane > :is(.p-card,.p-slot){height:44px!important;min-height:44px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)!important;align-items:center!important;padding:1px 3px!important;gap:6px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints{min-width:0!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-controls{width:100%!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-card{grid-template-columns:30px minmax(0,1fr)!important;}
+}
+@media (orientation:portrait) and (max-width:700px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit::after{content:'';position:absolute;inset:-4px;}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:375px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{gap:0!important;padding-top:3px!important;padding-bottom:3px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center{gap:0!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-pool:is(.away,.own) > .p-cards{padding-block:1px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-bottom-dock .p-timeline{padding-block:0!important;gap:1px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision{padding-block:0!important;}
+}
+
+/* Landscape full-screen: modest breathing room around the central controls only. */
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center{box-sizing:border-box!important;width:100%!important;padding-inline:8px!important;}
+}
+/* Mobile focus title and compact controls */
+@media (max-width:700px), (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-controls button{min-height:36px!important;height:auto!important;padding:3px 7px!important;line-height:1.15!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints{gap:2px!important;line-height:1.15!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints :is(.p-pool-advice,.p-pool-advice span,.p-progress){line-height:1.15!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision{padding:3px 5px!important;gap:4px!important;}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{padding-top:calc(max(2px,env(safe-area-inset-top)) + 30px)!important;box-shadow:inset 0 0 0 1px #bda87c,inset 0 0 0 3px #eee2c9;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-mobile-focus-head{display:flex;position:absolute;top:max(2px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:45px;height:26px;align-items:center;justify-content:center;gap:7px;color:#70572e;pointer-events:none;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{top:max(2px,env(safe-area-inset-top))!important;right:max(4px,env(safe-area-inset-right))!important;width:30px!important;min-width:30px!important;height:28px!important;min-height:28px!important;padding:4px!important;border-radius:7px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit svg{width:18px!important;height:18px!important;}
+ #pairingDialog .p-active-board.p-show-matrix > .p-mobile-focus-head{visibility:hidden;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-pool{width:calc(100% - 16px)!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center{padding-inline:10px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;}
+ #pairingDialog .p-mobile-focus-head b{font:700 19px/1 Georgia,serif;letter-spacing:1px;}
+ #pairingDialog .p-mobile-focus-head span{font:600 11px/1 Georgia,serif;}
+ #pairingDialog .p-mobile-focus-head::before,#pairingDialog .p-mobile-focus-head::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#b59a60);}
+ #pairingDialog .p-mobile-focus-head::after{transform:rotate(180deg);}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:375px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{padding-top:calc(max(2px,env(safe-area-inset-top)) + 26px)!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-mobile-focus-head{height:24px;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{height:24px!important;min-height:24px!important;width:28px!important;min-width:28px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-controls button{min-height:32px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision{padding-block:1px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-bottom-dock .p-matrix-hold{min-height:42px!important;}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{gap:0!important;padding-bottom:3px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-pool:is(.away,.own) > .p-cards{padding-block:0!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center{gap:1px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)!important;padding:2px 5px!important;gap:6px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints:has(.p-pool-advice strong){display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 6px!important;text-align:left;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-pool-advice:has(strong){display:contents!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-pool-advice strong{grid-column:1;grid-row:1;font-size:10px;line-height:1.15;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-pool-advice span{grid-column:1/-1;grid-row:2;text-align:left;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints:has(.p-pool-advice strong) .p-progress{grid-column:2;grid-row:1;text-align:right;font-size:9px!important;max-width:210px;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-bottom-dock .p-matrix-hold{min-height:44px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-role{padding-bottom:0!important;border-bottom-width:1px!important;}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:375px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision{grid-template-columns:minmax(0,2.6fr) minmax(0,1fr)!important;padding-block:1px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-controls button{font-size:11px!important;padding-inline:5px!important;}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-bottom-dock{box-shadow:none!important;}
+}
+
+/* v0.12: portrait focus only — rebalance advice and validation within the existing panel. */
+@media (orientation:portrait) and (max-width:700px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision{padding:4px 5px 3px!important;gap:6px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints{gap:3px!important;line-height:1.2!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints :is(.p-pool-advice,.p-pool-advice span,.p-progress){line-height:1.2!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-controls button{min-height:32px!important;padding-block:2px!important;}
+}
+
+/* v0.12: visible separation between advice and validation, portrait focus only. */
+@media (orientation:portrait) and (max-width:700px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints{margin-bottom:14px!important;}
+}
+@media (orientation:portrait) and (max-width:700px) and (max-height:650px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints{margin-bottom:11px!important;}
+}
+
+/* Preview: landscape fullscreen central slots and selected cards match the pool card dimensions. */
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane > :is(.p-card,.p-slot){width:min(100%,var(--landscape-slot-width,100px))!important;max-width:100%!important;min-width:0!important;height:var(--landscape-slot-height,44px)!important;min-height:44px!important;justify-self:center!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-card{grid-template-columns:25px minmax(0,1fr)!important;}
+}
+
+/* v0.12: remove duplicated selection counters from the mobile fullscreen advice panel.
+   Keep the live status available to screen readers; do not change validation logic. */
+@media (max-width:700px) and (orientation:portrait), (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-progress{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;border:0!important;}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints:has(.p-pool-advice strong){grid-template-columns:minmax(0,1fr)!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-pool-advice strong{grid-column:1/-1;}
+}
+
+
+/* v0.12: the mobile pairing focus view is a locked viewport, not a scrollable page. */
+@media (max-width:700px), (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ html:has(body.workspace-focused[data-workspace-view=pairing]),body.workspace-focused[data-workspace-view=pairing]{overflow:hidden!important;overscroll-behavior:none!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog,
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board,
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-layout,
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center,
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board.p-show-matrix .p-layout > .p-matrix-panel,
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-matrix-wrap{overflow:clip!important;overscroll-behavior:none!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{touch-action:none;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-focus-completed > .p-layout{flex:0 0 0!important;height:0!important;min-height:0!important;order:1;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-focus-completed > .p-completed-message{order:2;text-align:center;margin:3px 0;font-weight:700;font-size:13px;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-focus-completed > .p-results{display:block!important;order:3;flex:0 0 auto;width:100%;margin:0;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-focus-completed .p-result{padding:3px 0;line-height:1.15;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-focus-completed .p-result span:last-child{padding:3px;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-focus-completed > .p-controls{order:4;position:static!important;width:100%;padding:0!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-focus-completed > .p-controls button{min-height:32px!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-focus-completed > .p-bottom-dock{order:8;margin-top:auto!important;}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-focus-completed .p-completed-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;}
+
+}
+
+/* v0.12 final: reuse the existing application logo in the mobile focus header. */
+#pairingDialog .p-mobile-focus-head .p-mobile-focus-logo{display:block;width:28px;height:28px;flex:0 0 28px;object-fit:contain;}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:600px){
+ #pairingDialog .p-mobile-focus-head .p-mobile-focus-logo{width:24px;height:24px;flex-basis:24px;}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:950px) and (max-height:375px){
+ #pairingDialog .p-mobile-focus-head .p-mobile-focus-logo{width:22px;height:22px;flex-basis:22px;}
+}
+
+
+/* v0.12 — last approved visual corrections: four button states, same geometry. */
+#adminPanelLinks .access-action.access-pairing[aria-pressed="false"]:not(:disabled){background:#a52e3212;color:#a52e32;border-color:#bd8585;box-shadow:none;}
+#adminPanelLinks .access-action.access-pairing[aria-pressed="false"]:not(:disabled):is(:hover,:focus-visible){background:linear-gradient(180deg,#f3e5bf,#e1c98d);border-color:#aa8642;color:#76581e;box-shadow:inset 0 1px 0 #fff7db,0 1px 2px #80602430;}
+/* Team backgrounds fade from outside toward the centre in every pairing view. */
+#pairingDialog .p-active-board > .p-pool.away > .p-cards{background:linear-gradient(to bottom,color-mix(in srgb,var(--team-tone) 15%,transparent),transparent)!important;}
+#pairingDialog .p-active-board > .p-pool.own > .p-cards{background:linear-gradient(to top,color-mix(in srgb,var(--team-tone) 15%,transparent),transparent)!important;}
+/* The team name strips also have an inward fade, without any spacing changes. */
+#pairingDialog .p-team-edge::before{background:linear-gradient(to right,#d7c8aa,transparent);}
+#pairingDialog .p-team-edge::after{background:linear-gradient(to left,#d7c8aa,transparent);}
+/* Align all four ornaments to the shared footer frame; independent of header width. */
+body:not(.workspace-focused) main{container-type:inline-size;--tmt-frame-half:50cqi;--tmt-frame-outset:22px;}
+@media(min-width:851px){body.team-workspace:not(.workspace-focused) main{--tmt-frame-half:min(50cqi,720px);}}
+@media(max-width:480px){body:not(.workspace-focused) main{--tmt-frame-outset:6px;}}
+body:not(.workspace-focused) main > header::before{left:calc(50% - var(--tmt-frame-half) - var(--tmt-frame-outset))!important;}
+body:not(.workspace-focused) main > header::after{right:calc(50% - var(--tmt-frame-half) - var(--tmt-frame-outset))!important;}
+body:not(.workspace-focused) main > .site-brand::before{left:calc(-1 * var(--tmt-frame-outset));}
+body:not(.workspace-focused) main > .site-brand::after{right:calc(-1 * var(--tmt-frame-outset));}
