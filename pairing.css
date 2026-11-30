@@ -1088,9 +1088,11 @@ body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .person:not(.
   min-width:0;white-space:normal;overflow-wrap:anywhere;padding:3px 0;break-inside:avoid;
 }
 #armyTooltip.tip-columns {width:calc(100vw - 16px);column-count:var(--tip-columns);column-gap:22px;column-rule:1px solid #dfd7c6;}
-#armyTooltip.tip-flow {position:absolute;}
-#listDialog {width:max-content;max-width:calc(100vw - 16px);height:auto;max-height:calc(100dvh - 16px);}
+#armyTooltip.tip-overflow {overflow-y:auto;overflow-x:hidden;}
+#listDialog {width:max-content;max-width:min(760px,calc(100vw - 16px));height:fit-content;max-height:min(85dvh,calc(100dvh - 16px));margin:auto;inset:0;overflow:auto;}
 #listDialog #listText {height:auto;max-height:none;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;}
+#listDialog > .row {flex-wrap:wrap;}
+#listDialog #listTitle {min-width:0;overflow-wrap:anywhere;}
 
 /* Keep the login and administrator header ornaments on the footer's outer edges. */
 body:is(.admin-workspace, :has(#login:not([hidden]))) main {
@@ -1988,4 +1990,24 @@ body:not(.workspace-focused) main > .site-brand::after{right:calc(-1 * var(--tmt
  body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane{max-width:none!important;width:100%!important;}
  body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-pool-advice strong{font-size:10px!important;}
  body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints :is(.p-pool-advice,.p-pool-advice span,.p-help){font-size:10px!important;}
+}
+
+/* v0.12.2 — scaled safe-area reservation, mobile only. Preserve the existing
+   board geometry at zero safe-area and the approved colour definitions. */
+@media (max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{
+  --tmt-safe-top:env(safe-area-inset-top,0px);--tmt-safe-right:env(safe-area-inset-right,0px);--tmt-safe-bottom:env(safe-area-inset-bottom,0px);--tmt-safe-left:env(safe-area-inset-left,0px);
+  padding-top:calc(max(4px,var(--focus-safe-top,0px)) + 36px)!important;
+  padding-left:max(5px,var(--focus-safe-left,0px))!important;padding-right:max(5px,var(--focus-safe-right,0px))!important;padding-bottom:max(5px,var(--focus-safe-bottom,0px))!important;
+ }
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{top:max(2px,var(--focus-safe-top,0px))!important;right:max(4px,var(--focus-safe-right,0px))!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-mobile-focus-head{top:max(4px,var(--focus-safe-top,0px));left:max(8px,var(--focus-safe-left,0px));right:calc(max(4px,var(--focus-safe-right,0px)) + 49px);}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board.p-show-matrix .p-layout > .p-matrix-panel{padding-top:max(5px,var(--focus-safe-top,0px))!important;padding-left:max(8px,var(--focus-safe-left,0px))!important;padding-right:max(8px,var(--focus-safe-right,0px))!important;}
+}
+@media (orientation:landscape) and (any-pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{padding-top:calc(max(2px,var(--focus-safe-top,0px)) + 30px)!important;padding-bottom:max(3px,var(--focus-safe-bottom,0px))!important;}
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-mobile-focus-head{top:max(2px,var(--focus-safe-top,0px));right:calc(max(4px,var(--focus-safe-right,0px)) + 41px);}
+}
+@media (orientation:landscape) and (any-pointer:coarse) and (max-width:950px) and (max-height:375px){
+ body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{padding-top:calc(max(2px,var(--focus-safe-top,0px)) + 26px)!important;}
 }

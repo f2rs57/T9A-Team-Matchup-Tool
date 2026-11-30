@@ -245,12 +245,37 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')syncPairingFocus();}
 const phoneLayout=()=>matchMedia('(max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px)').matches;
 function fitPhoneFocus(board){
  const focused=phoneLayout()&&document.body.classList.contains('workspace-focused');
- if(!focused){for(const k of ['--focus-x','--focus-y','--focus-w','--focus-h','--focus-scale','--focus-dock'])board.style.removeProperty(k);return;}
+ const keys=['--focus-x','--focus-y','--focus-w','--focus-h','--focus-scale','--focus-dock',...['top','right','bottom','left'].map(k=>'--focus-safe-'+k)];
+ if(!focused){for(const k of keys)board.style.removeProperty(k);return;}
  const v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight;
- const landscape=w>h;
- const minH=landscape?360:600;
- const scale=Math.min(1,h/minH);
- for(const [k,val] of Object.entries({'--focus-x':(v?.offsetLeft||0)+'px','--focus-y':(v?.offsetTop||0)+'px','--focus-w':w/scale+'px','--focus-h':h/scale+'px','--focus-scale':scale}))board.style.setProperty(k,val);
+ const landscape=w>h,computed=getComputedStyle(board);
+ const safe=Object.fromEntries(['top','right','bottom','left'].map(k=>[k,Math.max(0,parseFloat(computed.getPropertyValue('--tmt-safe-'+k))||0)]));
+ // Reserve the actual safe-area pixels even when the board is scaled down.
+ // Do not assume the browser chrome will hide or use screen.height.
+ const minH=landscape?360:600,usableH=Math.max(1,h-safe.top-safe.bottom);
+ let scale=Math.min(1,usableH/minH);
+ function applyScale(){
+   for(const [k,val] of Object.entries({'--focus-x':(v?.offsetLeft||0)+'px','--focus-y':(v?.offsetTop||0)+'px','--focus-w':w/scale+'px','--focus-h':h/scale+'px','--focus-scale':scale}))board.style.setProperty(k,val);
+   for(const [k,val] of Object.entries(safe))board.style.setProperty('--focus-safe-'+k,val/scale+'px');
+ }
+ applyScale();
+ // The CSS lanes use viewport-relative sizes. With safe areas or long advice,
+ // measure the actual overlap and give the flex layout enough logical height.
+ // Fit the already validated layout rather than hiding or reordering controls.
+ if(!board.classList.contains('p-show-matrix'))for(let i=0;i<4;i++){
+   const bottom=selector=>board.querySelector(selector)?.getBoundingClientRect().bottom;
+   const top=selector=>board.querySelector(selector)?.getBoundingClientRect().top;
+   const overlaps=[['.p-pool.away','.p-lane.away'],['.p-lane.away','.p-lane.own'],['.p-decision','.p-pool.own'],['.p-decision .p-controls','.p-pool.own'],['.p-decision-hints','.p-pool.own'],['.p-pool.own','.p-bottom-dock'],[':scope.p-focus-completed > .p-controls','.p-bottom-dock']];
+   const excess=Math.max(0,...overlaps.map(([a,b])=>(bottom(a)??0)-(top(b)??Infinity)));
+   if(excess<=1)break;
+   scale=Math.max(.2,scale*usableH/(usableH+excess+8));applyScale();
+ }
+ else {
+   // The overlay must not change the scale already fitted to the board.
+   const saved=Number(board.dataset.fitScale);
+   if(saved>0&&saved<scale){scale=saved;applyScale();}
+ }
+ board.dataset.fitScale=String(scale);
  const dock=board.querySelector('.p-bottom-dock');if(dock)board.style.setProperty('--focus-dock',Math.max(1,board.offsetHeight-dock.offsetTop)+'px');
 }
 window.visualViewport?.addEventListener('resize',()=>{if(isOpen())scheduleBoardLayout();});

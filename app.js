@@ -88,22 +88,30 @@ function installArmyTooltip(){
  }
  function place(){
    if(!anchor)return;
-   const a=anchor.getBoundingClientRect(),w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;
-   if(!anchor.isConnected||!a.width||!a.height||a.bottom<=0||a.top>=h||a.right<=0||a.left>=w){hide();return;}
-   // Fit columns to the visible window before resorting to normal document flow.
-   tip.classList.remove('tip-columns','tip-flow');
-   const margin=8,limit=h-2*margin;
+   const a=anchor.getBoundingClientRect(),v=window.visualViewport;
+   const left=v?.offsetLeft||0,top=v?.offsetTop||0,w=v?.width||innerWidth,h=v?.height||innerHeight;
+   if(!anchor.isConnected||!a.width||!a.height||a.bottom<=top||a.top>=top+h||a.right<=left||a.left>=left+w){hide();return;}
+   const margin=8,limit=Math.max(1,h-2*margin);
+   // Fit the content before positioning; a long list may use columns.
+   tip.classList.remove('tip-columns','tip-flow','tip-overflow');
+   tip.style.maxWidth=Math.max(1,w-2*margin)+'px';tip.style.maxHeight='none';
    for(let count=2;tip.offsetHeight>limit&&count<=Math.floor((w-2*margin)/300);count++){
      tip.style.setProperty('--tip-columns',count);tip.classList.add('tip-columns');
    }
-   const x=Math.max(margin,Math.min(a.left+(a.width-tip.offsetWidth)/2,w-tip.offsetWidth-margin));
-   const height=tip.offsetHeight;
-   if(height>limit){
-     tip.classList.add('tip-flow');tip.style.left=(window.scrollX+x)+'px';tip.style.top=(window.scrollY+a.bottom)+'px';
-   }else{
-     const y=a.top>=height+margin?a.top-height:Math.min(a.bottom,h-height-margin);
-     tip.style.left=x+'px';tip.style.top=Math.max(margin,y)+'px';
-   }
+   // Only exceptionally tall lists need a scrollbar, never horizontal scrolling.
+   if(tip.offsetHeight>limit){tip.classList.remove('tip-columns');tip.classList.add('tip-overflow');tip.style.maxHeight=limit+'px';}
+   // Fixed positioning is offset by scrollbar-gutter on desktop; measure the
+   // actual origin rather than assuming CSS left:0 is the visible left edge.
+   tip.style.left='0px';tip.style.top='0px';
+   const origin=tip.getBoundingClientRect(),width=origin.width,height=origin.height;
+   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,Math.max(lo,hi)));
+   let x=clamp(a.left+(a.width-width)/2,left+margin,left+w-width-margin),y;
+   if(a.bottom+height+margin<=top+h)y=a.bottom;
+   else if(a.top-height>=top+margin)y=a.top-height;
+   else if(a.right+width+margin<=left+w){x=a.right;y=clamp(a.top,top+margin,top+h-height-margin);}
+   else if(a.left-width>=left+margin){x=a.left-width;y=clamp(a.top,top+margin,top+h-height-margin);}
+   else y=clamp(a.bottom,top+margin,top+h-height-margin);
+   tip.style.left=(x-origin.left)+'px';tip.style.top=(y-origin.top)+'px';
  }
  function show(target){
    clearTimeout(closeTimer);if(target===anchor&&!tip.hidden)return;hide();
@@ -141,7 +149,9 @@ function installArmyTooltip(){
    if(e.key==='Escape'){if(!tip.hidden){e.preventDefault();e.stopPropagation();}hide();return;}
  });
  window.addEventListener('resize',place);
- window.addEventListener('scroll',e=>{if(e.target!==tip&&!tip.classList.contains('tip-flow'))place();},{capture:true,passive:true});
+ window.visualViewport?.addEventListener('resize',place);
+ window.visualViewport?.addEventListener('scroll',place);
+ window.addEventListener('scroll',e=>{if(e.target!==tip)place();},{capture:true,passive:true});
  window.addEventListener('blur',hide);
 }
 installArmyTooltip();
@@ -582,7 +592,7 @@ window.addEventListener('storage',e=>{if(localDemo)return;if(e.key===sessionKey)
 window.addEventListener('hashchange',()=>{const next=new URLSearchParams(location.hash.slice(1));if(localDemo||inviteToken||teamToken||next.get('local')==='1'||next.has('invite')||next.has('join'))location.reload();});
 window.addEventListener('beforeunload',e=>{if(roundDrafts.size){e.preventDefault();e.returnValue='';}});
 window.addEventListener('online',()=>reload());window.addEventListener('offline',()=>{if(localDemo)return;online=false;status();renderConflict();window.PairingUI?.syncStatus()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.12.1-release1',{updateViaCache:'none'}).catch(e=>notify('Cache hors ligne indisponible : '+e.message));
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.12.2-reprise1',{updateViaCache:'none'}).catch(e=>notify('Cache hors ligne indisponible : '+e.message));
 function startLocalDemo(guided=false){
  const tid=localDemo,own=tid+'-lux',away=tid+'-tuc',mid=tid+'-match';
  const players=window.TMTDemoSeed.map(p=>({...p,id:(p.team==='Luxembourg'?own:away)+'-'+p.display_order,team_id:p.team==='Luxembourg'?own:away,name:p.nickname}));

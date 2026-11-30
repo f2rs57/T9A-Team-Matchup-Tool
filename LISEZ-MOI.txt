@@ -1,3 +1,21 @@
+TMT v0.12.2 Beta — reprise interface (build 0.12.2-reprise1)
+Base : archive originale v0.12.1 Beta fournie le 30 novembre 2026.
+
+INSTALLATION : depuis v0.12.1 complète, remplacer à la racine du dépôt les fichiers du ZIP correctif. Ne supprimer aucun autre fichier. Vérifier la version affichée et le déploiement GitHub Pages. Conserver un commit de retour. Ne pas effacer les données du navigateur si des estimations sont en attente.
+Aucun SQL ni Edge Function ; pairing-engine.js, demo.js, ressources et logique métier inchangés.
+
+CHANGEMENTS :
+- Smartphone : en-tête compact et menu profil en paysage tactile ; métadonnées sur une ligne sans chevauchement à 320 px ; disposition générale conservée.
+- Plein écran mobile : réservation des safe areas en pixels visibles, même lorsque le plateau est mis à l'échelle ; ajustement si le bloc des commandes empiète sur le pool inférieur. Pas de modification des stratégies ni de la sélection.
+- Infobulles : prise en compte du décalage scrollbar-gutter, maintien dans la surface visible, colonnes si nécessaire ; défilement vertical seulement pour contenu exceptionnellement long.
+- Fiche d'armée au clic : largeur intrinsèque plafonnée à 760 px et hauteur ajustée au contenu ; présentation textuelle historique conservée, scroll seulement si nécessaire.
+- Palette de factions : aucun changement. Même teinte de référence DE #5a3286 et mêmes mélanges de couleur dans les deux modes PC, testés sur les 16 factions et 4 états non survolés. Différence de perception signalée non reproduite comme différence CSS.
+- Version/cache : 0.12.2-reprise1, distinct d'une éventuelle livraison antérieure 0.12.2. Aucun effacement des estimations locales.
+
+VALIDATION : Chromium émulé, sources injectées (navigation réseau bloquée). Tests de parcours locaux 6 et 8 joueurs, géométrie, matrice au maintien clavier, zones de sécurité simulées, infobulles et fiches PC. Voir la checklist de reprise séparée. Safari iOS, Android réel, production GitHub et cache réel non validés. À hauteur 275 px, textes et cibles restent petits ; ne pas présenter cette version comme validation finale.
+
+--- HISTORIQUE ANTÉRIEUR ---
+
 TMT v0.12 Beta — LIVRAISON CONSOLIDÉE (30/11/2026)
 Révision de cache 0.12.0-release2 ; version affichée 0.12 Beta.
 - Base v0.11.13 : remplacer les huit fichiers du correctif. Écraser impérativement pairing-engine.js : règles manuelles uniquement.

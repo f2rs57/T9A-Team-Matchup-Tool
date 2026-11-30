@@ -402,3 +402,27 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
  #estimateDialog .hint{margin:2px 0;}
  #estimateDialog .estimate-armies .list-title{min-height:35px;padding:2px 0;}
 }
+
+/* v0.12.2 — compact account header for touch landscape as well as portrait. */
+@media(orientation:landscape) and (any-pointer:coarse) and (max-width:950px) and (max-height:600px){
+ body.team-workspace main>header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding-inline:5px;position:relative;z-index:5;}
+ body.team-workspace main>header #headerTitle{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:6px;padding:0;min-width:0;}
+ body.team-workspace main>header .tmt-brand-logo{width:42px;height:42px;justify-self:center;align-self:center;}
+ body.team-workspace main>header .brand-meta{flex-wrap:nowrap;white-space:nowrap;gap:4px;}
+ body.team-workspace main>header .brand-meta>small{font-size:10px;}
+ body.team-workspace main>header .brand-meta .brand-signature{font-size:9px;padding-inline-start:4px;gap:3px;}
+ body.team-workspace main>header .brand-title h1{font-size:19px;line-height:1.13;}
+ body.team-workspace main>header .header-account{display:flex;width:auto;max-width:none;min-width:0;align-items:center;justify-content:flex-end;}
+ .team-workspace #accountToggle{display:block;min-height:35px;padding:5px 9px;font-size:12px;max-width:25vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+ .team-workspace .account-popup{display:none;position:absolute;inset-inline-end:0;top:100%;min-width:min(230px,90%);max-width:100%;padding:12px;gap:10px;background:#fffaf0;border:1px solid #cbb995;border-radius:9px;box-shadow:0 5px 16px #4b351f26;}
+ .team-workspace #accountToggle[aria-expanded=true]~.account-popup{display:grid;}
+ body.team-workspace main>header .account-popup .header-actions{max-width:100%;margin:0;justify-content:flex-start;}
+}
+/* On very narrow phones the metadata remains one line below logo/title,
+   instead of overlapping the profile control. */
+@media(max-width:340px){
+ body.team-workspace main>header #headerTitle{grid-template-columns:38px minmax(0,1fr);gap:3px 4px;}
+ body.team-workspace main>header #headerTitle .brand-copy{display:contents;}
+ body.team-workspace main>header #headerTitle .brand-title{grid-column:2;grid-row:1;}
+ body.team-workspace main>header #headerTitle .brand-meta{grid-column:1/-1;grid-row:2;justify-content:center;}
+}
