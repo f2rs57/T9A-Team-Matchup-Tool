@@ -1,0 +1,3 @@
+TMT v0.14.0 R5.7.1 — livraison PROD conditionnée à G06.
+Estimations versionnées, signalements privés, démonstrations dynamiques, correctifs ergonomiques R5.7.1.
+Voir README.md. Ne pas publier avant la bascule SQL.
