@@ -597,3 +597,20 @@ body>#notice:empty{display:none!important;}
 
 /* v0.13.12 — optical axis: account for the darker wordmark at the bottom of the logo. */
 body main>header #headerTitle .tmt-brand-logo{translate:0 -3.63%!important;}
+
+/* v0.13.14 — shared, five-language D6 selector below Gatti. */
+.tmt-language-selector{position:relative;pointer-events:auto;display:flex;justify-content:center;align-items:center;margin:2px auto 0;z-index:25;}
+.tmt-language-selector .tmt-language-toggle{display:grid;place-items:center;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border:1px solid #b6a075;border-radius:6px;background:#eee5d1;box-shadow:none;cursor:pointer;}
+.tmt-language-selector svg{display:block;flex:none;pointer-events:none;}
+.tmt-language-menu{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:2px;width:max-content;max-width:calc(100vw - 32px);padding:5px;border:1px solid #b6a075;border-radius:7px;background:#faf7ef;box-shadow:0 4px 16px #40311c22;z-index:50;}
+.tmt-language-menu[hidden]{display:none!important;}
+.tmt-language-menu .tmt-language-choice{display:flex;align-items:center;gap:8px;min-height:38px;text-align:left;white-space:nowrap;justify-content:flex-start;padding:3px 8px;box-shadow:none;border:0;border-radius:4px;background:transparent;color:#594628;font:600 14px var(--tmt-sans,Arial);}
+.tmt-language-menu .tmt-language-choice[aria-checked=true],.tmt-language-menu .tmt-language-choice:hover,.tmt-language-menu .tmt-language-choice:focus-visible{background:#e9dfc9;}
+.tmt-language-check{margin-left:auto;color:#927744;padding-left:8px;}
+@media (max-width:700px){html:not([lang=fr]) body:is(.team-workspace,.admin-workspace):not(.workspace-focused) :is(#workspaceTabs,#adminTabs) .workspace-tab:not([hidden]){font-size:clamp(10px,3.2vw,14px)!important;padding-inline:4px!important;}}
+
+/* Localized labels must remain in a single row even in Spanish. */
+@media (max-width:700px){
+ html:not([lang=fr]) body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs{flex-wrap:nowrap!important;gap:3px!important;}
+ html[lang=es] body.team-workspace:not(.workspace-focused) #workspaceNavigation #workspaceTabs .workspace-tab:not([hidden]){font-size:clamp(9px,2.65vw,12px)!important;padding-inline:3px!important;}
+}
