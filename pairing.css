@@ -2890,3 +2890,22 @@ html body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > fo
   margin-bottom:5px!important;
  }
 }
+
+/* 0.14.5 Beta — C12: enforce the common header axis on desktop.
+   The narrow/tablet stacked account layout and mobile popup stay unchanged. */
+@media (min-width:851px) and (pointer:fine){
+ html body:not(.workspace-focused) main > header:has(#headerTitle){align-items:center!important;}
+ html body:not(.workspace-focused) main > header :is(#headerTitle,.header-account,#profileIdentity:not([hidden]),#accountActions){align-self:center!important;align-items:center!important;}
+ html body:not(.workspace-focused) main > header #accountActions{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-end;margin-block:0!important;}
+ html body:not(.workspace-focused) main > header #accountActions > button:not([hidden]){align-self:center!important;margin-block:0!important;}
+}
+/* C13: the navigation is min(parent - 96px,1120px). The reading matrix
+   has a separate, wider cap (1580px), which must not constrain the controls.
+   At 1024+ the summary parent is the full available width up to 1580px;
+   once capped, the navigation is already at 1120px. */
+@media (min-width:1024px) and (pointer:fine){
+ html body.team-workspace:not(.workspace-focused)[data-workspace-view=summary] #summaryPanel > #captainControls:not([hidden]){
+  box-sizing:border-box!important;width:calc(100% - 96px)!important;max-width:1120px!important;margin-inline:auto!important;min-width:0!important;
+ }
+ html body.team-workspace:not(.workspace-focused)[data-workspace-view=summary] #captainControls :is(.scenario-panel,.scenario-heading,.scenario-panel > .grid,#captainMatchForm,#captainMatchForm > label){min-width:0!important;}
+}

@@ -403,7 +403,7 @@ for(const [tab,id] of Object.entries(tabNames))$(id).onclick=()=>selectWorkspace
 $('workspaceTabs').addEventListener('keydown',e=>{const tabs=Object.entries(tabNames).filter(([t,id])=>!$(id).hidden);const i=tabs.findIndex(([t,id])=>$(id)===document.activeElement);if(i<0)return;let j;if(e.key==='ArrowRight')j=(i+1)%tabs.length;else if(e.key==='ArrowLeft')j=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=tabs.length-1;else return;e.preventDefault();selectWorkspaceTab(tabs[j][0]);$(tabs[j][1]).focus();});
 // Administration: tabs and independent access selectors. No new database permissions.
 let adminTab=['demos','reports'].includes(TMTI18n.resume.adminTab)?TMTI18n.resume.adminTab:'tournaments',linkTournament='',linkTeam='',linkBusy=false,linkStatusBusy=false,linkStatusEpoch=0;
-const adminTabs={tournaments:'Tournaments',demos:'Demos',reports:'Reports'};
+const adminTabs={tournaments:'Tournaments',reports:'Reports',demos:'Demos'};
 let scenarioBusy=false;
 const captainLinks=new Map(),linkStatuses=new Map();let linkReadEpoch=0; // raw tokens in memory only, never persisted
 const adminLinkMode=()=>!!(session&&data?.admin&&!matrixMode&&adminTab==='tournaments'&&linkTournament);
@@ -662,7 +662,7 @@ window.addEventListener('storage',e=>{if(localDemo||dynamicDemo)return;if(e.key=
 window.addEventListener('hashchange',()=>{const next=new URLSearchParams(location.hash.slice(1));if(dynamicDemo||next.has('sandbox')||localDemo||inviteToken||teamToken||next.get('local')==='1'||next.has('invite')||next.has('join'))location.reload();});
 window.addEventListener('beforeunload',e=>{if(roundDrafts.size){e.preventDefault();e.returnValue='';}});
 window.addEventListener('online',()=>reload());window.addEventListener('offline',()=>{if(localDemo)return;online=false;status();renderConflict();window.PairingUI?.syncStatus()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.14.4-beta-prod-ui1',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.14.5-beta-prod-ui1',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
 function startLocalDemo(guided=false){
  const tid=localDemo,own=tid+'-lux',away=tid+'-tuc',mid=tid+'-match';
  const players=window.TMTDemoSeed.map(p=>({...p,id:(p.team==='Team Alpha'?own:away)+'-'+p.display_order,team_id:p.team==='Team Alpha'?own:away,name:p.nickname}));
