@@ -2861,3 +2861,32 @@ html body #pairingDialog .p-active-board .p-card .p-name{position:relative!impor
 @media (min-width:1024px) and (pointer:fine){
  html body.team-workspace:not(.workspace-focused) #summaryPanel{width:100%!important;max-width:1580px!important;margin-inline:auto!important;}
 }
+
+/* 0.14.4 Beta — C11: common footer controls, mirror masthead vertical inset.
+   Keep the footer in normal document flow, and leave focused views untouched. */
+html body:not(.workspace-focused) main,
+html body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main {
+ padding-bottom:12px!important;
+}
+html body:not(.workspace-focused) main > footer.site-brand,
+html body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > footer.site-brand {
+ padding-bottom:14px!important;
+}
+@media (min-width:701px) and (max-height:820px) {
+ html body:not(.workspace-focused) main,
+ html body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main {padding-bottom:5px!important;}
+}
+@media(max-width:700px){
+ html body:not(.workspace-focused) main,
+ html body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main {padding-bottom:10px!important;}
+ html body:not(.workspace-focused) main > footer.site-brand,
+ html body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > footer.site-brand {padding-bottom:max(11px,env(safe-area-inset-bottom,0px))!important;}
+}
+/* Public shell has additional specificity on compact desktops. Match its own
+   top margin without affecting workspace or tablet header spacing. */
+@media (min-width:1201px) and (max-height:820px) {
+ html body:not(.workspace-focused):not(.team-workspace):not(.admin-workspace) main {
+  padding-bottom:5px!important;
+  margin-bottom:5px!important;
+ }
+}
