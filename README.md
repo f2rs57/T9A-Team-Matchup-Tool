@@ -1,6 +1,6 @@
-# TMT v0.14 Beta — PROD
+# TMT v0.14.1 Beta — PROD
 
-Package frontend cible. Ne publier qu'après migration SQL G06 validée et pendant la fenêtre de bascule.
+Correctif frontend sur le schéma PROD v0.14 déjà migré. Aucune migration SQL nécessaire.
 
 - Base graphique et fonctionnelle : R5.7.1.
 - Configuration : projet Supabase PROD repris du frontend 0.13.14.
@@ -9,3 +9,7 @@ Package frontend cible. Ne publier qu'après migration SQL G06 validée et penda
 - Déploiement GitHub Pages depuis la branche et le répertoire actuellement configurés.
 - Recette finale sur appareils réels requise.
 - Retour arrière : suivre G06 ; restaurer la compatibilité SQL et le frontend 0.13.14 coordonnés.
+
+- Limite : la démo dynamique conserve son fonctionnement serveur actuel. La matrice locale pour les démos issues de tournois nécessite une évolution dédiée du protocole moteur/RPC, non incluse.
+
+- Administration Démos : tournoi et nom sur la première ligne, notre équipe et équipe adverse sur la seconde ; section distincte des liens actifs avec compteur, liens désactivés repliables. Traductions FR/EN/DE/IT/ES ajoutées. Cache technique : 0.14.1-beta-prod-demos2.

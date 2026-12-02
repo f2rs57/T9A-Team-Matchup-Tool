@@ -2550,10 +2550,10 @@ html body:not(.workspace-focused):not(.team-workspace):not(.admin-workspace) mai
 @media(min-width:701px) and (max-width:1200px){
  html body:not(.workspace-focused) main{padding-top:70px!important;}
 }
-/* The exit remains in the upper-left safe area, independent of screen size. */
+/* The exit remains in the upper-right safe area, independent of screen size. */
 html body.workspace-focused #tmtViewportCorners{display:none!important;}
 html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{
- left:calc(max(0px,var(--focus-safe-left,0px),env(safe-area-inset-left,0px)) + 8px)!important;right:auto!important;z-index:20!important;
+ left:auto!important;right:calc(max(0px,var(--focus-safe-right,0px),env(safe-area-inset-right,0px)) + 8px)!important;z-index:20!important;
 }
 html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-mobile-focus-head{pointer-events:none;}
 /* Match the more specific workspace shell rules as well as the public shell. */
@@ -2608,3 +2608,162 @@ html body.team-workspace #workspaceRoundBar #round{min-height:28px!important;hei
  html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-meta>small,
  html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-meta>.brand-signature{font-size:9px!important;line-height:1.15!important;white-space:nowrap!important;border:0!important;padding:0!important;}
 }
+
+/* v0.14 Beta — FIX01: stable viewport, natural masthead rows and one demo creation path. */
+html:not(:has(body.workspace-focused)){scrollbar-gutter:stable both-edges;}
+@supports not (scrollbar-gutter:stable both-edges){html:not(:has(body.workspace-focused)){overflow-y:scroll;}}
+html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-copy{
+ grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;
+ gap:3px!important;height:auto!important;min-height:0!important;align-self:center!important;
+}
+html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-title,
+html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-meta{align-self:center!important;}
+html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-title h1{line-height:1.15!important;}
+html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .tmt-brand-logo{align-self:center!important;translate:0 1.190476%!important;}
+@media (min-width:701px){
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-copy{min-height:0!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-meta{justify-content:flex-start!important;}
+}
+@media (max-width:700px){
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-copy{gap:2px!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-meta{align-items:center!important;}
+}
+#legacyDemoManagement[hidden],#legacyDemoManagement .demo-create-row[hidden]{display:none!important;}
+#legacyDemoManagement{margin-top:12px;}
+#reportAdmin .tmt-status-dot{box-sizing:border-box;border:1px solid #0002;flex:0 0 8px;}
+
+/* FIX01 — same centred content axis for all admin tabs; explicit demo actions. */
+html body.admin-workspace:not(.workspace-focused) main{margin-inline:auto!important;}
+html body.admin-workspace:not(.workspace-focused) #admin{width:100%;max-width:1120px;margin-inline:auto!important;min-width:0;}
+html body.admin-workspace #admin > .admin-panel{width:100%;max-width:100%;min-width:0;}
+#adminPanelDemos #demoAdmin,#adminPanelDemos #dynamicDemoControls{width:100%;max-width:none;min-width:0;margin-inline:auto;}
+#dynamicDemoControls > label:not(.tmt-demo-consent){min-width:0;}
+#dynamicDemoControls > label:not(.tmt-demo-consent) > :is(input,select){width:100%;min-width:0;max-width:100%;}
+html body #dynamicDemoControls > label.tmt-demo-consent{justify-self:end!important;justify-content:flex-end!important;align-items:flex-start!important;width:fit-content;max-width:100%;text-align:left;}
+#dynamicDemoControls > button.tmt-demo-refresh{justify-self:start!important;}
+#dynamicDemoControls > button.tmt-demo-generate{justify-self:end!important;}
+@media(max-width:600px){
+ #dynamicDemoControls > :is(button.tmt-demo-refresh,button.tmt-demo-generate){grid-row:auto;}
+ #dynamicDemoControls > button.tmt-demo-refresh{justify-self:start!important;}
+ #dynamicDemoControls > button.tmt-demo-generate{justify-self:end!important;}
+}
+
+/* FIX01 — readable summary, compact translated controls and shared chevrons. */
+html body main select:not([multiple]):not([size]),html body dialog select:not([multiple]):not([size]){
+ appearance:none!important;-webkit-appearance:none!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23766044' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-size:16px 16px!important;background-position:right 10px center!important;
+ padding-inline-end:34px!important;min-width:0;max-width:100%;box-sizing:border-box;
+}
+html body.team-workspace #workspaceRoundBar #round{
+ width:var(--round-natural-width,88px)!important;min-width:0!important;max-width:100%!important;padding-inline:9px 34px!important;
+}
+html body.team-workspace #workspaceRoundBar #workspaceRoundSlot{max-width:100%;min-width:0;}
+html body.team-workspace:not(.workspace-focused) #workspaceRoundBar{flex-wrap:wrap;row-gap:5px;}
+html body #matrixSection #matrix{--matrix-row-height:56px!important;border-spacing:3px!important;}
+html body #matrixSection #matrix tbody :is(th,td){height:56px!important;}
+html body #matrixSection #matrix thead th{height:60px!important;}
+html body #matrixSection #matrix th .person{height:100%!important;min-height:0!important;}
+html body #matrixSection #matrix th .person > .matrix-id:first-child{
+ grid-template-rows:auto auto!important;gap:5px!important;padding:5px 7px!important;align-content:center!important;overflow:visible!important;
+}
+html body #matrixSection #matrix .matrix-id .faction-line{max-width:100%;min-width:0;align-items:center!important;gap:4px!important;}
+html body #matrixSection #matrix .matrix-id .faction-text{min-width:0;max-width:100%;}
+html body #matrixSection #matrix .matrix-id .faction-full{display:block!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.15!important;font-size:12px!important;font-weight:400;}
+html body #matrixSection #matrix .matrix-id .faction-code{display:none!important;}
+@media (min-width:701px){
+ html body #matrixSection #matrix th .person > .matrix-id:first-child{width:100%;box-sizing:border-box;}
+}
+@media (max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px){
+ html body #matrixSection #matrix{--phone-head:170px;border-spacing:2px!important;}
+ html body #matrixSection #matrix th:first-child{width:clamp(96px,25vw,130px)!important;}
+ html body #matrixSection #matrix thead th{height:var(--phone-head)!important;}
+ html body #matrixSection #matrix thead th .person{height:calc(var(--phone-head) - 2px)!important;}
+ html body #matrixSection #matrix thead th .person > .matrix-id:first-child{height:30px!important;left:calc(50% + 15px)!important;grid-template-rows:13px 13px!important;gap:2px!important;padding:0 2px!important;}
+ html body #matrixSection #matrix thead .matrix-id .faction-full{font-size:10px!important;white-space:nowrap!important;overflow-wrap:normal!important;}
+ html body #matrixSection #matrix tbody th .person > .matrix-id:first-child{grid-template-rows:auto auto!important;gap:3px!important;padding:3px!important;}
+ html body #matrixSection #matrix tbody .matrix-id .faction-full{font-size:10px!important;}
+ html body #matrixSection #matrix tbody :is(th,td){height:58px!important;}
+}
+/* Localised text may wrap rather than overlap adjacent actions. Preserve game cards and icon controls. */
+html body :is(#admin,#captainControls,#contextSection,#reportAdmin,#login,#invites,#tournamentManager) button:not([hidden],.person,.foe,.emblem,.score,.tournament-icon,.tournament-toggle,.tmt-drop,.p-card,.workspace-tab,.supplement-head,.supplement-toggle,#accountToggle,.team-picker-option,.p-strategy,.workspace-focus){
+ max-width:100%;min-width:0;white-space:normal!important;overflow-wrap:anywhere;flex-shrink:1;box-sizing:border-box;
+}
+html body :is(#admin,#captainControls,#contextSection,#reportAdmin,#login,#invites,#tournamentManager) :is(.row,.tmt-report-filters,.tmt-demo-actions){min-width:0;flex-wrap:wrap;}
+html body #dynamicDemoControls button{width:max-content!important;max-width:100%!important;min-width:0!important;padding-inline:14px!important;}
+@media(max-width:700px){
+ html body #captainControls :is(#saveRound,#createMatch){height:auto!important;min-height:32px!important;}
+}
+
+/* FIX01 — stable pairing geometry, independent of phase and short nicknames. */
+#pairingDialog .p-active-board .p-card .p-name{font-weight:600!important;}
+#pairingDialog .p-active-board .p-card .p-code{font-weight:400!important;white-space:nowrap!important;letter-spacing:0!important;}
+#pairingDialog .p-matrix .faction-code{font-weight:400!important;}
+#pairingDialog .p-decision .p-controls{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:stretch;}
+#pairingDialog .p-decision .p-controls button{min-width:0!important;max-width:100%;white-space:normal!important;overflow-wrap:anywhere;}
+@media(min-width:1024px) and (min-height:601px){
+ #pairingDialog .p-active-board .p-layout > .p-center{align-self:start!important;justify-content:flex-start!important;}
+ #pairingDialog .p-active-board .p-center .p-lane{grid-template-rows:minmax(34px,auto) auto!important;align-items:center!important;}
+ #pairingDialog .p-active-board .p-decision-hints{min-height:88px!important;align-content:start!important;}
+ #pairingDialog .p-active-board .p-decision .p-controls button{min-height:34px!important;}
+}
+
+@media(min-width:1024px) and (min-height:601px){
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-layout{align-content:start!important;align-items:start!important;overflow:auto!important;grid-auto-rows:max-content!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout > .p-center{align-self:start!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints{min-height:65px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix-wrap{min-height:calc(var(--matrix-rows)*29px + 1px)!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix{--matrix-row-height:clamp(28px,calc((100cqh - 1px)/var(--matrix-rows) - 1px),42px)!important;}
+}
+
+/* 0.14.1 desktop: team ribbons and lightweight pool/cycle separation. */
+@media (min-width:1024px) and (min-height:601px) and (pointer:fine){
+ #pairingDialog .p-active-board > .p-pool.away > .p-cards{background:linear-gradient(180deg,#bd777643,#bd77760c)!important;border:0!important;border-radius:10px!important;padding:5px 8px!important;}
+ #pairingDialog .p-active-board > .p-pool.own > .p-cards{background:linear-gradient(0deg,#7299bb52,#7299bb0c)!important;border:0!important;border-radius:10px!important;padding:5px 8px!important;}
+ html body #pairingDialog .p-active-board > .p-bottom-dock::before{content:"";display:block;width:88px;height:1px;background:#c9b991;margin:4px auto;grid-column:1/-1;flex-shrink:0;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-layout{gap:12px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout > .p-center{gap:6px!important;padding-block:0!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints{min-height:52px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision .p-controls{position:static!important;}
+}
+
+/* 0.14.1 desktop — admin consent and action alignment. */
+@media (min-width:701px) and (pointer:fine){
+ html body #dynamicDemoControls > label.tmt-demo-consent{grid-column:2!important;grid-row:3!important;flex-direction:row-reverse!important;align-self:center!important;justify-self:end!important;}
+ html body #dynamicDemoControls > button.tmt-demo-refresh{grid-column:1!important;grid-row:3!important;align-self:center!important;}
+ html body #dynamicDemoControls > button.tmt-demo-generate{grid-column:2!important;grid-row:4!important;}
+}
+
+/* 0.14.1 — uniform one-line matrix identities; independent corner markers. */
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .faction-line{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id :is(.faction-full,.faction-code,.tmt-player-name,.index-handle){white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) td{position:relative;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) td .captain-estimate-mark{inset:2px 3px auto auto!important;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) td .p-matrix-check{position:absolute!important;inset:auto 3px 2px auto!important;line-height:1!important;pointer-events:none;}
+@media(max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px){
+ html body #entrySection > h2{padding-bottom:8px!important;}
+ html body #pairingDialog .p-timeline .p-cycle-top{padding-bottom:8px!important;margin-bottom:4px!important;}
+ html body #pairingDialog .p-timeline .p-cycle-status{padding-top:8px!important;}
+}
+
+/* Keep the existing compact phone layout: full English faction names are a desktop summary feature. */
+@media(max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px){
+ html body #matrixSection #matrix .person.short-faction .faction-full{display:none!important;}
+ html body #matrixSection #matrix .person.short-faction .faction-code{display:block!important;white-space:nowrap!important;}
+ html body #pairingDialog .p-active-board .p-bottom-dock .p-cycle-group{--cycle-inset:8px;}
+}
+@media(min-width:701px) and (pointer:fine){
+ html body #summaryPanel > #matrixSection{width:100%!important;max-width:100%!important;}
+}
+
+/* Desktop demo management: paired teams and distinct link sections. */
+#dynamicDemoControls > .tmt-demo-templates{margin-top:12px;padding-top:18px;border-top:1px solid #d5c9ad;gap:12px;}
+#dynamicDemoControls .tmt-demo-list-heading{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:8px;}
+#dynamicDemoControls .tmt-demo-list-heading h4{margin:0;font-size:1.15rem;}
+#dynamicDemoControls .tmt-demo-link-count{font-size:.85rem;color:var(--muted);border:1px solid #d5c9ad;border-radius:20px;padding:2px 10px;}
+#dynamicDemoControls .tmt-demo-active-list{border:1px solid #d5c9ad;border-radius:8px;padding:0 12px;background:rgba(255,255,255,.18);}
+#dynamicDemoControls .tmt-demo-active-list > .tmt-demo-item{padding:12px 0;margin:0;border:0;border-radius:0;background:none;}
+#dynamicDemoControls .tmt-demo-active-list > .tmt-demo-item + .tmt-demo-item{border-top:1px solid #ded5c1;}
+#dynamicDemoControls .tmt-demo-active-list > p{margin:12px 0;}
+#dynamicDemoControls .tmt-demo-archive{margin-top:12px;border-top:1px solid #d5c9ad;padding-top:12px;}
+#dynamicDemoControls .tmt-demo-archive summary{font-size:.9rem;}

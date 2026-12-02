@@ -1,4 +1,4 @@
-const VERSION='0.14.0-r5.7.1-prod', ASSET_VERSION='0.10.38', CACHE='t9a-shell-v0.14.0-r5.7.1-prod';
+const VERSION='0.14.1-beta-prod-demos2', ASSET_VERSION='0.10.38', CACHE='t9a-shell-v0.14.1-beta-prod-demos2';
 const VERSIONED=['style.css','i18n.js','features014.js','demo.js','app.js','pairing.css','pairing.js','pairing-engine.js','favicon.svg','apple-touch-icon.png','tmt-logo.webp','gatti-logo.png','gatti-approved.png','favicon.png'].map(f=>'./'+f+'?v='+(['style.css','i18n.js','features014.js','pairing.css','app.js','pairing.js','pairing-engine.js','demo.js'].includes(f)?VERSION:(['favicon.svg','apple-touch-icon.png','tmt-logo.webp','favicon.png'].includes(f)?'0.14.0-r3':ASSET_VERSION)));
 const FILES=['./index.html',...VERSIONED,'./favicon.ico','./favicon.ico?v=0.14.0-r3','./t9a-banner.png',...['global','balanced','high'].map(x=>'./emblems/strategy-'+x+'.webp?v='+ASSET_VERSION),...['BH','DL','DE','DH','EOS','HE','ID','KOE','OK','ONG','SA','SE','UD','VC','VS','WDG'].map(x=>'./emblems/'+x+'.webp?v='+ASSET_VERSION)];
 const URLS=new Set(FILES.map(f=>new URL(f,self.location.href).href));
