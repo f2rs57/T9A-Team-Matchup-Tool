@@ -819,13 +819,18 @@ body #summaryPanel > #matrixSection {width:min(100%,760px);min-width:0;max-width
   display:block;width:100%;min-width:0;max-width:100%;overflow:visible;container-type:inline-size;
 }
 body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) {
+  --matrix-side-width:82px;
   table-layout:fixed;width:100%;min-width:0;max-width:100%;margin-inline:auto;border-spacing:1px;border-collapse:separate;
 }
 body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) :is(th,td) {
   box-sizing:border-box;width:auto;min-width:0;height:var(--matrix-row-height,25px);min-height:0;max-height:none;padding:0;
   line-height:1;vertical-align:middle;text-align:center;border-radius:3px;
 }
-body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th:first-child {position:static;width:auto;}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) thead th:first-child,
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) tbody th {
+  width:var(--matrix-side-width);min-width:var(--matrix-side-width);max-width:var(--matrix-side-width);
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th:first-child {position:static;}
 body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) td {font:600 var(--matrix-score-size,11px)/1 "TMT Lato",Arial,sans-serif;white-space:nowrap;}
 body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person {
   display:flex;position:relative;align-items:center;justify-content:center;width:100%;height:var(--matrix-row-height,25px);
@@ -2908,4 +2913,69 @@ html body:is(.team-workspace,.admin-workspace):not(.workspace-focused) main > fo
   box-sizing:border-box!important;width:calc(100% - 96px)!important;max-width:1120px!important;margin-inline:auto!important;min-width:0!important;
  }
  html body.team-workspace:not(.workspace-focused)[data-workspace-view=summary] #captainControls :is(.scenario-panel,.scenario-heading,.scenario-panel > .grid,#captainMatchForm,#captainMatchForm > label){min-width:0!important;}
+}
+
+/* 0.14.5 Beta — S49: align both phone matrix axes in their local reading direction.
+   Reserve the same captain-star gutter for every identity, including non-captains.
+   The existing rotated opponent block, row/column geometry and desktop stay intact. */
+@media (max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px){
+ html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) :is(thead,tbody) th .person > .matrix-id:first-child{
+  justify-items:start!important;text-align:left!important;padding-inline:14px 2px!important;
+ }
+ html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) th .matrix-id .tmt-player-name{
+  justify-self:start!important;text-align:left!important;width:max-content!important;max-width:100%!important;min-width:0!important;
+ }
+ html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) th .matrix-id .index-handle{
+  display:inline-block!important;width:max-content!important;left:0!important;margin:0!important;text-align:left!important;transform-origin:left center!important;
+ }
+ html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) th .matrix-id .faction-line{
+  justify-content:flex-start!important;justify-self:start!important;padding-inline:0!important;
+ }
+ html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix)[style*="--s49-score-size"] tbody td{
+  font-size:var(--s49-score-size)!important;
+ }
+
+}
+
+
+/* S49 bis — rogner davantage la colonne gauche sur mobile pour libérer les plages de score. */
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) tbody th .matrix-id {
+  --emblem:10px;
+}
+body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) tbody th .matrix-id .faction-line {
+  gap:2px;
+}
+:is(html[data-tile=shield] body #matrixSection #matrix, html[data-tile=shield] #pairingDialog .p-board .p-matrix,
+     body #matrixSection [data-tile-option=shield] #matrix, #pairingDialog [data-tile-option=shield] .p-matrix) tbody th .matrix-id {
+  grid-template-columns:var(--emblem) minmax(0,1fr);
+  column-gap:2px;
+  padding-inline:1px;
+}
+@media (max-width: 460px) {
+  body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) {
+    --matrix-side-width:68px;
+  }
+  body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) tbody th .matrix-id {
+    --emblem:9px;
+  }
+}
+@media (max-width: 390px) {
+  body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) {
+    --matrix-side-width:64px;
+  }
+}
+
+/* ui4: validated S49 preview, mobile width and desktop axes. */
+
+@media (max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px){
+html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) th:first-child {width:clamp(64px,17vw,82px)!important;min-width:0!important;max-width:none!important;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) tbody th .person > .matrix-id:first-child{padding-inline:10px 1px!important;}
+}
+@media (min-width:701px) and (pointer:fine){
+html body #matrixSection #matrix th:first-child {width:auto!important;min-width:0!important;max-width:none!important;}
+html body #pairingDialog .p-active-board .p-matrix th:first-child {width:114px!important;min-width:0!important;max-width:none!important;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) :is(thead,tbody) th .person > .matrix-id:first-child{justify-items:start!important;text-align:left!important;padding-inline:14px 3px!important;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) th .matrix-id .tmt-player-name{justify-self:start!important;text-align:left!important;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) th .matrix-id .index-handle{transform-origin:left center!important;text-align:left!important;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) th .matrix-id .faction-line{justify-content:flex-start!important;justify-self:start!important;padding-inline:0!important;}
 }

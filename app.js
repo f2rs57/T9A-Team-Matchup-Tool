@@ -248,19 +248,32 @@ function fitMatrix(frame){
  table.style.setProperty('--matrix-name-scale','1');
  table.style.setProperty('--matrix-tracking','0px');
  // One font size per table and per label type; no wrapping or nickname inflation.
- const summary=table.id==='matrix'&&!matchMedia('(max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px)').matches;
+ const phoneMatrix=matchMedia('(max-width:700px), (any-pointer:coarse) and (max-width:950px) and (max-height:600px)').matches;
+ const summary=table.id==='matrix'&&!phoneMatrix;
  for(const button of buttons){button.classList.remove('coded');button.classList.toggle('short-faction',!summary);}
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  function widthAt(node,size){const c=getComputedStyle(node);ctx.font=`${c.fontStyle} ${c.fontWeight} ${size}px ${c.fontFamily}`;return ctx.measureText(node.textContent).width;}
  function available(button){const el=button.querySelector('.matrix-id'),c=getComputedStyle(el);return Math.max(1,el.clientWidth-parseFloat(c.paddingLeft||0)-parseFloat(c.paddingRight||0)-2);}
  const nickBase=summary?15:base;let nickSize=nickBase;
- for(const button of buttons){const n=button.querySelector('.tmt-player-name');const star=n.querySelector('.captain-star');const width=widthAt(n,nickBase)-(star?widthAt(star,nickBase):0);const reserve=star?2*(nickBase*.85+3):0;nickSize=Math.min(nickSize,nickBase*Math.max(1,available(button)-reserve)/Math.max(1,width+2));}
+ for(const button of buttons){const n=button.querySelector('.tmt-player-name');const star=n.querySelector('.captain-star');const width=widthAt(n,nickBase)-(star?widthAt(star,nickBase):0);const reserve=0;nickSize=Math.min(nickSize,nickBase*Math.max(1,available(button)-reserve)/Math.max(1,width+2));}
  nickSize=Math.max(1,Math.floor(nickSize*10)/10);
  const factionBase=summary?13.5:Math.min(10,nickSize*.82);let factionSize=factionBase;
  for(const button of buttons){const node=button.querySelector(summary?'.faction-full':'.faction-code'),line=button.querySelector('.faction-line'),c=getComputedStyle(line);const icon=line.querySelector('.faction-icon'),divider=line.querySelector('.faction-divider');const gap=parseFloat(c.columnGap)||0;const room=Math.max(1,available(button)-(icon?.offsetWidth||0)-(divider?.offsetWidth||0)-gap*2);factionSize=Math.min(factionSize,factionBase*room/Math.max(1,widthAt(node,factionBase)));}
  factionSize=Math.max(1,Math.floor(Math.min(factionSize,nickSize*.92)*10)/10);
  if(summary)nickSize=Math.min(nickSize,Math.floor(factionSize/0.85*10)/10);
  for(const button of buttons){const nick=button.querySelector('.tmt-player-name'),handle=nick.querySelector('.index-handle');nick.style.setProperty('font-size',nickSize+'px','important');handle.style.setProperty('transform','none','important');button.querySelector(summary?'.faction-full':'.faction-code').style.setProperty('font-size',factionSize+'px','important');}
+ // S49: keep one score font per phone matrix, shrinking only if a full range cannot fit.
+ table.style.removeProperty('--s49-score-size');
+ if(phoneMatrix){
+  const cells=Array.from(table.tBodies[0].querySelectorAll('td'));
+  if(cells.length){
+   const first=cells[0],style=getComputedStyle(first),baseSize=parseFloat(style.fontSize);
+   ctx.font=`${style.fontStyle} ${style.fontWeight} ${baseSize}px ${style.fontFamily}`;
+   const longest=Math.max(...['0-3','4-6','7-9','10','11-13','14-16','17-20'].map(v=>ctx.measureText(v).width));
+   const room=Math.min(...cells.map(td=>{const c=getComputedStyle(td);return td.clientWidth-parseFloat(c.paddingLeft||0)-parseFloat(c.paddingRight||0)-2;}));
+   if(longest>room&&room>0)table.style.setProperty('--s49-score-size',Math.max(1,Math.floor(baseSize*room/longest*10)/10)+'px');
+  }
+ }
  key?.remove();
 }
 function fitSummaryHeight(){
@@ -662,7 +675,7 @@ window.addEventListener('storage',e=>{if(localDemo||dynamicDemo)return;if(e.key=
 window.addEventListener('hashchange',()=>{const next=new URLSearchParams(location.hash.slice(1));if(dynamicDemo||next.has('sandbox')||localDemo||inviteToken||teamToken||next.get('local')==='1'||next.has('invite')||next.has('join'))location.reload();});
 window.addEventListener('beforeunload',e=>{if(roundDrafts.size){e.preventDefault();e.returnValue='';}});
 window.addEventListener('online',()=>reload());window.addEventListener('offline',()=>{if(localDemo)return;online=false;status();renderConflict();window.PairingUI?.syncStatus()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.14.5-beta-prod-ui1',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.14.5-beta-prod-ui4',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
 function startLocalDemo(guided=false){
  const tid=localDemo,own=tid+'-lux',away=tid+'-tuc',mid=tid+'-match';
  const players=window.TMTDemoSeed.map(p=>({...p,id:(p.team==='Team Alpha'?own:away)+'-'+p.display_order,team_id:p.team==='Team Alpha'?own:away,name:p.nickname}));
