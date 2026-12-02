@@ -703,3 +703,12 @@ html body.workspace-focused main > .site-brand::after{display:none!important;con
 #reportDialog .tmt-drop:has(img){border:1px solid #ad9876;}
 
 
+
+/* ui5 — center the profile emblem inside its existing bounded content box. */
+html body main>header #profileIdentity.profile-with-emblem #profileEmblem{
+ display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;
+}
+html body main>header #profileIdentity.profile-with-emblem #profileEmblem img{
+ display:block;min-width:0;min-height:0;max-width:100%;max-height:100%;
+ object-fit:contain;object-position:center;align-self:center;justify-self:center; margin:0;
+}

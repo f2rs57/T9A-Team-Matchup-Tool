@@ -133,16 +133,11 @@ function installArmyTooltip(){
    const zero=tip.getBoundingClientRect();tip.style.left='100px';tip.style.top='100px';
    const probe=tip.getBoundingClientRect();const sx=(probe.left-zero.left)/100||1,sy=(probe.top-zero.top)/100||1;
    tip.style.left='0px';tip.style.top='0px';
-   const w=Math.max(1,Math.floor(availW/sx)),h=Math.max(1,Math.floor(availH/sy));
+   // Bound the bubble itself, not just its text; use one wrapping column.
+   const w=Math.max(1,Math.min(560,Math.floor(availW/sx))),h=Math.max(1,Math.floor(availH/sy));
    tip.style.setProperty('--tmt-tip-max-inline',w+'px');tip.style.maxWidth=w+'px';
    tip.style.width=Math.min(w,Math.ceil(tip.getBoundingClientRect().width/sx))+'px';
-   if(tip.getBoundingClientRect().height>availH){
-     for(let n=2;n<=Math.min(4,Math.floor(availW/260));n++){
-       tip.style.width=w+'px';tip.style.setProperty('--tip-columns',n);tip.classList.add('tip-columns');
-       if(tip.getBoundingClientRect().height<=availH)break;
-     }
-   }
-   if(tip.getBoundingClientRect().height>availH){tip.classList.remove('tip-columns');tip.classList.add('tip-overflow');tip.style.width=w+'px';tip.style.maxHeight=h+'px';}
+   if(tip.getBoundingClientRect().height>availH){tip.classList.add('tip-overflow');tip.style.maxHeight=h+'px';}
    let rect=tip.getBoundingClientRect();const px=openingPoint?.x??a.left,py=openingPoint?.y??a.bottom,gap=12;
    let x=px+gap,y=py+gap;
    if(x+rect.width>bounds.right&&px-gap-rect.width>=bounds.left)x=px-gap-rect.width;
@@ -675,7 +670,7 @@ window.addEventListener('storage',e=>{if(localDemo||dynamicDemo)return;if(e.key=
 window.addEventListener('hashchange',()=>{const next=new URLSearchParams(location.hash.slice(1));if(dynamicDemo||next.has('sandbox')||localDemo||inviteToken||teamToken||next.get('local')==='1'||next.has('invite')||next.has('join'))location.reload();});
 window.addEventListener('beforeunload',e=>{if(roundDrafts.size){e.preventDefault();e.returnValue='';}});
 window.addEventListener('online',()=>reload());window.addEventListener('offline',()=>{if(localDemo)return;online=false;status();renderConflict();window.PairingUI?.syncStatus()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.14.5-beta-prod-ui4',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.14.5-beta-prod-ui5',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
 function startLocalDemo(guided=false){
  const tid=localDemo,own=tid+'-lux',away=tid+'-tuc',mid=tid+'-match';
  const players=window.TMTDemoSeed.map(p=>({...p,id:(p.team==='Team Alpha'?own:away)+'-'+p.display_order,team_id:p.team==='Team Alpha'?own:away,name:p.nickname}));
