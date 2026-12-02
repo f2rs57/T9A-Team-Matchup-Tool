@@ -2767,3 +2767,42 @@ html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) td .p-ma
 #dynamicDemoControls .tmt-demo-active-list > p{margin:12px 0;}
 #dynamicDemoControls .tmt-demo-archive{margin-top:12px;border-top:1px solid #d5c9ad;padding-top:12px;}
 #dynamicDemoControls .tmt-demo-archive summary{font-size:.9rem;}
+
+/* 0.14.2 Beta — targeted acceptance fixes; no engine or database changes. */
+#dynamicDemoControls .tmt-demo-archive{margin:0;padding:12px 0 0;border:0;border-top:1px solid #d5c9ad;border-radius:0;background:transparent;box-shadow:none;}
+#dynamicDemoControls .tmt-demo-archive > summary.tmt-demo-list-heading{display:flex;align-items:center;gap:10px;justify-content:flex-start;padding:0;margin:0;list-style:none;background:transparent;border:0;border-radius:0;box-shadow:none;cursor:pointer;}
+#dynamicDemoControls .tmt-demo-archive > summary::-webkit-details-marker{display:none;}
+#dynamicDemoControls .tmt-demo-archive > summary::marker{content:'';}
+#dynamicDemoControls .tmt-demo-archive > summary h4{flex:1;min-width:0;font-size:1.15rem;color:var(--ink);}
+#dynamicDemoControls .tmt-demo-archive-chevron{width:9px;height:9px;flex:0 0 9px;border:solid #8d7b57;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 4px 4px;}
+#dynamicDemoControls .tmt-demo-archive[open] .tmt-demo-archive-chevron{transform:rotate(225deg);margin-top:5px;}
+#dynamicDemoControls .tmt-demo-archive > .tmt-demo-item{margin-top:8px;}
+html body #demoUnavailable:not([hidden]){display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:clamp(170px,35vh,310px);gap:18px;text-align:center;padding:24px 12px;border:0;background:transparent;box-shadow:none;}
+#demoUnavailable > p{margin:0;color:var(--muted);font:400 14px/1.45 "TMT Lato",Arial,sans-serif;}
+#demoUnavailable > button{width:auto;max-width:100%;margin:0;align-self:center;}
+@media(max-width:700px){
+ html body:not(.workspace-focused) main > header:has(#headerTitle){width:min(100%,calc(100vw - 56px))!important;padding:10px 0 8px!important;--tmt-mobile-side:34px;gap:5px!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle{gap:5px!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .tmt-brand-logo{translate:none!important;align-self:center!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-copy{gap:3px!important;justify-items:center!important;align-content:center!important;min-width:0!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-title h1{font-size:clamp(10px,3.55vw,16px)!important;white-space:nowrap!important;line-height:1.13!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-meta{flex-flow:row nowrap!important;justify-content:center!important;gap:3px!important;white-space:nowrap!important;--meta-line:10px;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-meta>small,html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-meta>.brand-signature{font-size:clamp(5.5px,1.9vw,9px)!important;line-height:10px!important;flex:none!important;white-space:nowrap!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-meta>.brand-signature{padding-inline-start:4px!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) .header-account #accountToggle{width:var(--tmt-mobile-side)!important;height:var(--tmt-mobile-side)!important;min-width:var(--tmt-mobile-side)!important;min-height:var(--tmt-mobile-side)!important;max-width:var(--tmt-mobile-side)!important;max-height:var(--tmt-mobile-side)!important;}
+ html body #dynamicDemoControls{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:end;}
+ html body #dynamicDemoControls > label:not(.tmt-demo-consent){grid-column:1/-1!important;}
+ html body #dynamicDemoControls > label.tmt-demo-consent{grid-column:1/-1!important;justify-self:start!important;}
+ html body #dynamicDemoControls > button.tmt-demo-refresh{grid-column:1!important;grid-row:6!important;justify-self:start!important;}
+ html body #dynamicDemoControls > button.tmt-demo-generate{grid-column:2!important;grid-row:6!important;justify-self:end!important;}
+ html body #dynamicDemoControls > :is(button.tmt-demo-refresh,button.tmt-demo-generate){height:44px!important;min-height:44px!important;max-height:44px!important;align-self:end!important;white-space:normal!important;overflow-wrap:anywhere;}
+ html body #dynamicDemoControls > .tmt-demo-templates{margin-top:6px;padding-top:12px;gap:10px;}
+ /* Fixed advice viewport; lengthy advice remains accessible by internal scrolling. */
+ html body #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints,
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints{box-sizing:border-box!important;flex:0 0 94px!important;height:94px!important;min-height:94px!important;max-height:94px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;justify-content:flex-start!important;align-content:start!important;gap:3px!important;}
+ html body #pairingDialog .p-active-board .p-center .p-decision .p-controls,
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision .p-controls{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr)!important;box-sizing:border-box!important;flex:0 0 42px!important;min-height:42px!important;height:42px!important;max-height:42px!important;gap:5px!important;}
+ html body #pairingDialog .p-active-board .p-center .p-decision .p-controls button{height:42px!important;min-height:42px!important;max-height:42px!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere;}
+ html body #pairingDialog .p-active-board .p-center .p-decision-hints > *{flex-shrink:0!important;}
+ html body #pairingDialog .p-cycle-status{padding-top:8px!important;}
+}
