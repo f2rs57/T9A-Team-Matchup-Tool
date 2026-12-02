@@ -253,12 +253,13 @@ function fitMatrix(frame){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  function widthAt(node,size){const c=getComputedStyle(node);ctx.font=`${c.fontStyle} ${c.fontWeight} ${size}px ${c.fontFamily}`;return ctx.measureText(node.textContent).width;}
  function available(button){const el=button.querySelector('.matrix-id'),c=getComputedStyle(el);return Math.max(1,el.clientWidth-parseFloat(c.paddingLeft||0)-parseFloat(c.paddingRight||0)-2);}
- const nickBase=base;let nickSize=nickBase;
- for(const button of buttons){const n=button.querySelector('.tmt-player-name');nickSize=Math.min(nickSize,nickBase*available(button)/Math.max(1,widthAt(n,nickBase)+4));}
+ const nickBase=summary?15:base;let nickSize=nickBase;
+ for(const button of buttons){const n=button.querySelector('.tmt-player-name');const star=n.querySelector('.captain-star');const width=widthAt(n,nickBase)-(star?widthAt(star,nickBase):0);const reserve=star?2*(nickBase*.85+3):0;nickSize=Math.min(nickSize,nickBase*Math.max(1,available(button)-reserve)/Math.max(1,width+2));}
  nickSize=Math.max(1,Math.floor(nickSize*10)/10);
- const factionBase=Math.min(summary?12:10,nickSize*.82);let factionSize=factionBase;
- for(const button of buttons){const node=button.querySelector(summary?'.faction-full':'.faction-code'),line=button.querySelector('.faction-line'),c=getComputedStyle(line);const icon=line.querySelector('.faction-icon'),divider=line.querySelector('.faction-divider');const gap=parseFloat(c.columnGap)||0;const room=Math.max(1,available(button)-(icon?.offsetWidth||0)-(divider?.offsetWidth||0)-gap*2-2);factionSize=Math.min(factionSize,factionBase*room/Math.max(1,widthAt(node,factionBase)+1));}
- factionSize=Math.max(1,Math.floor(factionSize*10)/10);
+ const factionBase=summary?13.5:Math.min(10,nickSize*.82);let factionSize=factionBase;
+ for(const button of buttons){const node=button.querySelector(summary?'.faction-full':'.faction-code'),line=button.querySelector('.faction-line'),c=getComputedStyle(line);const icon=line.querySelector('.faction-icon'),divider=line.querySelector('.faction-divider');const gap=parseFloat(c.columnGap)||0;const room=Math.max(1,available(button)-(icon?.offsetWidth||0)-(divider?.offsetWidth||0)-gap*2);factionSize=Math.min(factionSize,factionBase*room/Math.max(1,widthAt(node,factionBase)));}
+ factionSize=Math.max(1,Math.floor(Math.min(factionSize,nickSize*.92)*10)/10);
+ if(summary)nickSize=Math.min(nickSize,Math.floor(factionSize/0.85*10)/10);
  for(const button of buttons){const nick=button.querySelector('.tmt-player-name'),handle=nick.querySelector('.index-handle');nick.style.setProperty('font-size',nickSize+'px','important');handle.style.setProperty('transform','none','important');button.querySelector(summary?'.faction-full':'.faction-code').style.setProperty('font-size',factionSize+'px','important');}
  key?.remove();
 }
@@ -661,7 +662,7 @@ window.addEventListener('storage',e=>{if(localDemo||dynamicDemo)return;if(e.key=
 window.addEventListener('hashchange',()=>{const next=new URLSearchParams(location.hash.slice(1));if(dynamicDemo||next.has('sandbox')||localDemo||inviteToken||teamToken||next.get('local')==='1'||next.has('invite')||next.has('join'))location.reload();});
 window.addEventListener('beforeunload',e=>{if(roundDrafts.size){e.preventDefault();e.returnValue='';}});
 window.addEventListener('online',()=>reload());window.addEventListener('offline',()=>{if(localDemo)return;online=false;status();renderConflict();window.PairingUI?.syncStatus()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.14.2-beta-prod-ui1',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.14.3-beta-prod-ui1',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
 function startLocalDemo(guided=false){
  const tid=localDemo,own=tid+'-lux',away=tid+'-tuc',mid=tid+'-match';
  const players=window.TMTDemoSeed.map(p=>({...p,id:(p.team==='Team Alpha'?own:away)+'-'+p.display_order,team_id:p.team==='Team Alpha'?own:away,name:p.nickname}));

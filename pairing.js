@@ -190,15 +190,15 @@ function results(){const s=active.state,box=el('details',null,'p-results');box.o
 function matrixPanel(){const panel=el('aside',null,'p-matrix-panel'),h=el('div',null,'p-matrix-heading');h.append(el('h3',TMTI18n.t("Matrice de l’équipe")),el('span',localDemo?TMTI18n.t("Démonstration · données locales"):online?TMTI18n.t("Synchronisation automatique"):TMTI18n.t("Hors ligne · données locales"),'p-sync'));panel.dataset.size=String(active.n);panel.style.setProperty('--matrix-rows',String(active.own.length+1));panel.append(h,el('p',active.ownName+' / '+active.awayName,'p-footnote'));const wrap=el('div',null,'p-matrix-wrap matrix-scroll'),tbl=el('table',null,'p-matrix');wrap.setAttribute('role','region');wrap.setAttribute('aria-label',TMTI18n.t("Matrice des estimations, adversaires en colonnes"));tbl.setAttribute('aria-label',TMTI18n.t("Matrice de l’équipe — estimations"));tbl.style.setProperty('--cols',active.away.length+1);const header=el('tr');header.append(el('th',''));const a=remaining('own'),b=remaining('away');for(let j=0;j<active.away.length;j++){const th=el('th');th.scope='col';th.append(person(active.away[j]));if(!b.includes(j))th.classList.add('p-paired');header.append(th)}const thead=el('thead');thead.append(header);tbl.append(thead);const body=el('tbody');for(let i=0;i<active.own.length;i++){const tr=el('tr'),th=el('th');th.scope='row';th.append(person(active.own[i]));if(!a.includes(i))th.classList.add('p-paired');tr.append(th);for(let j=0;j<active.away.length;j++){const v=score(i,j),needed=a.includes(i)&&b.includes(j),paired=active.state.matches.some(m=>m[0]===i&&m[1]===j);const td=el('td',v||'…',color(v)|| (v?'legacy':'empty'));if(!needed)td.classList.add('p-paired');if(needed&&!labels.includes(v))td.classList.add('p-missing');markCaptainEstimate(td,active.m.id,active.own[i].id,active.away[j].id);if(paired){td.classList.add('p-confirmed');td.append(el('span','✓','p-matrix-check'))}td.title=name(active.own[i])+' / '+name(active.away[j])+': '+(v||TMTI18n.t("à renseigner"))+(v&&!labels.includes(v)?TMTI18n.t(" (ancienne fourchette)"):'');tr.append(td)}body.append(tr)}tbl.append(body);wrap.append(tbl);panel.append(wrap);panel.append(el('p',TMTI18n.t("Contour rouge : estimation à actualiser. ✓ : match validé. Survole un pseudo pour lire sa liste d’armée, ou clique pour ouvrir la fiche."),'p-footnote'));return panel;}
 let layoutRequest=0;
 function spacePoolNames(board){
- for(const card of board.querySelectorAll('.p-card')){
-   const nick=card.querySelector('.p-name');if(!nick)continue;
-   const mobile=phoneLayout(),base=mobile?Math.min(11,card.clientWidth*.17):12;
-   const room=Math.max(1,card.clientWidth-10);
-   nick.style.setProperty('font-size',base+'px','important');nick.style.transform='none';
-   const width=nick.scrollWidth;if(width>room)nick.style.setProperty('font-size',Math.max(mobile?6:7,base*room/width)+'px','important');
-   nick.style.transform='scaleX('+Math.min(1,room/Math.max(1,nick.scrollWidth))+')';
-   const caption=card.querySelector('.p-code');if(caption){const size=Math.min(mobile?8:9,Math.max(5,parseFloat(nick.style.fontSize)*.8));caption.style.setProperty('font-size',size+'px','important');}
- }
+ const cards=[...board.querySelectorAll('.p-card')].filter(c=>c.clientWidth>0),mobile=phoneLayout();
+ if(!cards.length)return;
+ const minWidth=Math.min(...cards.map(c=>c.clientWidth));
+ // One nominal size per board. Only a long label may be narrowed horizontally;
+ // short names never grow and the physical card geometry never changes.
+ const base=mobile?Math.min(10,Math.max(7,minWidth*.17)):Math.min(12,Math.max(9,minWidth*.14));
+ const size=Math.floor(base*10)/10,ctx=document.createElement('canvas').getContext('2d');
+ const sample=getComputedStyle(cards[0].querySelector('.p-name'));ctx.font=`${sample.fontWeight} ${size}px ${sample.fontFamily}`;
+ for(const card of cards){const nick=card.querySelector('.p-name');if(!nick)continue;const reserve=nick.querySelector('.captain-star')?2*(size*.85+3):0;const room=Math.max(1,card.clientWidth-8);const label=nick.dataset.nickname||nick.textContent.replace('★','');const scale=Math.min(1,room/Math.max(1,ctx.measureText(label).width+reserve));nick.style.setProperty('font-size',size+'px','important');nick.style.transform='scaleX('+scale+')';const caption=card.querySelector('.p-code');if(caption)caption.style.setProperty('font-size',Math.min(mobile?8:9,size*.8)+'px','important');}
 }
 function scheduleBoardLayout(){
  if(layoutRequest)return;
@@ -217,9 +217,20 @@ function scheduleBoardLayout(){
      // Stable sizing per viewport, never per phase or recommendation text.
      const center=board.querySelector('.p-center');
      const laneRoom=Math.floor(((center?.clientWidth||board.clientWidth/2)-66)/3);
-     const vertical=focused?Math.floor((window.innerHeight-436)/6):Math.round(window.innerHeight*.13);
+     const vertical=focused?Math.floor((window.innerHeight-390)/6):Math.round(window.innerHeight*.13);
      const target=Math.max(32,Math.min(focused?126:138,vertical,horizontal,laneRoom));
      board.style.setProperty('--card-width',target+'px');
+     if(focused){
+       const layout=board.querySelector('.p-layout');
+       // Fit the whole centre, not just its visible scroll viewport. Keep a safe scroll fallback if the viewport is unusually short.
+       let width=target;
+       for(let i=0;i<30&&layout&&center;i++){
+         const overflow=Math.max(layout.scrollHeight-layout.clientHeight,center.scrollHeight-center.clientHeight,board.scrollHeight-board.clientHeight);
+         if(overflow<=1||width<=32)break;
+         width=Math.max(32,width-Math.max(1,Math.ceil(overflow/6)));
+         board.style.setProperty('--card-width',width+'px');
+       }
+     }
    }
    if(document.body.classList.contains('workspace-focused')&&window.matchMedia('(orientation:landscape) and (any-pointer:coarse) and (max-width:950px) and (max-height:600px)').matches){
      const ref=topPool.querySelector('.p-card')||bottomPool.querySelector('.p-card');

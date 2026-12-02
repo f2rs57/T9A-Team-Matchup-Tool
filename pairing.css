@@ -2806,3 +2806,58 @@ html body #demoUnavailable:not([hidden]){display:flex;flex-direction:column;just
  html body #pairingDialog .p-active-board .p-center .p-decision-hints > *{flex-shrink:0!important;}
  html body #pairingDialog .p-cycle-status{padding-top:8px!important;}
 }
+
+/* 0.14.3 Beta — visual acceptance corrections, shared geometry. */
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) th .person > .matrix-id:first-child{justify-items:center!important;text-align:center!important;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .tmt-player-name{justify-self:center!important;text-align:center!important;overflow:visible!important;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .index-handle{position:relative!important;display:inline-block!important;text-align:center!important;transform-origin:center!important;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .index-handle>.captain-star,
+html body #pairingDialog .p-active-board .p-card .p-name>.captain-star{position:absolute!important;right:100%!important;left:auto!important;top:50%!important;transform:translateY(-50%)!important;margin:0 2px 0 0!important;line-height:1!important;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-board .p-matrix) .matrix-id .faction-line{justify-content:center!important;justify-self:center!important;}
+html body #pairingDialog .p-active-board .p-card .p-name{position:relative!important;overflow:visible!important;max-height:none!important;align-self:center!important;translate:0 2px!important;}
+@media (min-width:701px) and (pointer:fine){
+ html body #matrixSection #matrix th .person > .matrix-id:first-child{padding-inline:3px!important;}
+ html body #matrixSection #matrix .matrix-id .faction-line{gap:2px!important;padding:0!important;}
+ html body #matrixSection #matrix .matrix-id .faction-divider{display:none!important;}
+ html body #matrixSection #matrix .matrix-id .faction-icon{width:11px!important;height:11px!important;flex:0 0 11px!important;}
+ html body #pairingDialog .p-active-board .p-card{grid-template-rows:20px minmax(0,1fr) auto!important;}
+}
+@media (min-width:1024px) and (min-height:601px) and (pointer:fine){
+ html body.captain-workspace[data-workspace-view=summary] #summaryPanel > #captainControls:not([hidden]){grid-template-rows:minmax(25px,auto) minmax(54px,auto) 26px!important;}
+ html body.captain-workspace[data-workspace-view=summary] #captainControls > .scenario-panel{grid-row:1/4!important;grid-template-rows:subgrid!important;}
+ html body.captain-workspace[data-workspace-view=summary] #captainControls .scenario-panel > .row:last-child{display:contents!important;}
+ html body.captain-workspace[data-workspace-view=summary] #captainControls #scenarioState{display:block!important;grid-column:1/-1!important;grid-row:3!important;font-size:10px!important;line-height:12px!important;height:26px!important;min-height:26px!important;max-height:26px!important;margin:0!important;align-self:start!important;}
+ html body.captain-workspace[data-workspace-view=summary] #captainControls #saveRound{grid-column:2!important;grid-row:2!important;align-self:end!important;}
+ html body.captain-workspace[data-workspace-view=summary] #captainControls :is(select,#saveRound,#createMatch){box-sizing:border-box!important;height:34px!important;min-height:34px!important;max-height:34px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-layout{flex:1 1 0!important;min-height:0!important;align-content:start!important;align-items:start!important;overflow:auto!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout > .p-center{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;gap:3px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane{grid-template-rows:26px auto!important;gap:3px 6px!important;margin:0!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-role{font-size:11px!important;line-height:1.04!important;padding:0 0 1px!important;margin:0!important;min-height:0!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-role span{font-size:10px!important;line-height:1.05!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision{padding:4px 6px!important;gap:3px!important;margin:0!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision-hints{box-sizing:border-box!important;height:62px!important;min-height:62px!important;max-height:62px!important;flex:0 0 62px!important;gap:1px!important;justify-content:flex-start!important;overflow:auto!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints :is(.p-help,.p-progress,.p-pool-advice,.p-pool-advice span){font-size:10px!important;line-height:1.12!important;margin-block:0!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision .p-controls button{min-height:28px!important;padding-block:3px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix-wrap{min-height:calc(var(--matrix-rows)*25px + 1px)!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix{--matrix-row-height:clamp(24px,calc((100cqh - 1px)/var(--matrix-rows) - 1px),42px)!important;}
+}
+@media(max-width:700px){
+ html body:not(.workspace-focused) main > header:has(#headerTitle){width:min(100%,calc(100vw - 64px))!important;padding:10px 0 8px!important;--tmt-mobile-side:34px;--tmt-mobile-logo:41px;gap:5px!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle{grid-template-columns:var(--tmt-mobile-logo) minmax(0,1fr)!important;gap:5px!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .tmt-brand-logo{width:var(--tmt-mobile-logo)!important;height:var(--tmt-mobile-logo)!important;align-self:center!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-copy{justify-items:start!important;text-align:left!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-title,
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-title h1{text-align:left!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-title h1{font-size:clamp(10px,3.35vw,16px)!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-meta{justify-content:flex-start!important;}
+ html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-meta>small,html body:not(.workspace-focused) main > header:has(#headerTitle) #headerTitle .brand-meta>.brand-signature{font-size:clamp(5px,1.72vw,9px)!important;}
+ html body #dynamicDemoControls .tmt-demo-actions{justify-content:flex-end!important;align-items:stretch!important;}
+}
+/* Reserve the same advice area throughout the desktop normal board. */
+@media (min-width:1024px) and (min-height:601px) and (pointer:fine){
+ html body:not(.workspace-focused) #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints{box-sizing:border-box!important;height:90px!important;min-height:90px!important;max-height:90px!important;flex:0 0 90px!important;overflow-y:auto!important;justify-content:flex-start!important;}
+}
+/* The reading matrix uses the available desktop width; common masthead stays centred. */
+@media (min-width:1024px) and (pointer:fine){
+ html body.team-workspace:not(.workspace-focused) #summaryPanel{width:100%!important;max-width:1580px!important;margin-inline:auto!important;}
+}
