@@ -1114,18 +1114,18 @@ body:is(.admin-workspace, :has(#login:not([hidden]))) main > header::after {
 .tournament-accordion-head{display:flex;align-items:center;gap:4px}
 .tournament-accordion-head .tournament-toggle{flex:1;display:flex;align-items:center;gap:9px;min-width:0;text-align:left;background:none;border:0;box-shadow:none;padding:0;min-height:32px;font:600 17px/1.3 "TMT Libertine",Georgia,serif;transform:none}
 .tournament-toggle strong{overflow-wrap:anywhere}.tournament-chevron{font:20px/1 Arial;color:#8c7c63;flex:0 0 13px;text-align:center}.tournament-meta{display:block;margin-left:22px}
-.tournament-accordion-head .tournament-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;min-height:32px;padding:0;box-shadow:none;border:0;background:none;color:#766044;opacity:.45;transition:opacity 150ms;transform:none}
-.tournament-icon.rename svg{width:22px;height:22px}.tournament-accordion-head .tournament-icon.delete{color:#925451}.tournament-icon.delete svg{width:16px;height:16px}
-.tournament-accordion-head .tournament-icon:is(:hover,:focus-visible):not(:disabled){opacity:1;filter:none}.tournament-accordion-head .tournament-icon:disabled{opacity:.22}
+:is(.tournament-accordion-head,.tmt-demo-name-row) .tournament-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;min-height:32px;padding:0;box-shadow:none;border:0;background:none;color:#766044;opacity:.45;transition:opacity 150ms;transform:none}
+.tournament-icon.rename svg{width:22px;height:22px}:is(.tournament-accordion-head,.tmt-demo-name-row) .tournament-icon.delete{color:#925451}.tournament-icon.delete svg{width:16px;height:16px}
+:is(.tournament-accordion-head,.tmt-demo-name-row) .tournament-icon:is(:hover,:focus-visible):not(:disabled){opacity:1;filter:none}:is(.tournament-accordion-head,.tmt-demo-name-row) .tournament-icon:disabled{opacity:.22}
 body.admin-workspace #adminPanelLinks{width:100%;max-width:none;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 #adminPanelLinks .admin-link-selectors{grid-template-columns:minmax(0,1fr)}#adminPanelLinks .access-select{min-height:32px;padding:4px 10px;font-size:12px}#adminPanelLinks .access-selected strong{color:#766044}
 #captainControls{display:grid;gap:12px}#captainControls .scenario-panel{margin:0 0 6px;padding:0 0 14px;border:0;border-bottom:1px solid var(--line)}#captainControls .scenario-panel .scenario-heading{margin-bottom:8px}#captainControls .scenario-panel .scenario-heading h2{font-size:19px}#captainControls .scenario-panel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#captainControls #saveRound{min-height:36px}
 body.captain-workspace #summaryPanel{display:flex;flex-direction:column}body.captain-workspace #captainControls{order:-1}
 @media(max-width:480px){#captainControls .scenario-panel .grid{grid-template-columns:minmax(0,1fr)}.tournament-accordion-head .tournament-toggle{font-size:15px}}
 /* The small utility actions must not inherit the global parchment button style. */
-body.admin-workspace #adminPanelTournaments .tournament-accordion-head :is(.tournament-toggle,.tournament-icon){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;transform:none!important;}
+body.admin-workspace :is(#adminPanelTournaments .tournament-accordion-head,#adminPanelDemos .tmt-demo-name-row) :is(.tournament-toggle,.tournament-icon){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;transform:none!important;}
 body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-toggle{padding:0!important;}
-body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon{padding:0!important;}
+body.admin-workspace :is(#adminPanelTournaments .tournament-accordion-head,#adminPanelDemos .tmt-demo-name-row) .tournament-icon{padding:0!important;}
 body.admin-workspace #adminPanelTournaments #existingTournaments{border-top:0;margin-top:12px;padding-top:0;}
 #captainControls>h3{font:600 19px/1.3 "TMT Libertine",Georgia,serif;}
 
@@ -1147,17 +1147,17 @@ body.admin-workspace #adminPanelLinks #copyLink{display:none!important}
 body.admin-workspace #adminPanelLinks #inviteResult .row{margin-bottom:4px}
 
 /* 0.11.4 — team selector and independent tournament utility icons. */
-body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon:not(:disabled){opacity:.45!important;filter:none!important;cursor:pointer;transition:opacity 150ms ease, color 150ms ease;}
-body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon:not(:disabled):is(:hover,:focus-visible){opacity:1!important;filter:none!important;}
-body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon:disabled{opacity:.22!important;}
-body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon svg{pointer-events:none;}
+body.admin-workspace :is(#adminPanelTournaments .tournament-accordion-head,#adminPanelDemos .tmt-demo-name-row) .tournament-icon:not(:disabled){opacity:.45!important;filter:none!important;cursor:pointer;transition:opacity 150ms ease, color 150ms ease;}
+body.admin-workspace :is(#adminPanelTournaments .tournament-accordion-head,#adminPanelDemos .tmt-demo-name-row) .tournament-icon:not(:disabled):is(:hover,:focus-visible){opacity:1!important;filter:none!important;}
+body.admin-workspace :is(#adminPanelTournaments .tournament-accordion-head,#adminPanelDemos .tmt-demo-name-row) .tournament-icon:disabled{opacity:.22!important;}
+body.admin-workspace :is(#adminPanelTournaments .tournament-accordion-head,#adminPanelDemos .tmt-demo-name-row) .tournament-icon svg{pointer-events:none;}
 #adminPanelLinks .admin-team-group{border:1px solid var(--line);border-radius:6px;padding:8px 12px;}
 #adminPanelLinks .admin-link-selectors label:not([hidden]){min-width:0;}
 #adminPanelLinks #linkTeam{width:100%;}
 #adminPanelLinks .admin-access-heading{margin-bottom:4px;}
 
-body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon.rename:not(:disabled){color:#766044!important;}
-body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon.delete:not(:disabled){color:#925451!important;}
+body.admin-workspace :is(#adminPanelTournaments .tournament-accordion-head,#adminPanelDemos .tmt-demo-name-row) .tournament-icon.rename:not(:disabled){color:#766044!important;}
+body.admin-workspace :is(#adminPanelTournaments .tournament-accordion-head,#adminPanelDemos .tmt-demo-name-row) .tournament-icon.delete:not(:disabled){color:#925451!important;}
 
 /* Liste des liens actifs distincte du sélecteur de génération. */
 body.admin-workspace #adminPanelLinks .admin-link-selectors{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;}
@@ -1169,10 +1169,10 @@ body.admin-workspace #adminPanelLinks .admin-link-selectors{grid-template-column
 @media(max-width:600px){body.admin-workspace #adminPanelLinks .admin-link-selectors{grid-template-columns:minmax(0,1fr);}#generateNewTeamLink{justify-self:end;}}
 
 /* 0.11.5 — utility actions: visible colour feedback, no button fill. */
-body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation;}
-body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon.rename:not(:disabled):is(:hover,:focus-visible,:active){color:#a47117!important;opacity:1!important;}
-body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon.delete:not(:disabled):is(:hover,:focus-visible,:active){color:#b51e26!important;opacity:1!important;}
-body.admin-workspace #adminPanelTournaments .tournament-accordion-head .tournament-icon:focus-visible{outline:2px solid currentColor!important;outline-offset:1px;}
+body.admin-workspace :is(#adminPanelTournaments .tournament-accordion-head,#adminPanelDemos .tmt-demo-name-row) .tournament-icon{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation;}
+body.admin-workspace :is(#adminPanelTournaments .tournament-accordion-head,#adminPanelDemos .tmt-demo-name-row) .tournament-icon.rename:not(:disabled):is(:hover,:focus-visible,:active){color:#a47117!important;opacity:1!important;}
+body.admin-workspace :is(#adminPanelTournaments .tournament-accordion-head,#adminPanelDemos .tmt-demo-name-row) .tournament-icon.delete:not(:disabled):is(:hover,:focus-visible,:active){color:#b51e26!important;opacity:1!important;}
+body.admin-workspace :is(#adminPanelTournaments .tournament-accordion-head,#adminPanelDemos .tmt-demo-name-row) .tournament-icon:focus-visible{outline:2px solid currentColor!important;outline-offset:1px;}
 
 /* 0.11.7 — Sceau doré : état stable et action destructive au survol. */
 #adminPanelLinks .access-action.access-pairing{
@@ -2695,7 +2695,7 @@ html body :is(#admin,#captainControls,#contextSection,#reportAdmin,#login,#invit
  max-width:100%;min-width:0;white-space:normal!important;overflow-wrap:anywhere;flex-shrink:1;box-sizing:border-box;
 }
 html body :is(#admin,#captainControls,#contextSection,#reportAdmin,#login,#invites,#tournamentManager) :is(.row,.tmt-report-filters,.tmt-demo-actions){min-width:0;flex-wrap:wrap;}
-html body #dynamicDemoControls button{width:max-content!important;max-width:100%!important;min-width:0!important;padding-inline:14px!important;}
+html body #dynamicDemoControls button:not(.tournament-icon){width:max-content!important;max-width:100%!important;min-width:0!important;padding-inline:14px!important;}
 @media(max-width:700px){
  html body #captainControls :is(#saveRound,#createMatch){height:auto!important;min-height:32px!important;}
 }
@@ -2723,8 +2723,8 @@ html body #dynamicDemoControls button{width:max-content!important;max-width:100%
 
 /* 0.14.1 desktop: team ribbons and lightweight pool/cycle separation. */
 @media (min-width:1024px) and (min-height:601px) and (pointer:fine){
- #pairingDialog .p-active-board > .p-pool.away > .p-cards{background:linear-gradient(180deg,#bd777643,#bd77760c)!important;border:0!important;border-radius:10px!important;padding:5px 8px!important;}
- #pairingDialog .p-active-board > .p-pool.own > .p-cards{background:linear-gradient(0deg,#7299bb52,#7299bb0c)!important;border:0!important;border-radius:10px!important;padding:5px 8px!important;}
+ #pairingDialog .p-active-board > .p-pool.away > .p-cards{background:linear-gradient(180deg,#bd777643,#bd77760c)!important;border:0!important;border-radius:10px 10px 0 0!important;padding:5px 8px!important;}
+ #pairingDialog .p-active-board > .p-pool.own > .p-cards{background:linear-gradient(0deg,#7299bb52,#7299bb0c)!important;border:0!important;border-radius:0 0 10px 10px!important;padding:5px 8px!important;}
  html body #pairingDialog .p-active-board > .p-bottom-dock::before{content:"";display:block;width:88px;height:1px;background:#c9b991;margin:4px auto;grid-column:1/-1;flex-shrink:0;}
  html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-layout{gap:12px!important;}
  html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout > .p-center{gap:6px!important;padding-block:0!important;}
@@ -2983,3 +2983,266 @@ html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) t
 /* ui5 — bounded single-column army tooltip, including unbroken tokens. */
 body>#armyTooltip{max-width:min(560px,calc(100vw - 24px));min-width:0!important;column-count:auto!important;column-width:auto!important;overflow-x:hidden!important;}
 body>#armyTooltip .army-tooltip-entry{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;}
+
+/* D01-D03, 0.14.6: scope to dynamic demo administration only. */
+html body #dynamicDemoControls .tmt-demo-description{min-width:0;flex:1 1 240px;}
+html body #dynamicDemoControls .tmt-demo-name-row{display:flex;align-items:center;gap:6px;min-width:0;min-height:var(--tmt-action-max,44px);}
+html body #dynamicDemoControls .tmt-demo-name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+html body #dynamicDemoControls .tmt-demo-name-row input{min-width:0;flex:1 1 0;width:0;box-sizing:border-box;height:var(--tmt-action-max,44px)!important;margin:0!important;}
+html body #dynamicDemoControls .tmt-demo-name-row button.tmt-demo-icon:is(#tmt-action-rule,button):is(#tmt-action-rule,button):is(#tmt-action-rule,button){box-sizing:border-box;flex:0 0 var(--tmt-action-max,44px);width:var(--tmt-action-max,44px)!important;min-width:var(--tmt-action-max,44px)!important;max-width:var(--tmt-action-max,44px)!important;height:var(--tmt-action-max,44px)!important;min-height:var(--tmt-action-max,44px)!important;max-height:var(--tmt-action-max,44px)!important;padding:0!important;display:grid;place-items:center;}
+html body #dynamicDemoControls .tmt-demo-icon svg{width:18px;height:18px;pointer-events:none;}
+html body #dynamicDemoControls .tmt-demo-identity{display:block;white-space:normal;overflow-wrap:anywhere;}
+@media(max-width:700px){html body #dynamicDemoControls > button.tmt-demo-refresh,html body #dynamicDemoControls > button.tmt-demo-generate{grid-row:7!important;}html body #dynamicDemoControls .tmt-demo-description{flex-basis:100%;}}
+
+@media(min-width:701px){html body #dynamicDemoControls > label.tmt-demo-captain{grid-column:1!important;grid-row:3!important;}html body #dynamicDemoControls > label.tmt-demo-consent{grid-column:2!important;grid-row:3!important;}html body #dynamicDemoControls > button.tmt-demo-refresh,html body #dynamicDemoControls > button.tmt-demo-generate{grid-row:4!important;}html body #dynamicDemoControls > button.tmt-demo-refresh{grid-column:1!important;}html body #dynamicDemoControls > button.tmt-demo-generate{grid-column:2!important;}}
+
+/* D4 — demo name and utility icon on the first row, actions below. */
+html body #dynamicDemoControls .tmt-demo-item{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px;}
+html body #dynamicDemoControls .tmt-demo-description{width:100%;min-width:0;}
+html body #dynamicDemoControls .tmt-demo-name-row{width:100%;justify-content:space-between;}
+html body #dynamicDemoControls .tmt-demo-name-text{flex:1 1 0;}
+html body #dynamicDemoControls .tmt-demo-actions{width:100%;justify-content:flex-end;align-items:stretch;}
+
+/* D6 — desktop identity readability. Match the JS phone breakpoint rather
+   than pointer:fine (touchscreen laptops and hybrid devices are desktops too). */
+html body #matrixSection #matrix.tmt-matrix-desktop :is(thead th:first-child,tbody th){width:clamp(125px,13vw,210px)!important;min-width:0!important;max-width:none!important;}
+html body #matrixSection #matrix.tmt-matrix-desktop th .person > .matrix-id:first-child{box-sizing:border-box!important;width:100%!important;max-width:100%!important;justify-items:start!important;text-align:left!important;padding-inline:16px 3px!important;}
+html body #matrixSection #matrix.tmt-matrix-desktop th .matrix-id .tmt-player-name{justify-self:start!important;text-align:left!important;max-width:100%!important;}
+html body #matrixSection #matrix.tmt-matrix-desktop th .matrix-id .index-handle{transform-origin:left center!important;text-align:left!important;}
+html body #matrixSection #matrix.tmt-matrix-desktop th .matrix-id .faction-line{justify-content:flex-start!important;justify-self:start!important;padding-inline:0!important;}
+html body #matrixSection #matrix.tmt-matrix-desktop .matrix-id .faction-full{overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;}
+/* Keep the star outside the text; only unusually long nicknames use ellipsis. */
+html body #matrixSection #matrix.tmt-matrix-desktop .matrix-id .index-handle{max-width:100%!important;}
+html body #matrixSection #matrix.tmt-matrix-desktop .matrix-id .tmt-player-name:not(:has(.captain-star)){overflow:hidden!important;text-overflow:ellipsis!important;}
+/* Native, keyboard-accessible target over the existing empty cell. */
+html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) td.tmt-editable-empty{position:relative!important;cursor:pointer;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) td > button.tmt-missing-estimate{position:absolute!important;inset:0!important;z-index:2;display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:inherit!important;background:transparent!important;box-shadow:none!important;cursor:pointer;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) td > button.tmt-missing-estimate:is(:hover,:focus-visible){outline:2px solid #a18448!important;outline-offset:-2px!important;}
+
+/* D7 — non-geometric matrix borders. Same box model for every score cell. */
+html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) tbody td{border:0!important;box-sizing:border-box!important;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) tbody td.empty{box-shadow:inset 0 0 0 1px #ded2bc!important;}
+html body :is(#matrixSection #matrix,#pairingDialog .p-active-board .p-matrix) tbody td.p-missing{outline:none!important;box-shadow:inset 0 0 0 2px #b66f61!important;}
+/* Pairing has its own compact grid; do not inherit summary width or font constraints. */
+html body #pairingDialog .p-active-board .p-matrix.tmt-matrix-desktop :is(thead th:first-child,tbody th){width:clamp(72px,15%,114px)!important;min-width:0!important;max-width:none!important;}
+html body #pairingDialog .p-active-board .p-matrix.tmt-matrix-desktop th .person > .matrix-id:first-child{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;justify-items:start!important;text-align:left!important;padding-inline:11px 2px!important;}
+html body #pairingDialog .p-active-board .p-matrix.tmt-matrix-desktop th .matrix-id .tmt-player-name{justify-self:start!important;text-align:left!important;min-width:0!important;max-width:100%!important;overflow:visible!important;}
+html body #pairingDialog .p-active-board .p-matrix.tmt-matrix-desktop th .matrix-id .index-handle{display:inline-block!important;width:max-content!important;max-width:none!important;transform-origin:left center!important;text-align:left!important;}
+html body #pairingDialog .p-active-board .p-matrix.tmt-matrix-desktop th .matrix-id .faction-line{justify-content:flex-start!important;justify-self:start!important;padding-inline:0!important;}
+
+/* D8 — restore historical full-width desktop lanes. */
+@media (min-width:1024px) and (min-height:601px){
+ html body #pairingDialog .p-active-board .p-center .p-lane,
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane{
+  box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;
+  padding-inline:clamp(6px,1.05vw,18px)!important;margin:0 auto!important;
+  grid-template-columns:minmax(0,1fr) clamp(36px,4vw,60px) repeat(2,minmax(0,1fr))!important;
+  grid-template-areas:'defhead . atthead atthead' 'defender versus first second'!important;
+  grid-template-rows:minmax(34px,auto) auto!important;column-gap:8px!important;row-gap:5px!important;
+  justify-content:stretch!important;align-items:center!important;
+ }
+ html body #pairingDialog .p-active-board .p-center .p-lane .p-role,
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane .p-role{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;
+  align-self:stretch!important;justify-self:stretch!important;width:auto!important;min-width:0!important;
+  box-sizing:border-box!important;gap:2px!important;padding:0 0 4px!important;margin:0!important;border-bottom-width:2px!important;
+ }
+ html body #pairingDialog .p-active-board .p-center .p-lane .p-role b{font-size:13px!important;line-height:1.15!important;}
+ html body #pairingDialog .p-active-board .p-center .p-lane .p-role span,
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane .p-role span{font-size:11px!important;line-height:1.15!important;text-align:center!important;}
+ html body #pairingDialog .p-active-board .p-center .p-lane > :is(.p-card,.p-slot){justify-self:center!important;align-self:center!important;margin-inline:0!important;}
+ html body #pairingDialog .p-active-board .p-center .p-lane .p-vs{justify-self:center!important;align-self:center!important;white-space:nowrap!important;padding-inline:0!important;}
+}
+/* Visible inset outline, without changing cell geometry. */
+html body #pairingDialog .p-active-board .p-matrix tbody td.p-missing{outline:2px solid #b66f61!important;outline-offset:-2px!important;}
+
+/* D9 — common desktop geometry, normal and focus. */
+@media (min-width:1024px) and (min-height:601px){
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board{--d9-layout-width:min(93.333333vw,calc(100vw - 96px))!important;gap:3px!important;align-items:center!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-layout{box-sizing:border-box!important;width:var(--d9-layout-width)!important;max-width:none!important;margin-inline:auto!important;grid-template-columns:minmax(0,56fr) minmax(0,44fr)!important;gap:12px!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;align-items:stretch!important;align-content:start!important;grid-auto-rows:auto!important;overflow:visible!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout > .p-center{min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;align-self:stretch!important;justify-content:flex-start!important;gap:5px!important;padding:0!important;overflow:visible!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane{grid-template-rows:minmax(30px,auto) auto!important;row-gap:5px!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision{padding:5px 8px!important;gap:3px!important;margin:0!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints{height:64px!important;min-height:64px!important;max-height:64px!important;flex:0 0 64px!important;gap:2px!important;margin:0!important;overflow:auto!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision-hints :is(.p-help,.p-progress,.p-pool-advice,.p-pool-advice span){font-size:11px!important;line-height:1.15!important;margin-block:0!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision .p-controls{position:static!important;height:34px!important;min-height:34px!important;max-height:34px!important;flex:0 0 34px!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision .p-controls button{height:34px!important;min-height:34px!important;max-height:34px!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board :is(.p-pool .p-card,.p-center .p-card,.p-center .p-slot){width:var(--card-width)!important;height:calc(var(--card-width)*1.5)!important;min-width:0!important;max-width:none!important;min-height:0!important;max-height:none!important;aspect-ratio:2/3!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-slot span{font-size:12px!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-pool{padding:0!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-pool:is(.away,.own) > .p-cards{padding:5px 8px!important;gap:10px!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-team-edge{margin:0 auto!important;padding:0!important;min-height:22px!important;font-size:15px!important;line-height:22px!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout > .p-matrix-panel{height:auto!important;min-height:0!important;align-self:stretch!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix-wrap{flex:1 1 auto!important;height:auto!important;min-height:0!important;container-type:normal!important;overflow:visible!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix{--matrix-row-height:clamp(25px,calc((100dvh - 350px)/15),42px)!important;--matrix-score-size:clamp(11px,calc(var(--matrix-row-height)*.34),15px)!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix th .person > .matrix-id:first-child{grid-template-rows:16px 13px!important;--emblem:11px!important;--faction-size:9px!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix td{font-size:var(--matrix-score-size)!important;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-bottom-dock{margin:3px auto 0!important;position:static!important;}
+html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{justify-content:center!important;padding:44px 0 7px!important;overflow:auto!important;}
+}
+
+/* D11 — restore historical top inset of the desktop card nickname only. */
+@media (min-width:1024px) and (min-height:601px){
+ html body #pairingDialog .p-active-board .p-card .p-name{translate:0 -2px!important;}
+}
+
+/* D11 — compare the complete desktop board against the 1440 × 1000 reference. */
+@media (min-width:1024px) and (min-height:601px){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane{padding-inline:clamp(12px,3vw,43px)!important;grid-template-columns:minmax(0,1fr) clamp(36px,2.8vw,48px) repeat(2,minmax(0,1fr))!important;}
+}
+@media (min-width:1024px) and (min-height:900px){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board{gap:5px!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout > .p-center{gap:7px!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints{height:72px!important;min-height:72px!important;max-height:72px!important;flex-basis:72px!important;}
+}
+
+@media (min-width:1024px) and (min-height:900px){
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{padding-top:48px!important;}
+}
+
+/* D12 — use the actual matrix panel's remaining height in both desktop modes. */
+@media (min-width:1024px) and (min-height:601px){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix-wrap{
+  flex:1 1 0!important;container-type:size!important;min-height:0!important;
+ }
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix{
+  --d12-head:36px;
+  --matrix-row-height:calc((100cqh - var(--d12-head) - 2px)/(var(--matrix-rows) - 1) - 1px)!important;
+  --matrix-score-size:clamp(11px,calc(var(--matrix-row-height)*.34),18px)!important;
+ }
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix thead :is(th,.person){height:var(--d12-head)!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix tbody :is(td,th,.person){height:var(--matrix-row-height)!important;}
+}
+
+/* D15 — compact demonstration rows. Preserve the full-width name/plume row,
+   with actions below it; on wide panels share the remaining space with metadata. */
+html body #dynamicDemoControls .tmt-demo-active-list > .tmt-demo-item{padding:7px 0;gap:3px 12px;}
+html body #dynamicDemoControls .tmt-demo-active-list .tmt-demo-name-row{min-height:32px;}
+html body #dynamicDemoControls .tmt-demo-active-list .tmt-demo-description > small{margin:0;line-height:1.35;}
+@media(min-width:1000px){
+ html body #dynamicDemoControls .tmt-demo-active-list > .tmt-demo-item{grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:auto auto auto;align-items:center;}
+ html body #dynamicDemoControls .tmt-demo-active-list > .tmt-demo-item > .tmt-demo-description{display:contents;}
+ html body #dynamicDemoControls .tmt-demo-active-list .tmt-demo-name-row{grid-column:1/-1;grid-row:1;}
+ html body #dynamicDemoControls .tmt-demo-active-list .tmt-demo-identity{grid-column:1;grid-row:2;}
+ html body #dynamicDemoControls .tmt-demo-active-list .tmt-demo-description > small:last-child{grid-column:1;grid-row:3;}
+ html body #dynamicDemoControls .tmt-demo-active-list .tmt-demo-actions{grid-column:2;grid-row:2/4;width:auto;align-self:center;}
+}
+
+/* D16 — proportional desktop cards; compact only non-essential spacing on shorter screens.
+   All rules are common to normal and focus. Mobile retains its validated layout. */
+@media (min-width:1024px) and (min-height:601px){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board{--d16-focus-top:46px;--d16-focus-bottom:5px;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{padding:var(--d16-focus-top) 0 var(--d16-focus-bottom)!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board[data-d16-fit=scroll]{justify-content:flex-start!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix-wrap{min-height:calc(38px + (var(--matrix-rows) - 1)*33px)!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix{--matrix-score-size:clamp(14px,calc(var(--matrix-row-height)*.34),18px)!important;}
+}
+@media (min-width:1024px) and (min-height:601px) and (max-height:999px){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board{--d16-focus-top:38px;--d16-focus-bottom:4px;gap:2px!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-pool:is(.away,.own) > .p-cards{padding-block:3px!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-team-edge{min-height:18px!important;line-height:18px!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout > .p-center{gap:3px!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane{row-gap:3px!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints{height:56px!important;min-height:56px!important;max-height:56px!important;flex-basis:56px!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-bottom-dock{margin-top:0!important;}
+ html body #pairingDialog .p-active-board > .p-bottom-dock::before{margin:2px auto!important;}
+ html body #pairingDialog .p-active-board .p-bottom-dock .p-cycle-progress{padding-block:2px!important;gap:2px!important;}
+ html body #pairingDialog .p-active-board .p-bottom-dock .p-cycle-group{padding-block:1px!important;gap:2px!important;}
+}
+
+/* D17 — common desktop proportions anchored to 1440 × 1000. */
+@media (min-width:1024px) and (min-height:601px){
+ html body.team-workspace[data-workspace-view=pairing]:not(.workspace-focused) main{max-width:none!important;}
+ html body.team-workspace[data-workspace-view=pairing]:not(.workspace-focused) main > header{max-width:1600px;margin-inline:auto;}
+ html body.team-workspace[data-workspace-view=pairing] #pairingDialog .p-active-board{max-width:none!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-layout{min-height:49.5dvh!important;align-content:stretch!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout > .p-center{justify-content:space-between!important;}
+}
+@media (min-width:1024px) and (min-height:1001px){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane{grid-template-rows:minmax(3dvh,auto) auto!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane .p-role b{font-size:clamp(13px,1.3dvh,22px)!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane .p-role span{font-size:clamp(11px,1.1dvh,19px)!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints{height:7.2dvh!important;min-height:7.2dvh!important;max-height:7.2dvh!important;flex-basis:7.2dvh!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision-hints :is(.p-help,.p-progress,.p-pool-advice,.p-pool-advice span){font-size:clamp(11px,1.1dvh,19px)!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision .p-controls{height:3.4dvh!important;min-height:3.4dvh!important;max-height:3.4dvh!important;flex-basis:3.4dvh!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision .p-controls button{height:3.4dvh!important;min-height:3.4dvh!important;max-height:3.4dvh!important;font-size:clamp(13px,1.3dvh,22px)!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-slot span{font-size:clamp(12px,1.2dvh,20px)!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix{--d12-head:3.6dvh;--matrix-score-size:clamp(14px,calc(var(--matrix-row-height)*.34),clamp(18px,1.8dvh,30px))!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-layout .p-matrix th .person > .matrix-id:first-child{grid-template-rows:1.6dvh 1.3dvh!important;--emblem:1.1dvh!important;--faction-size:clamp(9px,.9dvh,16px)!important;}
+ html body #pairingDialog .p-active-board .p-matrix.tmt-matrix-desktop :is(thead th:first-child,tbody th){width:clamp(72px,15%,11.4dvh)!important;}
+ html body #pairingDialog .p-active-board .p-card{grid-template-rows:calc(var(--card-width)*20/94) minmax(0,1fr) auto!important;}
+}
+/* D17 — scale supporting typography, emblems and progress on larger desktops. */
+@media (min-width:1024px) and (min-height:1001px){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board{--d16-focus-top:4.6dvh;--d16-focus-bottom:.5dvh;gap:.5dvh!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-mobile-focus-head{top:.7dvh;height:3dvh;gap:.9dvh;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-mobile-focus-head span{font-size:clamp(16px,1.6dvh,26px);}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-mobile-focus-head img{width:2.8dvh;height:2.8dvh;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-mobile-focus-head::before,html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-mobile-focus-head::after{flex-basis:9dvh;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-team-edge{min-height:2.2dvh!important;font-size:clamp(15px,1.5dvh,25px)!important;line-height:2.2dvh!important;}
+ html body #pairingDialog .p-active-board .p-matrix-heading h3{font-size:clamp(20px,2dvh,32px)!important;}
+ html body #pairingDialog .p-active-board .p-matrix-panel :is(.p-sync,.p-footnote){font-size:clamp(11px,1.1dvh,18px)!important;}
+ html body #pairingDialog .p-active-board .p-center .p-lane .p-vs{font-size:clamp(11px,1.1dvh,18px)!important;}
+ html body #pairingDialog .p-active-board .p-center .p-decision .p-controls :is(#tmt-action-rule,button):is(#tmt-action-rule,button):is(#tmt-action-rule,button){font-size:clamp(13px,1.3dvh,22px)!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-bottom-dock{width:min(100%,52dvh)!important;max-width:52dvh!important;}
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-bottom-dock .p-timeline{width:100%!important;max-width:52dvh!important;}
+ html body #pairingDialog .p-active-board .p-bottom-dock .p-cycle-group{max-width:15.6dvh!important;}
+ html body #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon{width:2.6dvh!important;height:2.6dvh!important;flex-basis:2.6dvh!important;}
+ html body #pairingDialog .p-active-board .p-bottom-dock .p-cycle-icon svg{width:2dvh!important;height:2dvh!important;}
+ html body #pairingDialog .p-active-board .p-bottom-dock :is(.p-cycle-group>small,.p-cycle-status){font-size:clamp(10px,1dvh,16px)!important;line-height:1.2!important;}
+}
+
+/* D19 candidate — restore documented portrait invariants only.
+   Do not change the v0.13+ single-row pool layout or desktop geometry.
+   The original 0.12 portrait reference bitmap was not recovered. */
+@media (max-width:700px) and (orientation:portrait){
+ html body #pairingDialog .p-active-board > .p-pool:is(.away,.own),
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-pool:is(.away,.own){width:max-content!important;max-width:100%!important;align-self:center!important;margin-inline:auto!important;box-sizing:border-box!important;}
+ html body #pairingDialog .p-active-board > .p-pool:is(.away,.own) > .p-cards,
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-pool:is(.away,.own) > .p-cards{width:max-content!important;max-width:100%!important;margin-inline:auto!important;box-sizing:border-box!important;}
+ html body #pairingDialog .p-active-board > .p-pool.away > .p-cards{border-radius:10px 10px 0 0!important;}
+ html body #pairingDialog .p-active-board > .p-pool.own > .p-cards{border-radius:0 0 10px 10px!important;}
+ /* R01 — advice follows the content; long text remains available by scrolling. */
+ html body #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints,
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints{height:auto!important;min-height:0!important;max-height:clamp(44px,12dvh,100px)!important;flex:0 0 auto!important;overflow:auto!important;}
+}
+
+/* R01 — single responsive ruleset for the approved pairing geometry. */
+@media (min-width:1024px) and (min-height:601px){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints{height:auto!important;min-height:0!important;max-height:12dvh!important;flex:0 0 auto!important;overflow:auto!important;}
+}
+@media (max-width:700px) and (orientation:portrait){
+ html body #pairingDialog .p-active-board > .p-pool:is(.away,.own){min-height:calc(var(--phone-card-h) + 6px)!important;}
+ html body #pairingDialog .p-active-board .p-matrix .matrix-id .index-handle{display:inline-block!important;width:max-content!important;max-width:none!important;transform-origin:left center!important;}
+ html body #pairingDialog .p-active-board .p-matrix .matrix-id .tmt-player-name{font-size:10.7px!important;}
+ html body #pairingDialog .p-active-board .p-matrix .matrix-id .faction-code{font-size:9px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board{padding-top:calc(max(2px,var(--focus-safe-top,0px)) + 30px)!important;gap:3px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-mobile-focus-head{top:max(2px,var(--focus-safe-top,0px))!important;height:27px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-team-edge{margin:0 auto!important;min-height:16px!important;line-height:16px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center{justify-content:space-between!important;gap:3px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-lane{width:calc(100% - 24px)!important;max-width:none!important;grid-template-columns:minmax(0,1fr) 40px repeat(2,minmax(0,1fr))!important;grid-template-rows:minmax(24.5px,auto) auto!important;gap:3px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision{padding:4px 5px!important;gap:3px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints{gap:2px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision .p-controls{flex:0 0 36px!important;min-height:36px!important;height:36px!important;max-height:36px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision .p-controls button{height:36px!important;min-height:36px!important;max-height:36px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-pool-advice strong{font-size:12px!important;line-height:14.65px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints :is(.p-pool-advice,.p-pool-advice span,.p-help){font-size:11px!important;line-height:1.15!important;margin-block:0!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board .p-decision-hints .p-pool-advice span{margin-top:1px!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-bottom-dock{margin-top:8px!important;}
+}
+
+/* D21 — align fullscreen exit with header axis; no layout changes. */
+html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{
+ box-sizing:border-box!important;align-items:center!important;justify-content:center!important;line-height:1!important;
+}
+html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit svg{display:block;flex:none;margin:0!important;}
+@media (min-width:701px){
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{top:max(2px,var(--focus-safe-top,0px),env(safe-area-inset-top,0px))!important;}
+}
+@media (min-width:1024px) and (min-height:1001px){
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{top:max(calc(2.2dvh - 20px),var(--focus-safe-top,0px),env(safe-area-inset-top,0px))!important;}
+}
+@media (max-width:700px) and (orientation:portrait){
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{top:calc(max(2px,var(--focus-safe-top,0px)) + 1.5px)!important;}
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit::after{inset:-10px!important;}
+}
