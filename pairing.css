@@ -3246,3 +3246,8 @@ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-activ
  html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit{top:calc(max(2px,var(--focus-safe-top,0px)) + 1.5px)!important;}
  html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-active-board > .p-focus-exit::after{inset:-10px!important;}
 }
+
+
+/* D22r2: identical pool opacity on PC and smartphone; no geometry change. */
+html body #pairingDialog .p-active-board > .p-pool.away > .p-cards{background:linear-gradient(180deg,rgba(189,119,118,.35) 0%,rgba(189,119,118,0) 100%)!important;}
+html body #pairingDialog .p-active-board > .p-pool.own > .p-cards{background:linear-gradient(0deg,rgba(114,153,187,.35) 0%,rgba(114,153,187,0) 100%)!important;}
