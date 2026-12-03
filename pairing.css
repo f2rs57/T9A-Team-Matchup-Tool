@@ -3248,6 +3248,6 @@ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-activ
 }
 
 
-/* D22r2: identical pool opacity on PC and smartphone; no geometry change. */
-html body #pairingDialog .p-active-board > .p-pool.away > .p-cards{background:linear-gradient(180deg,rgba(189,119,118,.35) 0%,rgba(189,119,118,0) 100%)!important;}
-html body #pairingDialog .p-active-board > .p-pool.own > .p-cards{background:linear-gradient(0deg,rgba(114,153,187,.35) 0%,rgba(114,153,187,0) 100%)!important;}
+/* D22r4: 25% pool opacity on PC and smartphone; no geometry change. */
+html body #pairingDialog .p-active-board > .p-pool.away > .p-cards{background:linear-gradient(180deg,rgba(189,119,118,.25) 0%,rgba(189,119,118,0) 100%)!important;}
+html body #pairingDialog .p-active-board > .p-pool.own > .p-cards{background:linear-gradient(0deg,rgba(114,153,187,.25) 0%,rgba(114,153,187,0) 100%)!important;}

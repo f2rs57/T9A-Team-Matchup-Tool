@@ -705,7 +705,7 @@ window.addEventListener('storage',e=>{if(localDemo||dynamicDemo)return;if(e.key=
 window.addEventListener('hashchange',()=>{const next=new URLSearchParams(location.hash.slice(1));if(dynamicDemo||next.has('sandbox')||localDemo||inviteToken||teamToken||next.get('local')==='1'||next.has('invite')||next.has('join'))location.reload();});
 window.addEventListener('beforeunload',e=>{if(roundDrafts.size){e.preventDefault();e.returnValue='';}});
 window.addEventListener('online',()=>reload());window.addEventListener('offline',()=>{if(localDemo)return;online=false;status();renderConflict();window.PairingUI?.syncStatus()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.14.6-beta-prod-d22r2',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=0.14.6-beta-prod-d22r4',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
 function startLocalDemo(guided=false){
  const tid=localDemo,own=tid+'-lux',away=tid+'-tuc',mid=tid+'-match';
  const players=window.TMTDemoSeed.map(p=>({...p,id:(p.team==='Team Alpha'?own:away)+'-'+p.display_order,team_id:p.team==='Team Alpha'?own:away,name:p.nickname}));
