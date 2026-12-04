@@ -1,6 +1,7 @@
 /* Pairing board: local captain workflow, separate from synchronized estimates. */
 (function(){'use strict';
 const dlg=$('pairingDialog'),open=$('openPairing');
+let revealFrame=0;
 let active=null,serial=0,rec=null,recKey='',decisionKey='',recError='',loading=false,confirming=false,matrixHolding=false,renderPending=false,retryAfter=0,adviceWorker=null,adviceTimer=null,workerBusy=false;
 const adviceCache=new Map();
 const engineURL=(()=>{try{const u=new URL('pairing-engine.js',document.currentScript.src);u.search=new URL(document.currentScript.src).search;return u.href;}catch{return null;}})();
@@ -10,7 +11,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const name=p=>p?.nickname||p?.name||'—';
 const fresh=()=>({phase:'def',d:null,e:null,ours:[],theirs:[],x:null,y:null,matches:[]});
 function getContext(){const m=match(),w=who();if(!m||w?.role!=='captain'||!pairingEnabled())return null;const own=roster(context.team),away=roster(context.away);return {m,own,away,n:own.length,ownName:teams().find(t=>t.id===context.team)?.name||TMTI18n.t("Équipe"),awayName:teams().find(t=>t.id===context.away)?.name||TMTI18n.t("Équipe adverse"),key:prefix+'pairing09:'+session.user.id+':'+m.id};}
-function stop(){dlg.style.removeProperty('min-height');cancelAdvice();adviceCache.clear();clearSelectionToast();matrixHolding=false;renderPending=false;serial++;recKey='';decisionKey='';rec=null;loading=false;retryAfter=0;active=null;dlg.hidden=true;dlg.replaceChildren();}
+function stop(){cancelAnimationFrame(revealFrame);revealFrame=0;dlg.style.removeProperty('min-height');cancelAdvice();adviceCache.clear();clearSelectionToast();matrixHolding=false;renderPending=false;serial++;recKey='';decisionKey='';rec=null;loading=false;retryAfter=0;active=null;dlg.hidden=true;dlg.replaceChildren();}
 function isOpen(){return !dlg.hidden&&!!active;}
 function close(){stop();if(inWorkspace()&&workspaceTab==='pairing')selectWorkspaceTab('summary');}
 function refresh(){const c=getContext(),workspace=inWorkspace();open.hidden=workspace||matrixMode||!pairingEnabled();open.disabled=!c;
@@ -21,7 +22,7 @@ function refresh(){const c=getContext(),workspace=inWorkspace();open.hidden=work
  if(!active||c.key!==active.key||JSON.stringify([c.own.map(p=>p.id),c.away.map(p=>p.id)])!==JSON.stringify([active.own.map(p=>p.id),active.away.map(p=>p.id)])){stop();if(wants)launch();return;}
  active.own=c.own;active.away=c.away;updateAdvice();}
 function persist(){try{write(active.key,{version:1,rosters:[active.own.map(p=>p.id),active.away.map(p=>p.id)],strategy:active.strategy,state:active.state,history:active.history});return true;}catch{active.storageError=TMTI18n.t("Stockage local indisponible : les décisions ne sont pas sauvegardées.");return false;}}
-function launch(){const c=getContext();if(!c)return;cancelAdvice();adviceCache.clear();serial++;warnedPlayers.clear();active={...c,strategy:'global',state:fresh(),history:[],storageError:''};let saved=read(c.key,null);if(saved?.version===1&&JSON.stringify(saved.rosters)===JSON.stringify([c.own.map(p=>p.id),c.away.map(p=>p.id)])&&['defensive','global','balanced','high'].includes(saved.strategy)&&['def','offer','accept','done'].includes(saved.state?.phase)&&Array.isArray(saved.history)){active.strategy=saved.strategy==='defensive'?'global':saved.strategy;active.state=saved.state;active.history=saved.history;}rec=null;recKey='';decisionKey='';recError='';confirming=false;dlg.hidden=false;updateAdvice(true);scheduleBoardLayout();}
+function launch(){const c=getContext();if(!c)return;cancelAnimationFrame(revealFrame);revealFrame=0;cancelAdvice();adviceCache.clear();serial++;warnedPlayers.clear();active={...c,strategy:'global',state:fresh(),history:[],storageError:''};let saved=read(c.key,null);if(saved?.version===1&&JSON.stringify(saved.rosters)===JSON.stringify([c.own.map(p=>p.id),c.away.map(p=>p.id)])&&['defensive','global','balanced','high'].includes(saved.strategy)&&['def','offer','accept','done'].includes(saved.state?.phase)&&Array.isArray(saved.history)){active.strategy=saved.strategy==='defensive'?'global':saved.strategy;active.state=saved.state;active.history=saved.history;}rec=null;recKey='';decisionKey='';recError='';confirming=false;dlg.hidden=false;updateAdvice(true);scheduleBoardLayout();}
 function snapshot(){active.history.push(clone(active.state));}
 function previous(){if(!active.history.length)return;warnedPlayers.clear();clearSelectionToast();active.state=active.history.pop();persist();updateAdvice(true);}
 function remaining(side){return active[side].map((p,i)=>i).filter(i=>!active.state.matches.some(m=>m[side==='own'?0:1]===i));}
@@ -66,18 +67,43 @@ function eligible(side,i){const s=active.state,mine=side==='own';if(!remaining(s
 function isRecommended(side,i){const a=currentAdvice(),phase=active.state.phase;if(!a||phase==='done')return false;const source=phase==='accept'?'away':'own';return side===source&&(phase==='offer'?a[side]:(a.equivalentChoices||a[side]))?.includes(i);}
 // A11r2 — apply the completed advice to the existing card nodes. Do not rebuild
 // the board (or restart its layout fitter) merely to add a visual recommendation.
+// A11r3: advance from the first browser frame with the new cards, not
+// from result arrival or a CSS animation that can elapse during a redraw.
+// A single clock serves all recommended cards and survives ordinary renders.
 function prepareReveal(){
  const advice=currentAdvice();
- if(active.revealAdvice!==advice){active.revealAdvice=advice;active.revealAt=advice?performance.now():null;}
- active.revealElapsed=advice?Math.max(0,performance.now()-active.revealAt):1000;
+ if(active.revealAdvice===advice)return;
+ cancelAnimationFrame(revealFrame);revealFrame=0;
+ active.revealAdvice=advice;
+ active.revealElapsed=advice&&!matchMedia('(prefers-reduced-motion: reduce)').matches?0:1000;
+ active.revealTick=null;
+ if(active.revealElapsed<1000)queueRevealFrame();
+}
+function revealIntensity(){const t=Math.min(1,active.revealElapsed/1000);return t*t*(3-2*t);}
+function queueRevealFrame(){
+ if(revealFrame)return;
+ const owner=active,advice=active.revealAdvice;
+ revealFrame=requestAnimationFrame(now=>{
+  revealFrame=0;
+  if(!isOpen()||active!==owner||currentAdvice()!==advice)return;
+  const cards=dlg.querySelectorAll('.p-card.a11-reveal');
+  if(!cards.length||document.hidden||matrixHolding){owner.revealTick=null;queueRevealFrame();return;}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)owner.revealElapsed=1000;
+  else if(owner.revealTick!==null)owner.revealElapsed=Math.min(1000,owner.revealElapsed+Math.max(0,Math.min(50,now-owner.revealTick)));
+  owner.revealTick=now;
+  const intensity=revealIntensity();
+  for(const card of cards){
+   if(owner.revealElapsed>=1000){card.classList.remove('a11-reveal');card.style.removeProperty('--a11-glow');}
+   else card.style.setProperty('--a11-glow',String(intensity));
+  }
+  if(owner.revealElapsed<1000)queueRevealFrame();
+ });
 }
 function setCardReveal(b,suggested){
  b.classList.toggle('recommended',suggested);
- if(!suggested){b.classList.remove('a11-reveal');b.style.removeProperty('--a11-delay');return;}
- if(active.revealElapsed>=1000||typeof CSS==='undefined'||typeof CSS.registerProperty!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- if(b.classList.contains('a11-reveal'))return;
- b.style.setProperty('--a11-delay',(-active.revealElapsed)+'ms');b.classList.add('a11-reveal');
- b.addEventListener('animationend',e=>{if(e.target===b&&e.animationName==='a11-reveal'){b.classList.remove('a11-reveal');b.style.removeProperty('--a11-delay');}});
+ if(!suggested||active.revealElapsed>=1000){b.classList.remove('a11-reveal');b.style.removeProperty('--a11-glow');return;}
+ b.style.setProperty('--a11-glow',String(revealIntensity()));b.classList.add('a11-reveal');
+ queueRevealFrame();
 }
 function refreshAdviceInPlace(){
  if(matrixHolding){renderPending=true;return true;}
