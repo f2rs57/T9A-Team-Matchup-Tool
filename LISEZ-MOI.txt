@@ -1,4 +1,1 @@
-TMT 0.14.6 Beta — PROD D21r2 — R01
-Déposer le contenu de cette archive à la racine du dépôt GitHub PROD existant (branche publiée).
-Migration D03 déjà validée : 10/10 contrôles. Aucun SQL supplémentaire.
-Conserver les sauvegardes et ne pas effacer le stockage local. Recette PROD nécessaire.
+CANDIDAT PRIVE — NON DEPLOYABLE. Migration automatique intégrée, rollback non homologué. Le chemin GitHub PROD est déduit du nom du ZIP et doit être confirmé. Aucun SQL à modifier.

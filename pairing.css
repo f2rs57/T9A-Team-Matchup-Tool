@@ -2341,7 +2341,7 @@ body>#armyTooltip{min-width:0!important;min-height:0!important;max-inline-size:v
 :root{--tmt-action-max:34px;}
 @media(max-width:600px){:root{--tmt-action-max:32px;}}
 /* R5.5: normal text actions use the same type and minimum height; retain original paint and special controls. */
-html body :is(#tmt-action-rule,button):is(#tmt-action-rule,button):is(#tmt-action-rule,button):not([hidden],.workspace-tab,.person,.p-card,.foe,.emblem,.score,.supplement-head,.supplement-toggle,.tmt-drop,.tmt-status-message,.p-matrix-hold,.workspace-focus,.p-focus,.p-focus-exit,.tournament-toggle,.tournament-icon,#accountToggle,.tmt-language-choice,.team-picker-option,.p-strategy,.access-pairing,.file-button,.back,.tmt-report-remove,#linkTeamToggle,#reportBug,#tmtLangToggle){
+html body :is(#tmt-action-rule,button):is(#tmt-action-rule,button):is(#tmt-action-rule,button):not([hidden],.workspace-tab,.person,.p-card,.foe,.emblem,.score,.supplement-head,.supplement-toggle,.tmt-drop,.tmt-status-message,.p-matrix-hold,.workspace-focus,.p-focus,.p-focus-exit,.tournament-toggle,.tournament-icon,#accountToggle,.tmt-language-choice,.team-picker-option,.p-strategy,.access-pairing,.file-button,.back,.tmt-report-remove,#linkTeamToggle,#reportBug,#tmtLangToggle,.r02-status){
  box-sizing:border-box!important;min-height:var(--tmt-action-max)!important;max-height:none!important;height:auto!important;padding-block:5px!important;align-items:center!important;justify-content:center!important;text-align:center!important;vertical-align:middle;line-height:1.2!important;font-family:"TMT Lato",Arial,sans-serif!important;font-size:13px!important;font-weight:400!important;
 }
 html body main > header .header-actions button:not([hidden]){height:var(--tmt-action-max)!important;}
@@ -3251,3 +3251,59 @@ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog .p-activ
 /* D22r4: 25% pool opacity on PC and smartphone; no geometry change. */
 html body #pairingDialog .p-active-board > .p-pool.away > .p-cards{background:linear-gradient(180deg,rgba(189,119,118,.25) 0%,rgba(189,119,118,0) 100%)!important;}
 html body #pairingDialog .p-active-board > .p-pool.own > .p-cards{background:linear-gradient(0deg,rgba(114,153,187,.25) 0%,rgba(114,153,187,0) 100%)!important;}
+
+
+/* 0.15 — A02: separate advice/progress from validation in the later phases.
+   R01 defender selection and card/pool dimensions remain unchanged. */
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog:is([data-phase=offer],[data-phase=accept]) .p-active-board .p-center .p-decision{gap:7px!important;}
+@media (max-width:700px) and (orientation:portrait){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog:is([data-phase=offer],[data-phase=accept]) .p-active-board .p-center .p-decision{gap:5px!important;}
+}
+/* 0.15 — A03: completed matrix is no longer the left lane of the active board.
+   Keep its existing size cap and center it on the page, including its message.
+   The dedicated mobile focus-completed layout is deliberately excluded. */
+html body #pairingDialog[data-phase=done] .p-board:not(.p-active-board) > .p-matrix-panel{box-sizing:border-box;align-self:center;margin-inline:auto;max-width:100%;width:min(100%,800px);}
+html body #pairingDialog[data-phase=done] .p-board:not(.p-active-board) > .p-matrix-panel + p{align-self:center;text-align:center;margin-inline:auto;max-width:100%;}
+/* Normal board uses block flow: gap alone has no effect there. */
+html body:not(.workspace-focused)[data-workspace-view=pairing] #pairingDialog:is([data-phase=offer],[data-phase=accept]) .p-active-board .p-center .p-decision > .p-decision-hints{margin-bottom:7px!important;}
+@media (max-width:700px) and (orientation:portrait){
+ html body:not(.workspace-focused)[data-workspace-view=pairing] #pairingDialog:is([data-phase=offer],[data-phase=accept]) .p-active-board .p-center .p-decision > .p-decision-hints{margin-bottom:5px!important;}
+}
+/* Desktop fullscreen also uses block flow (D9); portrait focus uses flex. */
+@media (min-width:1024px) and (min-height:601px){
+ html body.workspace-focused[data-workspace-view=pairing] #pairingDialog:is([data-phase=offer],[data-phase=accept]) .p-active-board .p-center .p-decision > .p-decision-hints{margin-bottom:7px!important;}
+}
+
+/* R01 — full faction names on pairing cards only; keep the two-line band and card geometry. */
+html body #pairingDialog .p-active-board .p-card .p-code{
+ display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;
+ height:var(--caption-band,2.08em)!important;min-height:var(--caption-band,2.08em)!important;max-height:var(--caption-band,2.08em)!important;
+ white-space:normal!important;text-align:center!important;line-height:1.04!important;gap:0!important;
+}
+html body #pairingDialog .p-active-board .p-card .p-code > .p-faction-line{display:block;white-space:nowrap;line-height:inherit;font:inherit;max-width:none;flex:none;}
+
+/* R01 targeted revision — inset nickname, and center caption in actual bottom band. */
+html body #pairingDialog .p-active-board .p-card .p-name{translate:0 2px!important;}
+html body #pairingDialog .p-active-board .p-card .p-code > .p-faction-line{position:relative;top:var(--caption-shift,0px);}
+@media (max-width:700px) and (orientation:portrait){
+ html body #pairingDialog .p-active-board .p-card .p-name{translate:0 1.5px!important;}
+}
+
+/* Caption baseline for measured ink centering, including descenders. */
+html body #pairingDialog .p-active-board .p-card .p-faction-baseline{display:inline-block!important;width:0!important;height:0!important;vertical-align:baseline!important;margin:0!important;padding:0!important;border:0!important;font-size:0!important;line-height:0!important;}
+
+/* Tighter leading in the card caption only. */
+html body #pairingDialog .p-active-board .p-card .p-code{line-height:1!important;}
+
+/* A06/A07 — advice is fully visible; keep a stable reserve across phase renders.
+   No hidden or internally scrolled advice. The page remains the overflow fallback. */
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints{
+ height:auto!important;min-height:var(--advice-reserve,56px)!important;max-height:none!important;flex:0 0 auto!important;overflow:visible!important;
+ overflow-anchor:none!important;justify-content:flex-start!important;align-content:start!important;
+}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision-hints > *{flex-shrink:0!important;min-width:0;overflow-wrap:anywhere;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision-hints .p-pool-advice{max-height:none!important;overflow:visible!important;overflow-wrap:anywhere;}
+html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision-hints .p-pool-advice :is(strong,span){white-space:normal!important;overflow-wrap:anywhere;}
+@media (max-width:700px) and (orientation:portrait){
+ html body:is(.workspace-focused,:not(.workspace-focused))[data-workspace-view=pairing] #pairingDialog .p-active-board .p-center .p-decision > .p-decision-hints{min-height:var(--advice-reserve,44px)!important;}
+}
