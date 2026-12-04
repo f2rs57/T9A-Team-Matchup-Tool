@@ -1,0 +1,183 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Rkt3/1XWJ9p7Pe7N8qstAqMXK/vdWWjwm0/y5HmwJ/A=' 'sha256-D+YeaQianah9RCwCX7KEV3cD1KobZpk85EpA/wfcEt4=' 'sha256-+8OZ8uL/Mmz+L9g4f0kwP1Ngd+B1963LOYY0brzKbPk='; style-src 'unsafe-inline'; connect-src https://yvgkebxvexsudifoaeqq.supabase.co; base-uri 'none'; form-action 'none'"><title>TMT — Recette migration historique PROD</title><style>body{font:16px system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.55}button{font:inherit;padding:12px 18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eee;padding:16px;border-radius:6px}</style></head><body><h1>TMT 0.15 — Recette historique PROD — lecture seule</h1><p>Ouvre cette page dans le navigateur où ta session TMT PROD 0.14.6 est active. La recette lit les droits et données via Supabase réel, puis migre une copie en mémoire. Aucun jeton ni donnée de jeu affiché. Aucune écriture serveur ou locale, aucun renouvellement de jeton.</p><p>Seule une session historique 0.14.6 PROD est acceptée. Aucun repli vers 0.15 ou PREPROD. Le diagnostic affiche uniquement des codes d’exclusion et des compteurs. Pour tester une démo existante, ajoute le fragment #sandbox=… de son lien à cette page. La RPC d’ouverture de démo est simulée afin d’éviter la création d’une nouvelle instance.</p><button id="run">Lancer la recette historique PROD</button><pre id="log" aria-live="polite"></pre><script>/* dev.5: durable outbox journal. No session tokens; account and scope are required. */
+(()=>{'use strict';
+const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+const scores=['0-3','4-6','7-9','10','11-13','14-16','17-20'];
+const ids=['matchup_id','own_team_id','opponent_team_id','player_id','opponent_player_id'];
+function validQueue(q){return plain(q)&&Object.entries(q).every(([k,i])=>plain(i)&&plain(i.row)&&ids.every(id=>uuid(i.row[id]))&&k===[i.row.matchup_id,i.row.player_id,i.row.opponent_player_id].join(':')&&scores.includes(i.value)&&uuid(i.revision)&&(i.base===null||(typeof i.base==='string'&&Number.isFinite(Date.parse(i.base))))&&Object.keys(i).every(k=>['row','value','base','revision','source'].includes(k))&&(i.source===undefined||i.source==='captain'||i.source==='player')&&Object.keys(i.row).every(k=>ids.includes(k)));}
+function permitted(q,cache,account,demo=null){
+ if(!validQueue(q))return false;if(!Object.keys(q).length)return true;
+ if(!cache||!['matches','players','members','teams','tournaments'].every(k=>Array.isArray(cache[k])))return false;
+ return Object.values(q).every(({row:r,source})=>{
+  const m=cache.matches.find(x=>x.id===r.matchup_id),own=cache.teams.find(x=>x.id===r.own_team_id),away=cache.teams.find(x=>x.id===r.opponent_team_id);
+  return !!(m&&own&&away&&m.own_team_id===own.id&&m.opponent_team_id===away.id&&own.tournament_id===m.tournament_id&&away.tournament_id===m.tournament_id&&cache.tournaments.some(t=>t.id===m.tournament_id)&&(!demo||(demo.tournament_id===m.tournament_id&&demo.team_id===own.id))&&cache.players.some(p=>p.id===r.player_id&&p.team_id===own.id)&&cache.players.some(p=>p.id===r.opponent_player_id&&p.team_id===away.id)&&cache.members.some(p=>p.user_id===account&&p.team_id===own.id&&(source==='captain'?p.role==='captain'&&!!p.player_id&&p.player_id!==r.player_id:p.player_id===r.player_id)));
+ });
+}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const revisions=q=>Object.values(q).map(i=>i.revision);
+const validAttempts=(q,attempted)=>Array.isArray(attempted)&&new Set(attempted).size===attempted.length&&attempted.every(x=>revisions(q).includes(x));
+function decide({legacy,record,cache,account,demo,oldPending=false}){
+ if(legacy!==null&&!validQueue(legacy))return 'blocked';
+ if(!record)return legacy===null&&oldPending?'blocked':'seed';
+ if(legacy!==null)return same(legacy,record.queue)?'keep':'blocked';
+ if(record.state==='uncertain')return 'blocked';
+ return permitted(record.queue,cache,account,demo)?'restore':'blocked';
+}
+async function digest(payload){const bytes=new TextEncoder().encode(JSON.stringify(payload));return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');}
+function create({prefix,indexedDB,account,scope,isCurrent}){
+ if(!uuid(account)||typeof scope!=='string'||!scope||!indexedDB)throw Error('Recovery scope unavailable');
+ const name=prefix+'off05-outbox-journal-v2',store='outbox',key=[account,scope];let opening;
+ function guard(){if(!isCurrent())throw Error('Recovery account changed');}
+ function open(){if(opening)return opening;opening=new Promise((resolve,reject)=>{const r=indexedDB.open(name,1);let settled=false;const finish=(err,db)=>{if(settled){db?.close();return;}settled=true;clearTimeout(timer);if(err)reject(err);else resolve(db);};const timer=setTimeout(()=>finish(Error('Recovery open timeout')),4000);r.onupgradeneeded=()=>r.result.createObjectStore(store,{keyPath:['account','scope']});r.onblocked=()=>finish(Error('Recovery blocked'));r.onerror=()=>finish(r.error);r.onsuccess=()=>{r.result.onversionchange=()=>{r.result.close();opening=null;};finish(null,r.result);};}).catch(e=>{opening=null;throw e;});return opening;}
+ async function tx(mode,fn){guard();const db=await open();guard();return new Promise((resolve,reject)=>{let t;try{t=db.transaction(store,mode,mode==='readwrite'?{durability:'strict'}:undefined);}catch{t=db.transaction(store,mode);}let result,problem;const timer=setTimeout(()=>{problem=Error('Recovery transaction timeout');try{t.abort();}catch{}},4000);t.oncomplete=()=>{clearTimeout(timer);try{guard();resolve(result);}catch(e){reject(e);}};t.onabort=()=>{clearTimeout(timer);reject(problem||t.error||Error('Recovery aborted'));};const s=t.objectStore(store),r=s.get(key);r.onsuccess=()=>{try{guard();result=fn(s,r.result??null);}catch(e){problem=e;t.abort();}};});}
+ async function read(){const rec=await tx('readonly',(_,r)=>r);if(!rec)return null;const {hash,...payload}=rec;if(payload.schema!==2||payload.account!==account||payload.scope!==scope||!Number.isSafeInteger(payload.seq)||payload.seq<1||!['pending','uncertain','settled'].includes(payload.state)||!validQueue(payload.queue)||!validAttempts(payload.queue,payload.attempted)||(payload.state==='settled')!==(!Object.keys(payload.queue).length)||(payload.state==='uncertain')!==(payload.attempted.length>0)||hash!==await digest(payload))throw Error('Recovery integrity failed');guard();return rec;}
+ async function put(queue,state,expected,attempted=null){guard();if(!validQueue(queue))throw Error('Invalid recovery queue');queue=structuredClone(queue);if(!['pending','uncertain','settled'].includes(state))throw Error('Invalid recovery state');if(attempted===null)attempted=state==='uncertain'?revisions(queue):[];if(!validAttempts(queue,attempted))throw Error('Invalid attempted revisions');attempted=[...attempted];state=Object.keys(queue).length?(attempted.length?'uncertain':'pending'):'settled';const payload={schema:2,account,scope,seq:(expected?.seq||0)+1,state,attempted,queue};const rec={...payload,hash:await digest(payload)};guard();return tx('readwrite',(s,old)=>{if((old?.hash??null)!==(expected?.hash??null))throw Error('Recovery revision changed');s.put(rec);return rec;});}
+ // Explicit logout only. Keep the settled receipt (no estimates) rather than allowing old snapshots to reappear.
+ async function close(){const pending=opening;opening=null;if(pending){const db=await pending;db.close();}}
+ return Object.freeze({name,read,put,close});
+}
+window.TMTRecovery=Object.freeze({create,validQueue,permitted,decide});
+})();
+</script><script>/* TMT 0.15: one-time, project-bound migration from 0.14.6. No legacy data deletion. */
+(()=>{'use strict';
+const LEGACY='t9a-cloud-04:';
+const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const parse=raw=>raw===null?null:JSON.parse(raw);
+const fail=()=>{throw Error('Legacy migration requires review');};
+function claims(s){try{const p=s.access_token.split('.');if(p.length!==3)return null;const b=p[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(b.padEnd(Math.ceil(b.length/4)*4,'=')));}catch{return null;}}
+function projectSession(s,base){const j=claims(s);return !!(j&&uuid(s?.user?.id)&&j.sub===s.user.id&&j.iss===base+'/auth/v1'&&Number.isFinite(j.exp));}
+function knownForeign(s,base){const j=claims(s);return !!(j&&uuid(s?.user?.id)&&j.sub===s.user.id&&typeof j.iss==='string'&&/^https:\/\/[a-z0-9]+\.supabase\.co\/auth\/v1$/.test(j.iss)&&j.iss!==base+'/auth/v1'&&Number.isFinite(j.exp));}
+const rawKeys=s=>Array.from({length:s.length},(_,i)=>s.key(i)).filter(k=>typeof k==='string');
+async function hashToken(t){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t))),b=>b.toString(16).padStart(2,'0')).join('');}
+function snapshot(storage,ns,account){const root=ns+LEGACY;const names=['queue:','context:','tournament-contexts:'].map(k=>root+k+account);const pairs=root+'pairing09:'+account+':';return Object.fromEntries([...new Set([...names,...rawKeys(storage).filter(k=>k.startsWith(pairs))])].sort().map(k=>[k,storage.getItem(k)]));}
+function inScope(t,cache,demo){return cache.tournaments.some(x=>x.id===t)&&(!demo||demo.tournament_id===t);}
+function owns(team,cache,account,demo,captain=false){return (!demo||demo.team_id===team)&&cache.members.some(m=>m.team_id===team&&m.user_id===account&&(!captain||m.role==='captain'));}
+function validContext(c,cache,account,demo){if(!obj(c)||!uuid(c.t)||!inScope(c.t,cache,demo))return false;if(!c.team)return cache.admin===true&&!demo&&!c.away;if(!uuid(c.team)||!cache.teams.some(t=>t.id===c.team&&t.tournament_id===c.t)||!(cache.admin===true&&!demo||owns(c.team,cache,account,demo)))return false;if(c.r!==undefined&&c.r!==''&&!cache.rounds.some(r=>r.tournament_id===c.t&&r.round_number===Number(c.r)))return false;if(c.away&&(!uuid(c.away)||c.away===c.team||!cache.teams.some(t=>t.id===c.away&&t.tournament_id===c.t)))return false;return true;}
+function validPairing(s,match,cache,account,demo){if(!obj(s)||s.version!==1||!['defensive','global','balanced','high'].includes(s.strategy)||!match||!inScope(match.tournament_id,cache,demo)||!owns(match.own_team_id,cache,account,demo,true))return false;const team=cache.teams.find(t=>t.id===match.own_team_id&&t.tournament_id===match.tournament_id),tour=cache.tournaments.find(t=>t.id===match.tournament_id);if(!team||!(team.pairing_enabled===true||tour.demo_number!=null)||!cache.teams.some(t=>t.id===match.opponent_team_id&&t.tournament_id===match.tournament_id))return false;
+ const roster=t=>cache.players.filter(p=>p.team_id===t).sort((a,b)=>a.display_order-b.display_order||a.name.localeCompare(b.name)).map(p=>p.id),own=roster(match.own_team_id),away=roster(match.opponent_team_id),n=own.length;
+ if(![4,5,6,8].includes(n)||n!==away.length||JSON.stringify(s.rosters)!==JSON.stringify([own,away]))return false;
+ const ix=i=>Number.isInteger(i)&&i>=0&&i<n,optional=i=>i===null||ix(i),arr=a=>Array.isArray(a)&&a.every(ix)&&new Set(a).size===a.length;
+ const state=v=>{if(!obj(v)||!['def','offer','accept','done'].includes(v.phase)||!['d','e','x','y'].every(k=>optional(v[k]))||!arr(v.ours)||!arr(v.theirs)||!Array.isArray(v.matches)||!v.matches.every(p=>Array.isArray(p)&&p.length===2&&p.every(ix)))return false;return new Set(v.matches.map(p=>p[0])).size===v.matches.length&&new Set(v.matches.map(p=>p[1])).size===v.matches.length&&(v.phase!=='done'||v.matches.length===n);};
+ return state(s.state)&&Array.isArray(s.history)&&s.history.every(state);
+}
+function plan(source,ns,prefix,account,cache,demo,recovery){if(!obj(cache)||!['tournaments','teams','members','players','rounds','matches','estimates'].every(k=>Array.isArray(cache[k])))fail();const root=ns+LEGACY;const queue=parse(source[root+'queue:'+account]??null)??{};if(!recovery.validQueue(queue)||!recovery.permitted(queue,cache,account,demo))fail();const entries={[prefix+'queue:'+account]:JSON.stringify(queue),[prefix+'cache:'+account]:JSON.stringify(cache)};let skipped=0;const get=k=>parse(source[root+k]??null);const c=get('context:'+account);if(c&&validContext(c,cache,account,demo))entries[prefix+'context:'+account]=JSON.stringify(c);else if(c)skipped++;
+ const recent=get('tournament-contexts:'+account);if(recent){if(!obj(recent))fail();const out={};for(const [k,v] of Object.entries(recent)){if(k===v?.t&&validContext(v,cache,account,demo))out[k]=v;else skipped++;}if(Object.keys(out).length)entries[prefix+'tournament-contexts:'+account]=JSON.stringify(out);}
+ const pairRoot=root+'pairing09:'+account+':';for(const [k,v] of Object.entries(source)){if(!k.startsWith(pairRoot)||v===null)continue;const id=k.slice(pairRoot.length),s=parse(v);if(uuid(id)&&validPairing(s,cache.matches.find(m=>m.id===id),cache,account,demo))entries[prefix+'pairing09:'+account+':'+id]=v;else skipped++;}
+ return {entries,skipped,queued:Object.keys(queue).length};}
+// All data except fresh server cache must compare exactly with any partially staged destination.
+function commit(storage,ns,entries,session,marker,account,skipped,queued,legacyQueueHash){const sessionKey=ns+marker.prefix+'session',receipt=ns+marker.prefix+'migration-v146';if(storage.getItem(sessionKey)!==null)fail();const prior=parse(storage.getItem(receipt));if(prior&&(!obj(prior)||prior.state!=='prepared'||prior.account!==account))fail();for(const [k,v] of Object.entries(entries)){const old=storage.getItem(ns+k);if(old!==null&&old!==v&&!(prior?.state==='prepared'&&k===marker.prefix+'cache:'+account))fail();}
+ storage.setItem(receipt,JSON.stringify({state:'prepared',account,legacyQueueHash}));for(const [k,v] of Object.entries(entries))storage.setItem(ns+k,v);
+ // No account is exposed until all data writes have succeeded. Marker prevents old data resurrection after logout.
+ storage.setItem(sessionKey,JSON.stringify(session));storage.setItem(receipt,JSON.stringify({state:'complete',account,skipped,queued,legacyQueueHash}));}
+async function run({base,prefix,storage,tabStorage,demoToken=null,hostOK,online,locks,request,loadSnapshot,recovery}){
+ if(!hostOK)return {state:'outside'};
+ const ns=demoToken?'tmt-demo:'+demoToken+':':'',destNS=demoToken?prefix+'demo:'+await hashToken(demoToken)+':':'',src=demoToken?tabStorage:storage,sourceSession=ns+LEGACY+'session',destSession=destNS+prefix+'session',receipt=destNS+prefix+'migration-v146';
+ const prior=parse(storage.getItem(receipt)),existing=parse(storage.getItem(destSession));
+ if(existing){if(!projectSession(existing,base))fail();if(prior?.state==='prepared'){if(prior.account!==existing.user?.id)fail();storage.setItem(receipt,JSON.stringify({...prior,state:'complete'}));}return {state:'existing'};}
+ if(prior?.state==='complete')return {state:'complete'};
+ // A 0.15 transient demo session is not a legacy source. Do not mix identities.
+ if(demoToken&&tabStorage.getItem(prefix+'demo:'+demoToken+':'+prefix+'session')!==null)return {state:'existing'};
+ const old=parse(src.getItem(sourceSession));if(!old){const orphaned=rawKeys(src).some(k=>{if(!k.startsWith(ns+LEGACY+'queue:'))return false;try{const q=parse(src.getItem(k));return !obj(q)||Object.keys(q).length>0;}catch{return true;}});if(demoToken&&orphaned)fail();return {state:orphaned?'orphaned':'none'};}
+ if(!projectSession(old,base)){if(knownForeign(old,base))return {state:'foreign-or-unverifiable'};fail();}
+ if(!online||!locks)fail();
+ const account=old.user.id;
+ return locks.request(prefix+'migration-v146:'+destNS,async()=>locks.request(LEGACY+'queue:'+account+':write',async()=>locks.request(LEGACY+'refresh',async()=>{
+  const live=parse(storage.getItem(destSession));if(live){if(!projectSession(live,base))fail();return {state:'existing'};}
+  if(parse(storage.getItem(receipt))?.state==='complete')return {state:'complete'};
+  let original=src.getItem(sourceSession),s=parse(original);if(!projectSession(s,base)||s.user.id!==account)fail();
+  if(claims(s).exp<=Date.now()/1000+60){if(typeof s.refresh_token!=='string'||!s.refresh_token)fail();const refreshed=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:s.refresh_token}});if(!projectSession(refreshed,base)||refreshed.user.id!==account||src.getItem(sourceSession)!==original)fail();s={...refreshed,expires_at:claims(refreshed).exp};original=JSON.stringify(s);src.setItem(sourceSession,original);}
+  const confirmed=await request('/auth/v1/user',{token:s.access_token});if(confirmed?.id!==account||demoToken&&confirmed.is_anonymous!==true)fail();s={...s,user:confirmed,expires_at:claims(s).exp};
+  const before=snapshot(src,ns,account),cache=await loadSnapshot(s.access_token);
+  let demo=null;if(demoToken){
+   // Opening a demo can create a tournament. Require the previous instance to be visible first.
+   const previous=parse(before[ns+LEGACY+'context:'+account]??null);
+   if(!previous||!validContext(previous,cache,account,null)||!cache.members.some(m=>m.user_id===account&&m.team_id===previous.team&&m.role==='captain')||!cache.tournaments.some(t=>t.id===previous.t&&t.demo_number!=null))fail();
+   demo=await request('/rest/v1/rpc/tmt_demo_open_v14',{method:'POST',token:s.access_token,body:{p_token:demoToken}});
+   if(!demo||!['tournament_id','team_id','away_id'].every(k=>uuid(demo[k]))||demo.tournament_id!==previous.t||demo.team_id!==previous.team||!cache.teams.some(t=>t.id===demo.away_id&&t.tournament_id===demo.tournament_id))fail();
+  }
+  const p=plan(before,ns,prefix,account,cache,demo,recovery);
+  if(demo){p.entries['demo-authorized']=JSON.stringify({account,...demo});p.entries['demo-opened']='true';const marker=destNS+'recovery-document';p.entries['recovery-document']=storage.getItem(marker)||crypto.randomUUID();}
+  const legacyQueueHash=await hashToken(JSON.stringify(before[ns+LEGACY+'queue:'+account]??null));
+  if(src.getItem(sourceSession)!==original||JSON.stringify(snapshot(src,ns,account))!==JSON.stringify(before))fail();
+  commit(storage,destNS,p.entries,s,{prefix},account,p.skipped,p.queued,legacyQueueHash);return {state:'migrated',skipped:p.skipped,queued:p.queued};
+ })));
+}
+window.TMTMigration=Object.freeze({run,projectSession,plan,validContext,validPairing,legacyQueueHash:raw=>hashToken(JSON.stringify(raw))});
+})();
+</script><script>/* TMT: PROD real-session read-only rehearsal. The migration writes exclusively to RAM. */
+(()=>{'use strict';
+const BASE='https://yvgkebxvexsudifoaeqq.supabase.co', KEY='sb_publishable_sy-DKyPfGv_u7l8hyp93yQ_MCwGA46h', P='tmt-prod:yvgkebxvexsudifoaeqq:v1:', L='t9a-cloud-04:', D='tmt-recette-mig:'+crypto.randomUUID()+':';
+const check=(v,m)=>{if(!v)throw Error(m);};
+const parse=x=>x===null?null:JSON.parse(x);
+const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+function mem(entries){const m=new Map(entries);return {get length(){return m.size;},key:i=>Array.from(m.keys())[i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};}
+const allowed=['t9a_tournaments','t9a_teams','t9a_members','t9a_players','t9a_rounds','t9a_matchups','t9a_estimates','rpc/t9a_list_captains','rpc/t9a_is_admin','t9a_team_round_scenarios'];
+function claims(s){const p=s.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(p.padEnd(Math.ceil(p.length/4)*4,'=')));}
+async function snapshot(request,token){const get=async(table,order)=>{const rows=[];for(let i=0;i<100;i++){const page=await request('/rest/v1/'+table+'?'+new URLSearchParams({select:'*',order,limit:500,offset:500*i}),{token});check(Array.isArray(page),'Format de lecture inattendu');rows.push(...page);if(page.length<500)return rows;}throw Error('Volume de lecture supérieur à la limite');};
+const admin=await request('/rest/v1/rpc/t9a_is_admin',{token});check(typeof admin==='boolean','Droits administrateur non confirmés');
+const [tournaments,teams,members,players,rounds,matches,estimates,captains]=await Promise.all([get('t9a_tournaments','created_at.desc,id'),get('t9a_teams','name,id'),get('t9a_members','id'),get('t9a_players','id'),get('t9a_rounds','tournament_id,round_number'),get('t9a_matchups','id'),get('t9a_estimates','matchup_id,player_id,opponent_player_id'),get('rpc/t9a_list_captains','team_id,player_id')]);
+return {admin,tournaments,teams,members,players,rounds,matches,estimates,captains,teamScenarios:admin?[]:await get('t9a_team_round_scenarios','team_id,round_number'),teamScenariosAvailable:!admin};}
+async function run({storage,tab,location,fetcher,locks,online,report}){
+check(location.origin==='https://f2rs57.github.io'&&location.pathname==='/TMT-TeamMatchupTool/recette-migration-prod.html','Page réservée à PROD');check(online,'Connexion Internet nécessaire');check(locks,'Web Locks indisponible');
+const params=new URLSearchParams(location.hash.slice(1)),token=params.get('sandbox');if(token!==null)check(/^[0-9a-f]{64}$/.test(token),'Lien de démo invalide');
+const ns=token?'tmt-demo:'+token+':':'',hash=token?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),b=>b.toString(16).padStart(2,'0')).join(''):'',currentNS=token?P+'demo:'+hash+':':'',transient=token?P+'demo:'+token+':':'';
+// Prefer current environment's own session; only accept historical storage if its JWT issuer matches PROD.
+const candidates=[{s:storage,k:currentNS+P+'session',root:currentNS+P,kind:'0.15' },...(token?[{s:tab,k:transient+P+'session',root:transient+P,kind:'0.15 transitoire'}]:[]),{s:token?tab:storage,k:ns+L+'session',root:ns+L,kind:'0.14.6'}];
+const legacyOnly=true;
+let src=null,sess=null;for(const c of candidates.filter(c=>!legacyOnly||c.kind==='0.14.6')){const raw=c.s.getItem(c.k);if(raw===null)continue;const s=parse(raw);if(TMTMigration.projectSession(s,BASE)){src=c;sess=s;break;}if(c.kind!=='0.14.6')throw Error('Session PROD non vérifiable');}
+check(src,legacyOnly?'Aucune session historique 0.14.6 PROD compatible disponible. Aucun remplacement effectué.':'Aucune session PROD disponible. Ouvre TMT PROD, connecte-toi puis reviens ici.');
+check(claims(sess).exp>Date.now()/1000+120,'Jeton trop proche de l’expiration. Actualise TMT PROD puis relance.');
+const account=sess.user.id;check(uuid(account),'Identité invalide');report('OK — Session PROD identifiée ('+src.kind+')');
+const names=[src.root+'queue:'+account,src.root+'context:'+account,src.root+'tournament-contexts:'+account];const pairRoot=src.root+'pairing09:'+account+':';for(let i=0;i<src.s.length;i++){const k=src.s.key(i);if(k?.startsWith(pairRoot))names.push(k);}const keys=[src.k,...new Set(names)];const before=new Map(keys.map(k=>[k,src.s.getItem(k)]));
+const originalQueue=parse(before.get(src.root+'queue:'+account))??{};check(TMTRecovery.validQueue(originalQueue),'File locale incompatible avec le format de migration');
+const memEntries=[[ns+L+'session',JSON.stringify({user:sess.user,access_token:sess.access_token,expires_at:claims(sess).exp})]];for(const [k,v] of before){if(k!==src.k&&v!==null)memEntries.push([ns+L+k.slice(src.root.length),v]);}
+const memory=mem(token?[]:memEntries),tabMemory=mem(token?memEntries:[]);let calls=0,server=null,identity=null,demo=null,simulatedDemoCalls=0;
+const lockProxy={request:(key,fn)=>locks.request(D+key,fn)};
+const request=async(path,{method='GET',token:access,body}={})=>{
+ if(path==='/rest/v1/rpc/tmt_demo_open_v14'){
+  // Deliberately never invoke this mutating RPC. A known existing demo is checked via actual RLS reads.
+  check(method==='POST'&&demo&&body?.p_token===token,'Ouverture de démo non autorisée dans la recette');simulatedDemoCalls++;return demo;
+ }
+ const u=new URL(BASE+path);check(u.origin===BASE&&method==='GET'&&access===sess.access_token,'Requête non autorisée');check(u.pathname==='/auth/v1/user'||allowed.some(x=>u.pathname==='/rest/v1/'+x),'Route non autorisée');calls++;
+ const r=await fetcher(u.href,{method:'GET',headers:{apikey:KEY,Authorization:'Bearer '+access},cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+ check(r.ok,'Lecture Supabase refusée (HTTP '+r.status+')');const j=await r.json();if(u.pathname==='/auth/v1/user'){check(j?.id===account,'Identité Supabase divergente');identity=j;report('OK — Identité confirmée par Supabase réel');}return j;
+};
+const loadSnapshot=async(access)=>{server=await snapshot(request,access);check(server.admin||server.members.some(x=>x.user_id===account),'Aucun droit participant confirmé');report('OK — Lecture réelle des tables et RPC RLS ('+(server.admin?'administrateur':'participant')+')');
+ if(token){check(identity?.is_anonymous===true&&!server.admin,'Session de démonstration non confirmée');const c=parse(before.get(src.root+'context:'+account));const t=server.tournaments.find(x=>x.id===c?.t&&x.demo_number!=null);check(t&&server.members.some(x=>x.user_id===account&&x.team_id===c.team&&x.role==='captain'),'Instance de démonstration absente ou révoquée');const away=server.teams.find(x=>x.tournament_id===t.id&&x.id!==c.team);check(away,'Adversaire de démonstration introuvable');demo={tournament_id:t.id,team_id:c.team,away_id:away.id};report('OK — Instance démo existante confirmée par lectures RLS ; ouverture RPC simulée');}
+ return server;};
+const input={base:BASE,prefix:D,storage:memory,tabStorage:tabMemory,demoToken:token,hostOK:true,online:true,locks:lockProxy,request,loadSnapshot,recovery:TMTRecovery};
+const result=await TMTMigration.run(input);check(result.state==='migrated','Migration en mémoire non exécutée');const dest=token?D+'demo:'+hash+':':'';const recovered=parse(memory.getItem(dest+D+'session'));check(recovered?.user?.id===account,'Identité modifiée');report('OK — Migration du code réel en mémoire, identité conservée');
+check(JSON.stringify(parse(memory.getItem(dest+D+'queue:'+account)))===JSON.stringify(originalQueue),'File modifiée');report('OK — File locale conservée ('+result.queued+' saisie(s))');
+report('INFO — Contextes / appariements non importés : '+result.skipped+' ; aucune donnée originale supprimée');
+// Explain the exact items omitted by plan(), never print identifiers or game data.
+const reasons={};const add=k=>{reasons[k]=(reasons[k]||0)+1;};
+function contextReason(c){
+ if(!c||typeof c!=='object'||Array.isArray(c))return 'CONTEXTE_FORMAT';
+ if(c.t===''||c.t==null)return 'CONTEXTE_SANS_TOURNOI';
+ if(!uuid(c.t))return 'CONTEXTE_FORMAT';
+ if(!server.tournaments.some(t=>t.id===c.t)||(demo&&demo.tournament_id!==c.t))return 'TOURNOI_NON_VISIBLE';
+ if(!c.team)return 'CONTEXTE_EQUIPE_ABSENTE_OU_INCOHERENTE';
+ if(!uuid(c.team)||!server.teams.some(t=>t.id===c.team&&t.tournament_id===c.t))return 'EQUIPE_NON_VISIBLE_OU_INCOHERENTE';
+ if(!(server.admin&&!demo)&&(!server.members.some(m=>m.user_id===account&&m.team_id===c.team)||(demo&&demo.team_id!==c.team)))return 'DROITS_EQUIPE_NON_CONFIRMES';
+ if(c.r!==undefined&&c.r!==''&&!server.rounds.some(r=>r.tournament_id===c.t&&r.round_number===Number(c.r)))return 'RONDE_NON_VISIBLE';
+ if(c.away&&(!uuid(c.away)||c.away===c.team||!server.teams.some(t=>t.id===c.away&&t.tournament_id===c.t)))return 'ADVERSAIRE_NON_VISIBLE_OU_INCOHERENT';
+ return 'CONTEXTE_INCOMPATIBLE';
+}
+const c=parse(before.get(src.root+'context:'+account));if(c&&!TMTMigration.validContext(c,server,account,demo))add(contextReason(c));
+const recent=parse(before.get(src.root+'tournament-contexts:'+account));if(recent)for(const [k,v] of Object.entries(recent)){if(k!==v?.t)add('CONTEXTE_CLE_INCOHERENTE');else if(!TMTMigration.validContext(v,server,account,demo))add(contextReason(v));}
+for(const [k,v] of before){if(!k.startsWith(pairRoot)||v===null)continue;const id=k.slice(pairRoot.length),match=server.matches.find(m=>m.id===id);if(!uuid(id)||!TMTMigration.validPairing(parse(v),match,server,account,demo)){
+ if(!uuid(id))add('APPARIEMENT_CLE_INVALIDE');else if(!match)add('RENCONTRE_NON_VISIBLE');else if(!server.members.some(m=>m.team_id===match.own_team_id&&m.user_id===account&&m.role==='captain'))add('DROITS_CAPITAINE_NON_CONFIRMES');else add('APPARIEMENT_INCOMPATIBLE_OU_HORS_PERIMETRE');
+}}
+check(Object.values(reasons).reduce((a,b)=>a+b,0)===result.skipped,'Diagnostic des exclusions divergent');for(const [k,v] of Object.entries(reasons))report('INFO — '+k+' : '+v);
+const roles=new Set(server.members.filter(m=>m.user_id===account).map(m=>m.role));const role=server.admin?'admin':roles.has('captain')&&roles.has('player')?'captain+player':roles.has('captain')?'captain':roles.has('player')?'player':'participant';
+report('INFO — Rôle réel : '+role+' ; identité anonyme : '+(identity?.is_anonymous===true?'oui':'non'));
+
+const n=calls;check((await TMTMigration.run(input)).state==='existing'&&calls===n,'Idempotence non confirmée');report('OK — Seconde migration sans requête supplémentaire');
+check(keys.every(k=>src.s.getItem(k)===before.get(k)),'Stockage source modifié pendant le test (autre onglet possible)');report('OK — Stockage source inchangé');report('OK — '+calls+' requêtes GET Supabase ; aucune écriture ni renouvellement de jeton');
+return {mode:token?'demo':'classic',role,source:src.kind,calls,simulatedDemoCalls,queued:result.queued,skipped:result.skipped,reasons};
+}
+window.TMTLiveRehearsal=Object.freeze({run});
+if(typeof document!=='undefined')document.getElementById('run').onclick=async()=>{const b=document.getElementById('run'),o=document.getElementById('log');b.disabled=true;o.textContent='';const report=x=>o.textContent+=x+'\n';try{const r=await run({storage:localStorage,tab:sessionStorage,location,fetcher:fetch,locks:navigator.locks,online:navigator.onLine,report});report('\nRÉUSSI — '+('session '+r.role)+(r.mode==='demo'?' / démo':'')+' ; source '+r.source);report('Limites : migration en mémoire ; renouvellement, écriture serveur, IndexedDB de production et retour global non testés.');if(r.mode==='demo')report('RPC d’ouverture de démo simulée, aucune nouvelle instance créée.');}catch(e){report('\nNON CONCLUANT — '+(e instanceof Error&&/^(Page réservée|Connexion Internet|Web Locks|Lien de démo|Aucune session|Jeton trop|Session PROD|File locale|Lecture Supabase|Aucun droit|Instance de démonstration|Stockage source|Volume de lecture)/.test(e.message)?e.message:'Contrôle de migration ou lecture interrompu. Aucune écriture effectuée.'));}finally{b.disabled=false;}};
+})();
+</script></body></html>
