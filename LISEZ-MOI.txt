@@ -1,1 +1,5 @@
-CANDIDAT PRIVE — NON DEPLOYABLE. Migration automatique intégrée, rollback non homologué. Le chemin GitHub PROD est déduit du nom du ZIP et doit être confirmé. Aucun SQL à modifier.
+TMT — Version Beta 0.15 — PROD exclusivement
+Candidat cumulatif A09–A11r2. Ne déployer qu’après validation visuelle A11r2 en PREPROD.
+Déployer à la racine de TMT-TeamMatchupTool. Aucun SQL à modifier.
+Ne pas effacer le stockage navigateur. Retour arrière global vers 0.14.6 non homologué.
+Recette post-déploiement PROD requise.

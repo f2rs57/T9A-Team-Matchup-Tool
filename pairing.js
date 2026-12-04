@@ -1,14 +1,16 @@
 /* Pairing board: local captain workflow, separate from synchronized estimates. */
 (function(){'use strict';
 const dlg=$('pairingDialog'),open=$('openPairing');
-let active=null,serial=0,rec=null,recKey='',decisionKey='',recError='',loading=false,confirming=false,matrixHolding=false,renderPending=false,retryAfter=0,adviceWorker=null,adviceTimer=null;
+let active=null,serial=0,rec=null,recKey='',decisionKey='',recError='',loading=false,confirming=false,matrixHolding=false,renderPending=false,retryAfter=0,adviceWorker=null,adviceTimer=null,workerBusy=false;
+const adviceCache=new Map();
 const engineURL=(()=>{try{const u=new URL('pairing-engine.js',document.currentScript.src);u.search=new URL(document.currentScript.src).search;return u.href;}catch{return null;}})();
-function cancelAdvice(){if(adviceWorker){adviceWorker.terminate();adviceWorker=null;}clearTimeout(adviceTimer);adviceTimer=null;}
+function clearAdviceTimer(){clearTimeout(adviceTimer);adviceTimer=null;}
+function cancelAdvice(){if(adviceWorker){adviceWorker.terminate();adviceWorker=null;}workerBusy=false;clearAdviceTimer();}
 const clone=x=>JSON.parse(JSON.stringify(x));
 const name=p=>p?.nickname||p?.name||'—';
 const fresh=()=>({phase:'def',d:null,e:null,ours:[],theirs:[],x:null,y:null,matches:[]});
 function getContext(){const m=match(),w=who();if(!m||w?.role!=='captain'||!pairingEnabled())return null;const own=roster(context.team),away=roster(context.away);return {m,own,away,n:own.length,ownName:teams().find(t=>t.id===context.team)?.name||TMTI18n.t("Équipe"),awayName:teams().find(t=>t.id===context.away)?.name||TMTI18n.t("Équipe adverse"),key:prefix+'pairing09:'+session.user.id+':'+m.id};}
-function stop(){dlg.style.removeProperty('min-height');cancelAdvice();clearSelectionToast();matrixHolding=false;renderPending=false;serial++;recKey='';decisionKey='';rec=null;loading=false;retryAfter=0;active=null;dlg.hidden=true;dlg.replaceChildren();}
+function stop(){dlg.style.removeProperty('min-height');cancelAdvice();adviceCache.clear();clearSelectionToast();matrixHolding=false;renderPending=false;serial++;recKey='';decisionKey='';rec=null;loading=false;retryAfter=0;active=null;dlg.hidden=true;dlg.replaceChildren();}
 function isOpen(){return !dlg.hidden&&!!active;}
 function close(){stop();if(inWorkspace()&&workspaceTab==='pairing')selectWorkspaceTab('summary');}
 function refresh(){const c=getContext(),workspace=inWorkspace();open.hidden=workspace||matrixMode||!pairingEnabled();open.disabled=!c;
@@ -19,9 +21,9 @@ function refresh(){const c=getContext(),workspace=inWorkspace();open.hidden=work
  if(!active||c.key!==active.key||JSON.stringify([c.own.map(p=>p.id),c.away.map(p=>p.id)])!==JSON.stringify([active.own.map(p=>p.id),active.away.map(p=>p.id)])){stop();if(wants)launch();return;}
  active.own=c.own;active.away=c.away;updateAdvice();}
 function persist(){try{write(active.key,{version:1,rosters:[active.own.map(p=>p.id),active.away.map(p=>p.id)],strategy:active.strategy,state:active.state,history:active.history});return true;}catch{active.storageError=TMTI18n.t("Stockage local indisponible : les décisions ne sont pas sauvegardées.");return false;}}
-function launch(){const c=getContext();if(!c)return;cancelAdvice();serial++;warnedPlayers.clear();active={...c,strategy:'global',state:fresh(),history:[],storageError:''};let saved=read(c.key,null);if(saved?.version===1&&JSON.stringify(saved.rosters)===JSON.stringify([c.own.map(p=>p.id),c.away.map(p=>p.id)])&&['defensive','global','balanced','high'].includes(saved.strategy)&&['def','offer','accept','done'].includes(saved.state?.phase)&&Array.isArray(saved.history)){active.strategy=saved.strategy==='defensive'?'global':saved.strategy;active.state=saved.state;active.history=saved.history;}rec=null;recKey='';decisionKey='';recError='';confirming=false;dlg.hidden=false;render();updateAdvice();scheduleBoardLayout();}
+function launch(){const c=getContext();if(!c)return;cancelAdvice();adviceCache.clear();serial++;warnedPlayers.clear();active={...c,strategy:'global',state:fresh(),history:[],storageError:''};let saved=read(c.key,null);if(saved?.version===1&&JSON.stringify(saved.rosters)===JSON.stringify([c.own.map(p=>p.id),c.away.map(p=>p.id)])&&['defensive','global','balanced','high'].includes(saved.strategy)&&['def','offer','accept','done'].includes(saved.state?.phase)&&Array.isArray(saved.history)){active.strategy=saved.strategy==='defensive'?'global':saved.strategy;active.state=saved.state;active.history=saved.history;}rec=null;recKey='';decisionKey='';recError='';confirming=false;dlg.hidden=false;updateAdvice(true);scheduleBoardLayout();}
 function snapshot(){active.history.push(clone(active.state));}
-function previous(){if(!active.history.length)return;warnedPlayers.clear();clearSelectionToast();active.state=active.history.pop();persist();render();updateAdvice();}
+function previous(){if(!active.history.length)return;warnedPlayers.clear();clearSelectionToast();active.state=active.history.pop();persist();updateAdvice(true);}
 function remaining(side){return active[side].map((p,i)=>i).filter(i=>!active.state.matches.some(m=>m[side==='own'?0:1]===i));}
 function score(i,j){return value(active.m.id,active.own[i].id,active.away[j].id);}
 function matrix(){return active.own.map((p,i)=>active.away.map((q,j)=>labels.indexOf(score(i,j)))).map(r=>r.map(v=>v<0?null:estimateMidpoints[v]));}
@@ -29,23 +31,24 @@ function matrix(){return active.own.map((p,i)=>active.away.map((q,j)=>labels.ind
 function adviceSnapshot(s){const out={phase:s.phase,matches:s.matches.map(m=>m.slice())};if(s.phase==='offer'||s.phase==='accept'){out.d=s.d;out.e=s.e;}if(s.phase==='accept'){out.ours=s.ours.slice();out.theirs=s.theirs.slice();}return out;}
 function adviceDecisionKey(){return JSON.stringify([active.key,active.strategy,adviceSnapshot(active.state)]);}
 function currentAdvice(){return !loading&&!recError&&rec?.phase===active.state.phase&&decisionKey===adviceDecisionKey()?rec:null;}
-function updateAdvice(){if(!active||!isOpen())return;const s=active.state,mat=matrix(),n=active.n;
+function updateAdvice(forceRender=false){if(!active||!isOpen())return;const s=active.state,mat=matrix(),n=active.n;
  const dk=adviceDecisionKey();
  const k=JSON.stringify([dk,mat]);
- if(k===recKey&&(!retryAfter||Date.now()<retryAfter))return;
- cancelAdvice();recKey=k;decisionKey=dk;rec=null;recError='';loading=false;retryAfter=0;const id=++serial;
+ if(k===recKey&&(!retryAfter||Date.now()<retryAfter)){if(forceRender)render();return;}
+ if(workerBusy)cancelAdvice();recKey=k;decisionKey=dk;rec=null;recError='';loading=false;retryAfter=0;const id=++serial;
  if(s.phase==='done'||n!==active.away.length||![4,5,6,8].includes(n)){render();return;}
  const missing=remaining('own').flatMap(i=>remaining('away').map(j=>mat[i][j])).filter(v=>v===null).length;
  if(missing){recError=missing+TMTI18n.t(" estimation(s) manquante(s) ou hors fourchette dans les joueurs restants. Suivi manuel possible ; aucune recommandation calculée.");render();return;}
  const snapshot=adviceSnapshot(s),strategy=active.strategy;
+ if(adviceCache.has(k)){const cached=adviceCache.get(k);adviceCache.delete(k);adviceCache.set(k,cached);rec=cached;render();return;}
  loading=true;render();
- function finish(result){if(id!==serial||!isOpen())return;cancelAdvice();loading=false;if(result){rec={...result,phase:snapshot.phase};}else{recError=TMTI18n.t("Calcul local indisponible. Le suivi manuel reste possible.");retryAfter=Date.now()+15000;}render();}
+ function finish(result){if(id!==serial||!isOpen())return;clearAdviceTimer();workerBusy=false;loading=false;if(result){rec={...result,phase:snapshot.phase};adviceCache.set(k,rec);if(adviceCache.size>24)adviceCache.delete(adviceCache.keys().next().value);}else{cancelAdvice();recError=TMTI18n.t("Calcul local indisponible. Le suivi manuel reste possible.");retryAfter=Date.now()+15000;}if(!refreshAdviceInPlace())render();}
  function mainThread(){try{finish(window.TMTLocalPairing.calculate(mat,strategy,snapshot));}catch{finish(null);}}
  // Keep 8-player computation off the UI thread when a Worker can start.
  if(engineURL&&typeof Worker==='function'){
-   try{const worker=new Worker(engineURL);adviceWorker=worker;
-     worker.onmessage=e=>{if(id===serial&&adviceWorker===worker)finish(e.data?.result||null);};
-     worker.onerror=e=>{e.preventDefault();if(id===serial&&adviceWorker===worker){cancelAdvice();mainThread();}};
+   try{const worker=adviceWorker||new Worker(engineURL);adviceWorker=worker;workerBusy=true;
+     worker.onmessage=e=>{if(id===serial&&adviceWorker===worker&&workerBusy)finish(e.data?.result||null);};
+     worker.onerror=e=>{e.preventDefault();if(id===serial&&adviceWorker===worker&&workerBusy){cancelAdvice();mainThread();}};
      adviceTimer=setTimeout(()=>{if(id===serial&&adviceWorker===worker)finish(null);},30000);
      worker.postMessage({matrix:mat,strategy,state:snapshot});return;
    }catch{cancelAdvice();}
@@ -58,10 +61,45 @@ function select(side,i){if(matrixHolding)return;const s=active.state,mine=side==
  if(s.phase==='def'){const k=mine?'d':'e';s[k]=s[k]===i?null:i;selected=s[k]===i;}
  else if(s.phase==='offer'){const arr=mine?s.ours:s.theirs;const k=arr.indexOf(i);if(k>=0)arr.splice(k,1);else if(arr.length<2){arr.push(i);selected=true;}}
  else if(s.phase==='accept'){const k=mine?'x':'y';s[k]=s[k]===i?null:i;selected=s[k]===i;}
- clearSelectionToast();if(selected)notifySelection(side,i);persist();render();}
+ clearSelectionToast();if(selected)notifySelection(side,i);persist();render(true);}
 function eligible(side,i){const s=active.state,mine=side==='own';if(!remaining(side).includes(i))return false;if(s.phase==='def')return true;if(s.phase==='offer')return i!==(mine?s.d:s.e)&&((mine?s.ours:s.theirs).length<2||(mine?s.ours:s.theirs).includes(i));if(s.phase==='accept')return (mine?s.ours:s.theirs).includes(i);return false;}
 function isRecommended(side,i){const a=currentAdvice(),phase=active.state.phase;if(!a||phase==='done')return false;const source=phase==='accept'?'away':'own';return side===source&&(phase==='offer'?a[side]:(a.equivalentChoices||a[side]))?.includes(i);}
-function card(side,i,central=false){const s=active.state,p=active[side][i],mine=side==='own',sel=i===(mine?s.d:s.e)||(s.phase==='offer'&&(mine?s.ours:s.theirs).includes(i))||(s.phase==='accept'&&i===(mine?s.x:s.y));const suggested=isRecommended(side,i);const b=button('',()=>select(side,i),'p-card'+(sel||central?' selected':'')+(suggested?' recommended':''));const code=factionCodes[p.faction]||'?';b.dataset.faction=code;b.style.setProperty('--faction-tint',factionTints[code]||'#ede9df');const nick=playerNameNode(p,'span','p-name');nick.dataset.armyPlayer=p.id;nick.dataset.nickname=nick.title;nick.title='';nick.querySelector('.captain-star')?.removeAttribute('title');b.append(el('span',null,'p-aura'),nick,iconFor(p),el('span',factionLabel(p.faction),'p-code'));b.disabled=central&&!eligible(side,i);if(!central&&!eligible(side,i))b.setAttribute('aria-disabled','true');if(central&&!b.disabled){b.classList.add('p-central-action');}b.setAttribute('aria-pressed',String(sel));b.setAttribute('aria-label',name(p)+' · '+factionLabel(p.faction)+(suggested?TMTI18n.t(" · Recommandé"):'')+(sel?TMTI18n.t(" · Sélectionné"):''));b.title=name(p)+' · '+factionLabel(p.faction)+(central&&!b.disabled?' · '+(sel?TMTI18n.t("Cliquer pour retirer cette sélection"):TMTI18n.t("Cliquer pour retenir cet attaquant")):'');return b;}
+// A11r2 — apply the completed advice to the existing card nodes. Do not rebuild
+// the board (or restart its layout fitter) merely to add a visual recommendation.
+function prepareReveal(){
+ const advice=currentAdvice();
+ if(active.revealAdvice!==advice){active.revealAdvice=advice;active.revealAt=advice?performance.now():null;}
+ active.revealElapsed=advice?Math.max(0,performance.now()-active.revealAt):1000;
+}
+function setCardReveal(b,suggested){
+ b.classList.toggle('recommended',suggested);
+ if(!suggested){b.classList.remove('a11-reveal');b.style.removeProperty('--a11-delay');return;}
+ if(active.revealElapsed>=1000||typeof CSS==='undefined'||typeof CSS.registerProperty!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(b.classList.contains('a11-reveal'))return;
+ b.style.setProperty('--a11-delay',(-active.revealElapsed)+'ms');b.classList.add('a11-reveal');
+ b.addEventListener('animationend',e=>{if(e.target===b&&e.animationName==='a11-reveal'){b.classList.remove('a11-reveal');b.style.removeProperty('--a11-delay');}});
+}
+function refreshAdviceInPlace(){
+ if(matrixHolding){renderPending=true;return true;}
+ const board=dlg.querySelector('.p-active-board'),hints=board?.querySelector('.p-decision-hints');
+ if(!hints||dlg.dataset.phase!==active.state.phase)return false;
+ const before=hints.offsetHeight;
+ active.hintHeight=Math.max(active.hintHeight||0,before);board.style.setProperty('--advice-reserve',active.hintHeight+'px');
+ const old=hints.querySelector('.p-pool-advice'),tmp=document.createDocumentFragment();
+ recommendationNote(tmp,active.state.phase==='accept'?'away':'own');
+ if(old)old.replaceWith(tmp);else hints.prepend(tmp);
+ prepareReveal();
+ for(const b of board.querySelectorAll('.p-card[data-pairing-side]')){
+   const side=b.dataset.pairingSide,i=Number(b.dataset.pairingIndex),p=active[side][i],suggested=isRecommended(side,i);
+   setCardReveal(b,suggested);
+   b.setAttribute('aria-label',name(p)+' · '+factionLabel(p.faction)+(suggested?TMTI18n.t(" · Recommandé"):'')+(b.getAttribute('aria-pressed')==='true'?TMTI18n.t(" · Sélectionné"):''));
+ }
+ // Exception: an unusually long recommendation must remain completely visible.
+ // Do not impose a fixed height or reintroduce an internal scrollbar.
+ if(hints.offsetHeight>before+1){active.hintHeight=Math.max(active.hintHeight,hints.offsetHeight);board.style.setProperty('--advice-reserve',active.hintHeight+'px');scheduleBoardLayout();}
+ return true;
+}
+function card(side,i,central=false){const s=active.state,p=active[side][i],mine=side==='own',sel=i===(mine?s.d:s.e)||(s.phase==='offer'&&(mine?s.ours:s.theirs).includes(i))||(s.phase==='accept'&&i===(mine?s.x:s.y));const suggested=isRecommended(side,i);const b=button('',()=>select(side,i),'p-card'+(sel||central?' selected':'')+(suggested?' recommended':''));b.dataset.pairingSide=side;b.dataset.pairingIndex=String(i);setCardReveal(b,suggested);const code=factionCodes[p.faction]||'?';b.dataset.faction=code;b.style.setProperty('--faction-tint',factionTints[code]||'#ede9df');const nick=playerNameNode(p,'span','p-name');nick.dataset.armyPlayer=p.id;nick.dataset.nickname=nick.title;nick.title='';nick.querySelector('.captain-star')?.removeAttribute('title');b.append(el('span',null,'p-aura'),nick,iconFor(p),el('span',factionLabel(p.faction),'p-code'));b.disabled=central&&!eligible(side,i);if(!central&&!eligible(side,i))b.setAttribute('aria-disabled','true');if(central&&!b.disabled){b.classList.add('p-central-action');}b.setAttribute('aria-pressed',String(sel));b.setAttribute('aria-label',name(p)+' · '+factionLabel(p.faction)+(suggested?TMTI18n.t(" · Recommandé"):'')+(sel?TMTI18n.t(" · Sélectionné"):''));b.title=name(p)+' · '+factionLabel(p.faction)+(central&&!b.disabled?' · '+(sel?TMTI18n.t("Cliquer pour retirer cette sélection"):TMTI18n.t("Cliquer pour retenir cet attaquant")):'');return b;}
 function slot(label){const box=el('div',null,'p-slot');box.append(el('b','+'),el('span',label));return box;}
 function pool(side){const box=el('div',null,'p-pool '+side),a=remaining(side);const cards=el('div',null,'p-cards');cards.dataset.count=a.length;cards.style.setProperty("--pool-count",String(a.length));for(const i of a)cards.append(card(side,i));box.append(cards);return box;}
 function lane(attackSide) {
@@ -119,7 +157,23 @@ function recommendationNote(pool,side){
  const s=active.state,source=s.phase==='accept'?'away':'own';
  if(side!==source)return;
  if(loading||decisionKey!==adviceDecisionKey()||recError){
-   pool.append(el('p',loading||decisionKey!==adviceDecisionKey()?TMTI18n.t("Calcul de la suggestion…"):recError,'p-pool-advice'));return;
+   if(!loading){pool.append(el('p',decisionKey!==adviceDecisionKey()?TMTI18n.t("Calcul de la suggestion…"):recError,'p-pool-advice'));return;}
+   // Reserve enough real text lines before the solver returns. The sizing text
+   // is invisible and never exposed to assistive technology or the engine.
+   const indices=s.phase==='accept'?s.theirs:remaining(source).filter(i=>s.phase!=='offer'||i!==s.d);
+   const candidates=indices.map(i=>name(active[source][i])).sort((a,b)=>b.length-a.length);
+   const longest=candidates[0]||'—',other=candidates[1]||longest;
+   const title=s.phase==='def'?TMTI18n.t("Défenseur conseillé : ")+longest:s.phase==='offer'?TMTI18n.t("Attaquants conseillés : ")+longest+' + '+other:TMTI18n.t("Attaquant adverse à retenir : ")+longest;
+   const against=s.phase==='def'?'':TMTI18n.t("Contre ")+name(s.phase==='offer'?active.away[s.e]:active.own[s.d])+(s.phase==='offer'?' : 17-20 / 17-20. ':' : 17-20. ');
+   const detail=comparisonText({recommended:159.5,alternative:158.5});
+   const alt=TMTI18n.t(" Alternative : ")+longest+(s.phase==='offer'?' + '+other:'')+'.';
+   const tie=s.phase==='offer'?alt:' '+TMTI18n.t("Choix équivalents : ")+candidates.join(' / ')+'.';
+   const note=el('div',null,'p-pool-advice a11-loading-note');
+   const reserve=el('div',null,'a11-loading-reserve');reserve.setAttribute('aria-hidden','true');
+   // Measure both plausible shapes separately. Never reserve a fictional long
+   // comparison plus the full tie list (those cannot occur together).
+   for(const text of [against+detail+alt,against+comparisonText({recommended:10,alternative:10})+tie]){const sample=el('div');sample.append(el('strong','✧ '+title),el('span',text));reserve.append(sample);}
+   const status=el('p',TMTI18n.t("Calcul de la suggestion…"),'a11-loading-label');status.setAttribute('role','status');note.append(reserve,status);pool.append(note);return;
  }
  const advice=currentAdvice();if(!advice)return;
  const own=advice.own||[],away=advice.away||[],comparison=advice.comparison;
@@ -185,9 +239,9 @@ function notifySelection(side,i){
 
 function confirmRound(){const s=active.state,add=PairingRules.resolve(active.n,s);const lines=add.map(([i,j])=>name(active.own[i])+TMTI18n.t(" contre ")+name(active.away[j])+' · '+(score(i,j)||'…'));const left=active.n-s.matches.length;const explanation=left===3?TMTI18n.t("Les deux attaquants refusés s’affrontent."):left===4?TMTI18n.t("Chaque attaquant refusé affronte le joueur adverse non proposé."):TMTI18n.t("Les attaquants refusés réintègrent le pool pour le cycle suivant.");clearSelectionToast();if(!confirm(TMTI18n.t("Voulez-vous valider l’appariement ?\n\n")+lines.join('\n')+'\n\n'+explanation))return;
  const notifications=add.flatMap(([i,j])=>{const range=score(i,j),kind=bandKind(range);return kind?[{i,kind,confirmed:true,detail:name(active.away[j])+' · '+range+TMTI18n.t(" · Appariement validé")}]:[];});
- snapshot();const matches=[...s.matches,...add];active.state={...fresh(),matches,phase:matches.length===active.n?'done':'def'};persist();render();updateAdvice();showSelectionToast(notifications);
+ snapshot();const matches=[...s.matches,...add];active.state={...fresh(),matches,phase:matches.length===active.n?'done':'def'};persist();updateAdvice(true);showSelectionToast(notifications);
 }
-function validate(){if(matrixHolding||!valid())return;clearSelectionToast();const s=active.state;if(s.phase==='accept'){confirmRound();return;}snapshot();delete s.truckNotice;delete s.basherNotice;s.phase=s.phase==='def'?'offer':'accept';persist();render();updateAdvice();}
+function validate(){if(matrixHolding||!valid())return;clearSelectionToast();const s=active.state;if(s.phase==='accept'){confirmRound();return;}snapshot();delete s.truckNotice;delete s.basherNotice;s.phase=s.phase==='def'?'offer':'accept';persist();updateAdvice(true);}
 function results(){const s=active.state,box=el('details',null,'p-results');box.open=s.phase==='done';box.append(el('summary',s.matches.length+' / '+active.n+TMTI18n.t(" matchs validés")));let lo=0,hi=0,known=0;for(const [i,j] of s.matches){const v=score(i,j),index=labels.indexOf(v),row=el('div',null,'p-result');if(index>=0){lo+=estimateBounds[index][0];hi+=estimateBounds[index][1];known++;}row.append(el('span',name(active.own[i])),el('span',name(active.away[j])),el('span',v||'…',color(v)));box.append(row);}if(s.matches.length)box.append(el('p',known===s.matches.length?TMTI18n.t("Somme des fourchettes : ")+lo+'–'+hi+' / '+(20*active.n):TMTI18n.t("Total non calculable : estimation(s) manquante(s)."),'p-footnote'));return box;}
 function matrixPanel(){const panel=el('aside',null,'p-matrix-panel'),h=el('div',null,'p-matrix-heading');h.append(el('h3',TMTI18n.t("Matrice de l’équipe")),el('span',localDemo?TMTI18n.t("Démonstration · données locales"):online?TMTI18n.t("Synchronisation automatique"):TMTI18n.t("Hors ligne · données locales"),'p-sync'));panel.dataset.size=String(active.n);panel.style.setProperty('--matrix-rows',String(active.own.length+1));panel.append(h,el('p',active.ownName+' / '+active.awayName,'p-footnote'));const wrap=el('div',null,'p-matrix-wrap matrix-scroll'),tbl=el('table',null,'p-matrix');wrap.setAttribute('role','region');wrap.setAttribute('aria-label',TMTI18n.t("Matrice des estimations, adversaires en colonnes"));tbl.setAttribute('aria-label',TMTI18n.t("Matrice de l’équipe — estimations"));tbl.style.setProperty('--cols',active.away.length+1);const header=el('tr');header.append(el('th',''));const a=remaining('own'),b=remaining('away');for(let j=0;j<active.away.length;j++){const th=el('th');th.scope='col';th.append(person(active.away[j]));if(!b.includes(j))th.classList.add('p-paired');header.append(th)}const thead=el('thead');thead.append(header);tbl.append(thead);const body=el('tbody');for(let i=0;i<active.own.length;i++){const tr=el('tr'),th=el('th');th.scope='row';th.append(person(active.own[i]));if(!a.includes(i))th.classList.add('p-paired');tr.append(th);for(let j=0;j<active.away.length;j++){const v=score(i,j),needed=a.includes(i)&&b.includes(j),paired=active.state.matches.some(m=>m[0]===i&&m[1]===j);const td=el('td',v||'…',color(v)|| (v?'legacy':'empty'));if(!needed)td.classList.add('p-paired');if(needed&&!labels.includes(v))td.classList.add('p-missing');markCaptainEstimate(td,active.m.id,active.own[i].id,active.away[j].id);if(paired){td.classList.add('p-confirmed');td.append(el('span','✓','p-matrix-check'))}td.title=name(active.own[i])+' / '+name(active.away[j])+': '+(v||TMTI18n.t("à renseigner"))+(v&&!labels.includes(v)?TMTI18n.t(" (ancienne fourchette)"):'');if(needed&&!paired)wireMissingEstimate(td,active.m,active.own[i],active.away[j]);tr.append(td)}body.append(tr)}tbl.append(body);wrap.append(tbl);panel.append(wrap);panel.append(el('p',TMTI18n.t("Contour rouge : estimation à actualiser. ✓ : match validé. Survole un pseudo pour lire sa liste d’armée, ou clique pour ouvrir la fiche."),'p-footnote'));return panel;}
 let layoutRequest=0;
@@ -393,8 +447,11 @@ function matrixHoldButton(board){const b=button('',null,'p-matrix-hold');b.setAt
  return b;
 }
 window.addEventListener('blur',releaseMatrix);window.addEventListener('resize',releaseMatrix);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseMatrix();});document.addEventListener('keydown',e=>{if(e.key==='Escape')releaseMatrix();});
-function render(){if(!active||!isOpen())return;if(matrixHolding){renderPending=true;return;}const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('.p-matrix-wrap'),matrixScroll=oldWrap?.scrollLeft||0,resultsOpen=dlg.querySelector('.p-results')?.open,guideOpen=dlg.querySelector('.p-demo-guide')?.open;
+function render(reuseMatrix=false){if(!active||!isOpen())return;if(matrixHolding){renderPending=true;return;}
+ prepareReveal();
+const s=active.state,n=active.n,scroll=dlg.scrollTop,oldWrap=dlg.querySelector('.p-matrix-wrap'),matrixScroll=oldWrap?.scrollLeft||0,resultsOpen=dlg.querySelector('.p-results')?.open,guideOpen=dlg.querySelector('.p-demo-guide')?.open;
  const previousBoard=dlg.querySelector('.p-active-board');
+ const retainedMatrix=reuseMatrix?previousBoard?.querySelector('.p-matrix-panel'):null;
  const previousCardWidth=previousBoard?.style.getPropertyValue('--card-width'),previousPhoneCard=previousBoard?.style.getPropertyValue('--phone-card');
  // Preserve the current document position on both desktop and mobile while replacing the board.
  const pageScroll=previousBoard?window.scrollY:null;
@@ -413,7 +470,7 @@ function render(){if(!active||!isOpen())return;if(matrixHolding){renderPending=t
  const centerScroll=previousBoard?.querySelector('.p-center')?.scrollTop||0;
  dlg.dataset.phase=s.phase;dlg.replaceChildren();const head=el('div',null,'p-head');head.append(el('h2',TMTI18n.t("Assistant d’appariement")));if(!inWorkspace())head.append(button(TMTI18n.t("Fermer"),close));const headingRow=el('div',null,'p-heading-row');headingRow.append(head,el('p',inWorkspace()?'':TMTI18n.t("Ronde ")+context.r,'p-summary'));if(inWorkspace()&&s.phase!=='done')headingRow.append(pairingFocusButton());dlg.append(headingRow);
  if(n!==active.away.length||![4,5,6,8].includes(n)){dlg.append(el('p',TMTI18n.t("Format non pris en charge : les équipes doivent avoir chacune 4, 5, 6 ou 8 joueurs."),'warning'));return;}
- const strategies=el('div',null,'p-strategies');strategies.setAttribute('role','radiogroup');strategies.setAttribute('aria-label',TMTI18n.t("Stratégie d’appariement"));const options=[['global',TMTI18n.t("Défensive"),TMTI18n.t("Maximise le score collectif estimé.")],['balanced',TMTI18n.t("Équilibrée"),TMTI18n.t("Privilégie le score collectif et les gros scores (+4 pour 17-20, +2 pour 14-16).")],['high',TMTI18n.t("Offensive"),TMTI18n.t("Privilégie les 17-20, puis les 14-16, puis le total.")]];for(const [v,t,desc] of options){const l=el('label'),r=el('input');r.type='radio';r.name='pairing-strategy';r.value=v;r.checked=active.strategy===v;r.onchange=()=>{active.strategy=v;persist();render();updateAdvice()};l.title=desc;const art=el('span',null,'p-strategy-art');const img=el('img',null,'p-strategy-emblem');img.alt='';img.src='./emblems/strategy-'+v+'.webp?v=0.10.38';art.append(img);const copy=el('span',null,'p-strategy-copy');copy.append(el('span',t,'p-strategy-name'),el('small',desc,'p-strategy-detail'));if(v==='balanced')copy.append(el('em','(A4 approved)','p-strategy-credit'));l.append(r,art,copy);strategies.append(l)}dlg.append(strategies);
+ const strategies=el('div',null,'p-strategies');strategies.setAttribute('role','radiogroup');strategies.setAttribute('aria-label',TMTI18n.t("Stratégie d’appariement"));const options=[['global',TMTI18n.t("Défensive"),TMTI18n.t("Maximise le score collectif estimé.")],['balanced',TMTI18n.t("Équilibrée"),TMTI18n.t("Privilégie le score collectif et les gros scores (+4 pour 17-20, +2 pour 14-16).")],['high',TMTI18n.t("Offensive"),TMTI18n.t("Privilégie les 17-20, puis les 14-16, puis le total.")]];for(const [v,t,desc] of options){const l=el('label'),r=el('input');r.type='radio';r.name='pairing-strategy';r.value=v;r.checked=active.strategy===v;r.onchange=()=>{active.strategy=v;persist();updateAdvice(true)};l.title=desc;const art=el('span',null,'p-strategy-art');const img=el('img',null,'p-strategy-emblem');img.alt='';img.src='./emblems/strategy-'+v+'.webp?v=0.10.38';art.append(img);const copy=el('span',null,'p-strategy-copy');copy.append(el('span',t,'p-strategy-name'),el('small',desc,'p-strategy-detail'));if(v==='balanced')copy.append(el('em','(A4 approved)','p-strategy-credit'));l.append(r,art,copy);strategies.append(l)}dlg.append(strategies);
  if(localDemo){const guide=el('details',null,'demo-guide p-demo-guide');guide.open=!!guideOpen;guide.append(el('summary',TMTI18n.t("Exemple guidé · Choisir les attaquants")));guide.append(el('p',TMTI18n.t("Charge l’exemple guidé dans Estimations, ou renseigne A1 avec les six valeurs suivantes (dans l’ordre de la liste adverse) : 7-9, 7-9, 14-16, 10, 14-16, 14-16.")));const ol=el('ol');for(const line of [TMTI18n.t("Choisis l’une des trois stratégies. A4 doit être recommandé comme défenseur."),TMTI18n.t("Défenseurs : A4 (Team Alpha) et B2 (Team Beta). Valide."),TMTI18n.t("Attaquants Team Alpha : A5 et A6. Attaquants Team Beta : B1 et B5. Valide."),TMTI18n.t("Retenir B1 contre A4 (0-3) et indiquer que Team Beta retient A6. Compare les deux estimations avant de valider.")])ol.append(el('li',line));guide.append(ol,el('small',TMTI18n.t("Scénario fictif calculé par le moteur, pas une recommandation forcée. Si les estimations ou choix changent, le résultat peut changer.")));dlg.append(guide);}
 
 
@@ -423,7 +480,7 @@ function render(){if(!active||!isOpen())return;if(matrixHolding){renderPending=t
    const layout=el('div',null,'p-layout'),center=el('div',null,'p-center');
    const help=s.phase==='def'?TMTI18n.t("Choisis ton défenseur. Indique celui de l’adversaire après sa révélation."):s.phase==='offer'?TMTI18n.t("Propose tes deux attaquants. Renseigne ceux révélés par l’adversaire."):TMTI18n.t("Retiens un attaquant adverse. Renseigne le choix réel de l’adversaire.");
    const bar=decisionBar(help);
-   center.append(lane('away'),lane('own'),bar);layout.append(matrixPanel(),center);
+   center.append(lane('away'),lane('own'),bar);layout.append(retainedMatrix||matrixPanel(),center);
    const edge=el('div',null,'p-team-edge away');edge.append(el('span',active.awayName));if(inWorkspace()){const exit=pairingFocusButton();exit.classList.add('p-focus-exit');const mobileHead=el('div',null,'p-mobile-focus-head');const mobileLogo=el('img',null,'p-mobile-focus-logo');mobileLogo.src='./tmt-logo.webp?v=0.14.0-r3';mobileLogo.alt='TMT';mobileLogo.width=28;mobileLogo.height=28;mobileHead.append(mobileLogo,el('span','Team Matchup Tool'));board.append(mobileHead,exit);}
    board.append(pool('away'),edge,layout,el('div',active.ownName,'p-team-edge own'),pool('own'));syncPairingFocus();
    spacePoolNames(board);

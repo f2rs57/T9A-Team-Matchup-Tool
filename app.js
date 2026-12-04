@@ -131,7 +131,7 @@ const cacheKey=()=>prefix+'cache:'+session?.user?.id,queueKey=()=>prefix+'queue:
 function storeSession(s){session=s;write(sessionKey,s)}
 function loadLocal(){data=read(cacheKey(),null);queue=read(queueKey(),{});context=read(contextKey(),{});if(matrixMode)for(const k of ['t','team','r','away'])if(params.has(k))context[k]=params.get(k);void off02Checkpoint(session?.user?.id)}
 function saveContext(){if(!matrixMode)write(contextKey(),context)}
-function status(){renderDemoBanner();updateFormButtons();conflictStatus();renderIdentity();refreshOff01();$('exportPending').hidden=!session||!!localDemo||matrixMode||(!pendingContext()&&!Object.keys(queue).length&&!recoveryBlocked&&!ctxBlocked);}
+function status(){renderDemoBanner();updateFormButtons();conflictStatus();renderIdentity();refreshOff01();}
 function setProfileIcon(label=TMTI18n.t("Compte")){const b=$('accountToggle');b.innerHTML="<svg class=\"tmt-profile-icon\" viewBox=\"0 0 48 48\" aria-hidden=\"true\" focusable=\"false\"><g fill=\"currentColor\" fill-rule=\"evenodd\"><path d=\"M23 3 Q9 4 11 20 L15 29 L26 33 L33 28 L31 23 L39 17 L35 10 Q31 3 23 3Z M17 18 L33 12 L35 16 L19 22Z\"/><path d=\"M16 32 L23 37 L30 33 L40 35 L46 43 L39 45 H9 L2 43 L8 35Z\"/></g></svg>";b.setAttribute("aria-label",label+TMTI18n.t(" — menu profil"));b.title=label;}
 // OFF01: read-only indicator for existing personal-estimate queue; no new write paths.
 let off01Failed=false, off01Checking=false;
@@ -145,8 +145,21 @@ function off01State({demo,network,backend,flushing,pending,conflict,failed,check
 }
 const off01Labels={local:'Démo locale — aucune synchronisation serveur',offline:'Hors connexion au serveur',error:'Échec ou conflit de synchronisation',sync:'Synchronisation en cours ou en attente',ready:'Connecté et synchronisé'};
 const r02Reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let r02Node=null,r02Mount=null,r02Tip=null,r02Indicator=null,r02Raf=0,r02Pinned=false;
-function hideR02Tip(){r02Pinned=false;if(r02Tip)r02Tip.hidden=true;}
+let r02Node=null,r02Mount=null,r02Tip=null,r02Text=null,r02Indicator=null,r02Raf=0,r02Pinned=false,r02CloseTimer=0;
+function cancelR02Close(){clearTimeout(r02CloseTimer);r02CloseTimer=0;}
+function hideR02Tip(){cancelR02Close();r02Pinned=false;if(r02Tip)r02Tip.hidden=true;r02Node?.setAttribute('aria-expanded','false');}
+function scheduleR02Close(){cancelR02Close();r02CloseTimer=setTimeout(()=>{if(!r02Pinned&&!r02Node?.matches(':hover')&&!r02Tip?.matches(':hover')&&document.activeElement!==r02Node&&!r02Tip?.contains(document.activeElement))hideR02Tip();},250);}
+// A09: retain the original export action, including a recovery fallback when no profile can be shown.
+function updateR02Export(state){
+ const action=$('exportPending'),fallback=$('exportPendingFallback');
+ const available=!!session&&!localDemo&&!matrixMode&&(pendingContext()>0||Object.keys(queue).length>0||recoveryBlocked||ctxBlocked);
+ const inTip=!!state&&!!r02Tip;
+ const target=inTip?r02Tip:fallback;
+ if(action.parentElement!==target)target.append(action);
+ action.hidden=!available||(inTip&&!['sync','offline','error'].includes(state));
+ fallback.hidden=inTip||!available;
+ if(inTip)r02Tip.dataset.action=String(!action.hidden);
+}
 // R02: fixed portal constrained to the visible viewport.
 function positionR02Tip(){
  if(!r02Tip||r02Tip.hidden)return;
@@ -164,22 +177,26 @@ function positionR02Tip(){
  const y=Math.max(T,Math.min(preferred,B-rect.height));
  tip.style.left=(x-rect.left)+'px';tip.style.top=(y-rect.top)+'px';
 }
-function showR02Tip(){if(!r02Node?.isConnected)return;r02Tip.hidden=false;positionR02Tip();}
+function showR02Tip(){cancelR02Close();if(!r02Node?.isConnected)return;r02Tip.hidden=false;r02Node.setAttribute('aria-expanded','true');positionR02Tip();}
 window.addEventListener('resize',positionR02Tip);
 window.addEventListener('scroll',positionR02Tip,{capture:true,passive:true});
 window.visualViewport?.addEventListener('resize',positionR02Tip);
 window.visualViewport?.addEventListener('scroll',positionR02Tip);
 function createR02Node(){
  const b=el('button',null,'r02-status');b.type='button';b.id='r02Status';
- const mount=el('span',null,'r02-glyph'),tip=el('span',null,'r02-tooltip');tip.id='r02StatusTooltip';tip.setAttribute('role','tooltip');tip.hidden=true;
- b.append(mount);b.setAttribute('aria-describedby',tip.id);
+ const mount=el('span',null,'r02-glyph'),tip=el('div',null,'r02-tooltip'),text=el('span');tip.id='r02StatusTooltip';tip.setAttribute('role','group');tip.hidden=true;text.id='r02StatusText';tip.append(text);tip.setAttribute('aria-labelledby',text.id);
+ b.append(mount);b.setAttribute('aria-describedby',text.id);b.setAttribute('aria-controls',tip.id);b.setAttribute('aria-expanded','false');
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showR02Tip();});
- b.addEventListener('pointerleave',()=>{if(!r02Pinned&&document.activeElement!==b)hideR02Tip();});
- b.addEventListener('focus',()=>showR02Tip());b.addEventListener('blur',hideR02Tip);
+ b.addEventListener('pointerleave',scheduleR02Close);
+ tip.addEventListener('pointerenter',cancelR02Close);tip.addEventListener('pointerleave',scheduleR02Close);
+ b.addEventListener('focus',showR02Tip);b.addEventListener('blur',scheduleR02Close);
+ tip.addEventListener('focusin',cancelR02Close);tip.addEventListener('focusout',scheduleR02Close);
  b.addEventListener('click',e=>{e.stopPropagation();if(r02Pinned)hideR02Tip();else{r02Pinned=true;showR02Tip();}});
- b.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();hideR02Tip();}});
- document.addEventListener('pointerdown',e=>{if(!b.contains(e.target))hideR02Tip();});
- r02Node=b;r02Mount=mount;r02Tip=tip;return b;
+ function escape(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(document.activeElement!==b)b.focus();hideR02Tip();}}
+ b.addEventListener('keydown',e=>{escape(e);if(e.key==='Tab'&&!e.shiftKey&&!tip.hidden&&!$('exportPending').hidden){e.preventDefault();$('exportPending').focus();}});
+ tip.addEventListener('keydown',e=>{escape(e);if(e.key==='Tab'&&e.shiftKey&&document.activeElement===$('exportPending')){e.preventDefault();b.focus();}});
+ document.addEventListener('pointerdown',e=>{if(!b.contains(e.target)&&!tip.contains(e.target))hideR02Tip();});
+ r02Node=b;r02Mount=mount;r02Tip=tip;r02Text=text;return b;
 }
 function mountR02(){
  const host=$('profileName');if(!host||$('profileIdentity').hidden||!session)return;
@@ -199,13 +216,13 @@ function paintR02(now){
 }
 function refreshOff01(){
  const refresh=$('refresh');if(refresh){refresh.querySelector('.off01-network')?.remove();refresh.removeAttribute('title');refresh.setAttribute('aria-label',TMTI18n.t('Actualiser'));}
- if(!session||$('profileIdentity').hidden){cancelAnimationFrame(r02Raf);r02Raf=0;r02Indicator=null;hideR02Tip();return;}
+ if(!session||$('profileIdentity').hidden){cancelAnimationFrame(r02Raf);r02Raf=0;r02Indicator=null;hideR02Tip();updateR02Export(null);return;}
  mountR02();if(!r02Node?.isConnected)return;
  const state=off01State({demo:!!localDemo,network:navigator.onLine,backend:online,flushing,pending:Object.keys(queue).length+pendingContext()>0,conflict:conflicts.size+ctxConflicts.size>0,failed:off01Failed||off01QueueReadFailed||recoveryBlocked||ctxBlocked||ctxFailed,checking:off01Checking||recoveryStarting||ctxFlushing});
  const label=TMTI18n.t(off01Labels[state]);
  const count=Object.keys(queue).length+pendingContext();
  const pendingLabel=count>0&&['offline','sync','error'].includes(state)?TMTI18n.t(count===1?'1 saisie en attente de synchronisation.':'{n} saisies en attente de synchronisation.').replace('{n}',new Intl.NumberFormat(TMTI18n.locale).format(count)):'';
- r02Node.dataset.state=state;r02Node.setAttribute('aria-label',label);r02Tip.textContent=[label,pendingLabel,recoveryBlocked?recoveryMessage():''].filter(Boolean).join('\n');positionR02Tip();
+ r02Node.dataset.state=state;r02Node.setAttribute('aria-label',label);r02Text.textContent=[label,pendingLabel,recoveryBlocked?recoveryMessage():''].filter(Boolean).join('\n');updateR02Export(state);positionR02Tip();
  const now=performance.now();if(!r02Indicator)r02Indicator=new R02Motion.Indicator(state,now);else r02Indicator.set(state,now,r02Reduced.matches);
  cancelAnimationFrame(r02Raf);paintR02(now);
 }
@@ -595,7 +612,7 @@ function selectWorkspaceTab(tab){if(!inWorkspace())return;if(['pairing','links']
 const accountToggle=$('accountToggle');
 function closeAccountMenu(){accountToggle.setAttribute('aria-expanded','false');positionR02Tip();}
 accountToggle.onclick=()=>{accountToggle.setAttribute('aria-expanded',String(accountToggle.getAttribute('aria-expanded')!=='true'));positionR02Tip();};
-document.addEventListener('click',e=>{if(!e.target.closest('.header-account')||e.target.closest('#accountActions button'))closeAccountMenu();});
+document.addEventListener('click',e=>{if((!e.target.closest('.header-account')&&!e.target.closest('#r02StatusTooltip'))||e.target.closest('#accountActions button'))closeAccountMenu();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&accountToggle.getAttribute('aria-expanded')==='true'){closeAccountMenu();accountToggle.focus();}});
 function renderWorkspace(w){const enabled=inWorkspace(),captain=enabled&&w?.role==='captain';
  document.body.classList.toggle('team-workspace',enabled);document.body.classList.toggle('captain-workspace',captain);
@@ -871,7 +888,7 @@ window.addEventListener('storage',e=>{if(localDemo){if(e.key===localDemoPrefix()
 window.addEventListener('hashchange',()=>{const next=new URLSearchParams(location.hash.slice(1));if(retiredLocalDemo||dynamicDemo||next.has('sandbox')||localDemo||inviteToken||teamToken||next.get('local')==='1'||next.has('invite')||next.has('join'))location.reload();});
 window.addEventListener('beforeunload',e=>{if(roundDrafts.size){e.preventDefault();e.returnValue='';}});
 window.addEventListener('online',()=>reload());window.addEventListener('offline',()=>{if(localDemo)return;online=false;status();renderConflict();window.PairingUI?.syncStatus()});
-if('serviceWorker' in navigator&&prodHost())navigator.serviceWorker.register('./sw.js?v=0.15.0-prod-mig-candidate-20261204a',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
+if('serviceWorker' in navigator&&prodHost())navigator.serviceWorker.register('./sw.js?v=0.15.0-prod-a09a11r2-20261204',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
 function showRetiredDemo(){demoUnavailable=true;show();for(const id of ['login','app','join','demoBanner','refresh','logout','chooseProfile'])$(id).hidden=true;$('demoUnavailableText').textContent=TMTI18n.t('Ce lien local a été retiré. Utilise un lien de démonstration Supabase. Les données locales existantes sont conservées.');$('demoUnavailableExit').textContent=TMTI18n.t('Quitter la démo');$('demoUnavailableExit').onclick=()=>location.replace(location.pathname+location.search);$('demoUnavailable').hidden=false;}
 // MIG: explicit-token snapshot, no mutable global session during authorization.
 async function migrationSnapshot(accessToken){

@@ -8,6 +8,7 @@ root.PairingRules={resolve};
 (function(root){
 'use strict';
 /* Historical simultaneous pure-action maximin; A08r2 exposes exact ties without conditioning on unrevealed decisions. */
+let lastMemoKey=null,lastMemo=null;
 function solve(matrix,strategy,st){
  const n=matrix.length,full=(1<<n)-1;
  if(![4,5,6,8].includes(n)||matrix.some(r=>r.length!==n||r.some(v=>![1.5,5,8,10,12,15,18.5].includes(v))))throw Error('Matrice incomplète ou format non pris en charge.');
@@ -19,7 +20,9 @@ function solve(matrix,strategy,st){
  const W=matrix.map(r=>r.map(v=>strategy==='high'?v+(v===18.5?10000:v===15?200:0):strategy==='balanced'?v+(v===18.5?4:v===15?2:0):v));
  const ids=Array.from({length:full+1},(_,m)=>Array.from({length:n},(_,i)=>i).filter(i=>m&(1<<i)));
  const pairs=ids.map(a=>a.flatMap((i,k)=>a.slice(k+1).map(j=>[i,j])));
- const memo=new Float64Array((full+1)**2);memo.fill(NaN);
+ const memoKey=JSON.stringify([strategy,matrix]);
+ if(lastMemoKey!==memoKey){lastMemoKey=memoKey;lastMemo=new Float64Array((full+1)**2);lastMemo.fill(NaN);}
+ const memo=lastMemo;
  const bit=i=>1<<i;
  function outcome(a,b,d,e,x,y,ours,theirs){
   const aa=a&~(bit(d)|bit(x)),bb=b&~(bit(e)|bit(y));
@@ -28,10 +31,33 @@ function solve(matrix,strategy,st){
   return v+V(aa,bb);
  }
  function accept(a,b,d,e,ours,theirs,exclude=null){let best=-Infinity,choice=null;for(const y of theirs){if(y===exclude)continue;let worst=Infinity;for(const x of ours)worst=Math.min(worst,outcome(a,b,d,e,x,y,ours,theirs));if(worst>best){best=worst;choice=y}}return [best,choice];}
- function offer(a,b,d,e,exclude=null){let best=-Infinity,choice=null,witness=null;for(const ours of pairs[a&~bit(d)]){if(Array.isArray(exclude)?(ours[0]===exclude[0]&&ours[1]===exclude[1]):ours.includes(exclude))continue;let worst=Infinity,y=null;for(const theirs of pairs[b&~bit(e)]){const result=accept(a,b,d,e,ours,theirs);if(result[0]<worst){worst=result[0];y=result[1];}if(worst<=best)break;}if(worst>best){best=worst;choice=ours;witness=y}}return [best,choice,witness];}
- function defender(a,b,exclude=null){let best=-Infinity,choice=null,witness=null;for(const d of ids[a]){if(d===exclude)continue;let worst=Infinity,branch=null;for(const e of ids[b]){const result=offer(a,b,d,e);if(result[0]<worst){worst=result[0];branch={e,y:result[2]};}if(worst<=best)break;}if(worst>best){best=worst;choice=d;witness=branch}}return [best,choice,witness];}
+ // Cache scores shared by different attacker pairs within a single offer.
+ // With four players remaining, rejected attackers determine two extra matches,
+ // so the shortcut must not be used in that terminal case.
+ function offer(a,b,d,e,exclude=null){
+  let best=-Infinity,choice=null,witness=null;
+  const ao=pairs[a&~bit(d)],bo=pairs[b&~bit(e)];
+  const table=n===8&&ids[a].length>=6?new Float64Array(n*n).fill(NaN):null;
+  function score(x,y){const k=x*n+y;let v=table[k];if(Number.isNaN(v))table[k]=v=W[d][y]+W[x][e]+V(a&~(bit(d)|bit(x)),b&~(bit(e)|bit(y)));return v;}
+  for(const ours of ao){
+   if(Array.isArray(exclude)?(ours[0]===exclude[0]&&ours[1]===exclude[1]):ours.includes(exclude))continue;
+   let worst=Infinity,y=null;
+   for(const theirs of bo){
+    let v,reply;
+    if(table){const x0=ours[0],x1=ours[1],y0=theirs[0],y1=theirs[1];const v0=Math.min(score(x0,y0),score(x1,y0)),v1=Math.min(score(x0,y1),score(x1,y1));if(v1>v0){v=v1;reply=y1;}else{v=v0;reply=y0;}}
+    else{const result=accept(a,b,d,e,ours,theirs);v=result[0];reply=result[1];}
+    if(v<worst){worst=v;y=reply;}if(worst<=best)break;
+   }
+   if(worst>best){best=worst;choice=ours;witness=y;}
+  }
+  return [best,choice,witness];
+ }
+ const rootOffers=new Map();
+ function rootOffer(a,b,d,e){if(a!==rootA||b!==rootB)return offer(a,b,d,e);const k=d*n+e;if(!rootOffers.has(k))rootOffers.set(k,offer(a,b,d,e));return rootOffers.get(k);}
+ function defender(a,b,exclude=null){let best=-Infinity,choice=null,witness=null;for(const d of ids[a]){if(d===exclude)continue;let worst=Infinity,branch=null;for(const e of ids[b]){const result=rootOffer(a,b,d,e);if(result[0]<worst){worst=result[0];branch={e,y:result[2]};}if(worst<=best)break;}if(worst>best){best=worst;choice=d;witness=branch}}return [best,choice,witness];}
  function V(a,b){if(!a)return 0;if(ids[a].length===1)return W[ids[a][0]][ids[b][0]];const k=a*(full+1)+b;if(!Number.isNaN(memo[k]))return memo[k];return memo[k]=defender(a,b)[0];}
  let a=full,b=full;for(const [x,y] of st.matches){a&=~bit(x);b&=~bit(y)}
+ const rootA=a,rootB=b;
  if(st.phase==='done')return {own:[],away:[]};
  let out;
  // Evaluate the strongest alternative excluding the current recommended action.
@@ -49,7 +75,7 @@ function solve(matrix,strategy,st){
  // worst-case utility is strictly below the optimum (not on equality).
  const tiedDefenders=(best,primary)=>ids[a].filter(d=>{
   if(d===primary)return true;
-  for(const e of ids[b])if(offer(a,b,d,e)[0]<best)return false;
+  for(const e of ids[b])if(rootOffer(a,b,d,e)[0]<best)return false;
   return true;
  });
  const tiedOffers=(best,primary)=>pairs[a&~bit(st.d)].filter(ours=>{
