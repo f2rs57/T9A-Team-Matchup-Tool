@@ -731,12 +731,12 @@ html body:not(.invite-mode) main>header .header-account #profileIdentity:not([hi
 html body:not(.invite-mode) main>header .header-account #profileIdentity .profile-text{min-width:0;max-width:100%;height:auto;min-height:var(--header-axis-height,44px);grid-template-rows:minmax(calc(var(--header-axis-height,44px)/2),auto) minmax(calc(var(--header-axis-height,44px)/2),auto);}
 html body:not(.invite-mode) main>header .header-account #profileRole{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;}
 @media (min-width:851px){
- html body:not(.invite-mode) main>header .header-account:has(#exportPending:not([hidden])){max-width:64%;}
  html body:not(.invite-mode) main>header .header-account #profileIdentity:not([hidden]){flex:1 1 auto;}
 }
-/* A01-bis: at tablet widths, stack actions below the identity if export is visible. */
-@media (min-width:701px) and (max-width:850px){
- html body:not(.invite-mode) main>header .header-account:has(#exportPending:not([hidden])){flex-direction:column;align-items:flex-end!important;max-width:58%;}
- html body:not(.invite-mode) main>header .header-account:has(#exportPending:not([hidden])) #profileIdentity:not([hidden]){width:100%;flex:0 0 auto;}
- html body:not(.invite-mode) main>header .header-account:has(#exportPending:not([hidden])) #accountActions{flex-wrap:wrap;justify-content:flex-end;max-width:100%;}
-}
+
+/* A09 — interactive status popover; fixed portal does not participate in header layout. */
+html body>.r02-tooltip{pointer-events:auto;}
+html body>.r02-tooltip #r02StatusText{display:block;}
+html body>.r02-tooltip #exportPending{--tmt-action-max:44px;display:block;box-sizing:border-box;width:100%;margin:7px 0 0;padding:6px 8px;white-space:normal;overflow-wrap:anywhere;font:inherit;line-height:1.3;min-height:44px!important;}
+html body>.r02-tooltip #exportPending[hidden],#exportPendingFallback[hidden],#exportPendingFallback #exportPending[hidden]{display:none!important;}
+#exportPendingFallback{text-align:center;padding:6px 8px;}
