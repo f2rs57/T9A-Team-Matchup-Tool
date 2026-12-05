@@ -1,0 +1,45 @@
+/* A16 — scoped styles; no header, matrix or pairing card rules. */
+#a16GuideButton[hidden]{display:none!important}
+#workspaceRoundBar #a16GuideButton{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;padding:0!important;margin:0!important;border:0!important;border-radius:50%;background:transparent!important;box-shadow:none!important;color:#8f7443;cursor:pointer}
+#a16GuideButton svg{display:block;width:34px;height:34px;overflow:visible}
+/* A16r2 — approved vector book; only its light and pages pulse. */
+#a16GuideButton .a16-ring-track{fill:#efe5cf;stroke:#d7c6a5;stroke-width:3}
+#a16GuideButton .a16-ring-progress{fill:none;stroke:#a9823d;stroke-width:4;stroke-linecap:round;transition:stroke-dasharray 600ms ease,stroke 600ms ease}
+#a16GuideButton .a16-book-light{opacity:0;pointer-events:none}
+#a16GuideButton.a16-complete .a16-ring-progress{stroke:#659343}
+#a16GuideButton.a16-complete .a16-book-light{animation:tmtA16BookLight 2.8s ease-in-out infinite}
+#a16GuideButton.a16-complete .a16-book-pages{animation:tmtA16BookPages 2.8s ease-in-out infinite}
+@keyframes tmtA16BookLight{0%,100%{opacity:.12}50%{opacity:1}}
+@keyframes tmtA16BookPages{0%,100%{fill:#fcf3dc}50%{fill:#fff6b8}}
+@media(prefers-reduced-motion:reduce){#a16GuideButton .a16-ring-progress{transition:none}#a16GuideButton.a16-complete .a16-book-light{animation:none;opacity:.65}#a16GuideButton.a16-complete .a16-book-pages{animation:none;fill:#fff6b8}}
+#a16GuideButton:focus-visible,#a16Guide button:focus-visible,#a16Guide input:focus-visible{outline:2px solid #9c7d41;outline-offset:3px}
+#a16Guide{position:fixed;inset:0;margin:auto!important;box-sizing:border-box;width:min(460px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);height:fit-content;padding:17px 18px 15px;border:1px solid #bca47a;border-radius:12px;background:#faf7ef;color:#40362a;overflow:auto;box-shadow:0 12px 40px #34281735;font-size:14px;line-height:1.35}
+#a16Guide:not([open]){display:none!important}
+#a16Guide::backdrop{background:#30271c60}
+#a16Guide .a16-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#a16Guide h2{margin:0;font:700 24px Georgia,serif;color:#40362a}
+#a16Guide .a16-close,#a16Guide .a16-go{display:grid;place-items:center;flex:0 0 auto;min-width:40px;min-height:40px;padding:0;border:1px solid #d5c4a4;border-radius:7px;background:#f3ecdc;color:#6d5530;font-size:22px;box-shadow:none}
+#a16Guide .a16-subtitle{margin:1px 0 10px;color:#786c58;font-size:13px}
+#a16Guide .a16-progress{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:#6b5b40;font-variant-numeric:tabular-nums}
+#a16Guide progress{flex:1;min-width:0;width:100%;height:8px;appearance:none;border:0;border-radius:8px;background:#e4dac7;color:#83936b;overflow:hidden}
+#a16Guide progress::-webkit-progress-bar{background:#e4dac7;border-radius:8px}
+#a16Guide progress::-webkit-progress-value{background:#83936b;border-radius:8px}
+#a16Guide progress::-moz-progress-bar{background:#83936b;border-radius:8px}
+#a16Guide .a16-steps{display:grid;gap:0;list-style:none;padding:0;margin:0}
+#a16Guide .a16-step{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid #e6dece}
+#a16Guide .a16-next{background:#f4ead6;border-radius:6px;padding-inline:6px}
+#a16Guide .a16-status{display:grid;place-items:center;flex:0 0 23px;height:23px;border:1px solid #ccbea6;border-radius:50%;color:#948672;font-size:17px;line-height:1}
+#a16Guide .a16-done .a16-status{color:#4d7651;border-color:#94ab88;background:#e6eddb}
+#a16Guide .a16-next .a16-status{color:#a17c35;border-color:#bca16b}
+#a16Guide .a16-copy{flex:1;min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:2px}
+#a16Guide .a16-copy strong{font-size:14px;font-weight:650;color:#44372b}
+#a16Guide .a16-copy small{color:#796c58;font-size:12px;line-height:1.3}
+#a16Guide .a16-state{font-size:11px;color:#877964}
+#a16Guide .a16-done .a16-state{color:#4d7651}
+#a16Guide .a16-next .a16-state{color:#89662d;font-weight:650}
+#a16Guide .a16-go{min-width:36px;min-height:36px;font-size:18px;align-self:center}
+#a16Guide .a16-check{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px;cursor:pointer}
+#a16Guide .a16-check input{width:18px;height:18px;min-width:18px;margin:0;accent-color:#83936b}
+#a16Guide .a16-foot{margin:10px 0 0;color:#786c58;font-size:11px;line-height:1.4}
+@media(max-width:700px){#workspaceRoundBar #a16GuideButton{flex-basis:44px;width:44px;height:44px;min-width:44px;min-height:44px}#a16Guide{padding:14px}#a16Guide h2{font-size:22px}#a16Guide .a16-go,#a16Guide .a16-close{min-width:44px;min-height:44px}}
+#a16Guide label.a16-check{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;text-align:left!important}

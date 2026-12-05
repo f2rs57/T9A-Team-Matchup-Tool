@@ -215,6 +215,7 @@ function paintR02(now){
  if(!r02Reduced.matches&&(r02Indicator.transition||['sync','offline'].includes(r02Indicator.state)))r02Raf=requestAnimationFrame(paintR02);
 }
 function refreshOff01(){
+ window.TMTGuide?.refresh();
  const refresh=$('refresh');if(refresh){refresh.querySelector('.off01-network')?.remove();refresh.removeAttribute('title');refresh.setAttribute('aria-label',TMTI18n.t('Actualiser'));}
  if(!session||$('profileIdentity').hidden){cancelAnimationFrame(r02Raf);r02Raf=0;r02Indicator=null;hideR02Tip();updateR02Export(null);return;}
  mountR02();if(!r02Node?.isConnected)return;
@@ -888,7 +889,7 @@ window.addEventListener('storage',e=>{if(localDemo){if(e.key===localDemoPrefix()
 window.addEventListener('hashchange',()=>{const next=new URLSearchParams(location.hash.slice(1));if(retiredLocalDemo||dynamicDemo||next.has('sandbox')||localDemo||inviteToken||teamToken||next.get('local')==='1'||next.has('invite')||next.has('join'))location.reload();});
 window.addEventListener('beforeunload',e=>{if(roundDrafts.size){e.preventDefault();e.returnValue='';}});
 window.addEventListener('online',()=>reload());window.addEventListener('offline',()=>{if(localDemo)return;online=false;status();renderConflict();window.PairingUI?.syncStatus()});
-if('serviceWorker' in navigator&&prodHost())navigator.serviceWorker.register('./sw.js?v=0.15.0-prod-a09a11r3-20261204-label1',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
+if('serviceWorker' in navigator&&prodHost())navigator.serviceWorker.register('./sw.js?v=0.15.0-prod-20261205-a16r2',{updateViaCache:'none'}).catch(e=>notify(TMTI18n.t("Cache hors ligne indisponible : ")+e.message));
 function showRetiredDemo(){demoUnavailable=true;show();for(const id of ['login','app','join','demoBanner','refresh','logout','chooseProfile'])$(id).hidden=true;$('demoUnavailableText').textContent=TMTI18n.t('Ce lien local a été retiré. Utilise un lien de démonstration Supabase. Les données locales existantes sont conservées.');$('demoUnavailableExit').textContent=TMTI18n.t('Quitter la démo');$('demoUnavailableExit').onclick=()=>location.replace(location.pathname+location.search);$('demoUnavailable').hidden=false;}
 // MIG: explicit-token snapshot, no mutable global session during authorization.
 async function migrationSnapshot(accessToken){

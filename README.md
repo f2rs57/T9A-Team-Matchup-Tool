@@ -9,3 +9,5 @@ Livraison PROD cumulative A09–A11r3. Recette visuelle A11r3 confirmée en PREP
 Configuration et migration PROD conservées. Aucun SQL à modifier.
 Ne pas vider le stockage navigateur. Rollback global vers 0.14.6 non homologué.
 Recette PROD des correctifs après publication requise.
+
+A16r2 : guide de préparation contextuel joueur/capitaine, livre vectoriel et progression animée. Recette PREPROD confirmée ; contrôle ciblé PROD requis. A17 non inclus.

@@ -3,3 +3,5 @@ Livraison cumulative A09–A11r3. Recette visuelle A11r3 confirmée en PREPROD.
 Déployer à la racine de TMT-TeamMatchupTool. Aucun SQL à modifier.
 Ne pas effacer le stockage navigateur. Retour arrière global vers 0.14.6 non homologué.
 Recette post-déploiement PROD requise.
+
+A16r2 : guide de préparation contextuel joueur/capitaine, livre vectoriel et progression animée. Recette PREPROD confirmée ; contrôle ciblé PROD requis. A17 non inclus.
